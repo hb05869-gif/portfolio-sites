@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pomo | Timer Pomodoro de foco</title>
+  <meta name="description" content="Timer Pomodoro em português: 25 minutos de foco, pausas curtas e longas, lista de tarefas e histórico do dia. Tudo no navegador, sem cadastro.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eceff1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161b1f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="img/marca.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,200..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="focus">
+  <a class="skip" href="#timer">Pular para o timer</a>
+
+  <header class="top">
+    <a class="brand" href="#topo" aria-label="Pomo, início">
+      <img src="img/marca.svg" alt="" width="28" height="28">
+      <span>pomo</span>
+    </a>
+    <nav class="top__nav" aria-label="Seções">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#por-que">Por que ciclos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+  </header>
+
+  <main id="topo">
+    <noscript><p class="nojs">Este timer precisa de JavaScript para funcionar. Ative o JavaScript no navegador e recarregue a página.</p></noscript>
+
+    <!-- ===== HERO: o timer funcionando ===== -->
+    <section class="hero" aria-labelledby="titulo">
+      <div class="hero__head">
+        <h1 id="titulo" class="hero__title">Um ciclo de cada vez.</h1>
+        <p class="hero__lead">Timer Pomodoro em português: foque, descanse, repita. Tudo no navegador, sem cadastro.</p>
+      </div>
+
+      <div class="app">
+        <!-- ---- o timer ---- -->
+        <section class="timer" id="timer" aria-label="Timer Pomodoro">
+          <div class="modes" role="group" aria-label="Modo do timer">
+            <button type="button" class="mode" data-mode="focus" aria-pressed="true"><span class="mode__name">Foco</span><span class="mode__min" id="min-focus">25 min</span></button>
+            <button type="button" class="mode" data-mode="short" aria-pressed="false"><span class="mode__name">Pausa curta</span><span class="mode__min" id="min-short">5 min</span></button>
+            <button type="button" class="mode" data-mode="long" aria-pressed="false"><span class="mode__name">Pausa longa</span><span class="mode__min" id="min-long">15 min</span></button>
+          </div>
+
+          <div class="dial">
+            <svg class="dial__svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <g id="ticks"></g>
+              <circle class="dial__track" cx="100" cy="100" r="84" fill="none" stroke-width="7"/>
+              <circle class="dial__arc" id="arc" cx="100" cy="100" r="84" fill="none" stroke-width="7" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+            </svg>
+            <div class="dial__center">
+              <p class="dial__mode" id="dial-mode">Foco</p>
+              <div class="time" id="time" role="timer" aria-label="Tempo restante">
+                <span class="time__vis" id="time-vis" aria-hidden="true">25:00</span>
+                <span class="sr" id="time-sr" aria-live="polite">25 minutos</span>
+              </div>
+              <p class="dial__next" id="dial-next">Depois, pausa curta</p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="btn btn--main" id="btn-start" type="button">Iniciar</button>
+            <button class="btn btn--ghost" id="btn-reset" type="button">Reiniciar</button>
+            <button class="btn btn--ghost btn--sound" id="btn-sound" type="button" aria-pressed="true">Som ligado</button>
+          </div>
+
+          <div class="notice" id="notice" role="status" aria-live="polite" aria-atomic="false" hidden>
+            <p class="notice__text" id="notice-text"></p>
+            <div class="notice__actions" id="notice-actions"></div>
+          </div>
+          <p class="sr" id="live" role="status" aria-live="polite"></p>
+
+          <details class="settings">
+            <summary>Ajustar tempos</summary>
+            <div class="settings__grid">
+              <div class="set">
+                <label for="set-focus">Foco (min)</label>
+                <input id="set-focus" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
+              </div>
+              <div class="set">
+                <label for="set-short">Pausa curta (min)</label>
+                <input id="set-short" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
+              </div>
+              <div class="set">
+                <label for="set-long">Pausa longa (min)</label>
+                <input id="set-long" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
+              </div>
+            </div>
+            <p class="err" id="set-err" role="alert"></p>
+            <label class="check"><input type="checkbox" id="set-auto"> <span>Começar o próximo modo sozinho</span></label>
+            <p class="settings__hint">As pausas e o foco só mudam de tempo quando o timer não está rodando. A pausa longa vem depois de cada 4 ciclos de foco do dia.</p>
+          </details>
+        </section>
+
+        <!-- ---- o dia: ciclos, tarefas e histórico ---- -->
+        <aside class="day" aria-label="Seu dia">
+          <section class="stats" aria-labelledby="hoje-titulo">
+            <h2 id="hoje-titulo" class="h3">Hoje</h2>
+            <dl class="stats__grid">
+              <div><dt>Ciclos completos</dt><dd id="st-cycles">0</dd></div>
+              <div><dt>Minutos focados</dt><dd id="st-minutes">0</dd></div>
+            </dl>
+            <p class="stats__hint" id="st-hint">Ciclos completos: o tempo só conta quando o foco chega ao fim.</p>
+          </section>
+
+          <section class="tasks" aria-labelledby="tarefas-titulo">
+            <h2 id="tarefas-titulo" class="h3">Tarefas</h2>
+            <form class="tasks__form" id="task-form" novalidate>
+              <label class="sr" for="task-input">Nova tarefa</label>
+              <input id="task-input" type="text" maxlength="80" autocomplete="off" placeholder="O que você vai focar?">
+              <button class="btn btn--small" type="submit">Adicionar</button>
+            </form>
+            <p class="err" id="task-err" role="alert"></p>
+            <ul class="tasks__list" id="task-list"></ul>
+            <p class="tasks__empty" id="task-empty">Nenhuma tarefa ainda. Escreva o que vai focar e escolha “Focar nesta”: ao fim do ciclo, o timer pergunta se ela foi concluída.</p>
+          </section>
+
+          <section class="history" aria-labelledby="hist-titulo">
+            <h2 id="hist-titulo" class="h3">Histórico do dia</h2>
+            <ol class="history__list" id="hist-list"></ol>
+            <p class="history__empty" id="hist-empty">Nada registrado hoje. Os ciclos e as pausas que terminarem aparecem aqui.</p>
+            <details class="past" id="past">
+              <summary>Dias anteriores</summary>
+              <ul class="past__list" id="past-list"></ul>
+              <p class="history__empty" id="past-empty">Ainda não há dias anteriores guardados.</p>
+            </details>
+            <button class="link-btn" id="btn-clear-history" type="button">Apagar histórico</button>
+          </section>
+        </aside>
+      </div>
+      <p class="saved">Tudo fica salvo só neste navegador (localStorage). Nada é enviado a servidor algum.</p>
+    </section>
+
+    <!-- ===== COMO FUNCIONA ===== -->
+    <section class="how" id="como-funciona" aria-labelledby="how-titulo">
+      <h2 id="how-titulo" class="h2">Como funciona</h2>
+      <ol class="steps">
+        <li>
+          <span class="steps__n" aria-hidden="true">1</span>
+          <h3>Escolha uma coisa</h3>
+          <p>Escreva a tarefa e marque “Focar nesta”. Um timer, uma tarefa, sem multitarefa.</p>
+        </li>
+        <li>
+          <span class="steps__n" aria-hidden="true">2</span>
+          <h3>Foque até o timer acabar</h3>
+          <p>Inicie os 25 minutos. Quando o tempo termina, o modo troca sozinho e toca um som suave.</p>
+        </li>
+        <li>
+          <span class="steps__n" aria-hidden="true">3</span>
+          <h3>Descanse de verdade</h3>
+          <p>Levante, beba água, olhe longe da tela. A cada 4 ciclos, a pausa é longa.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== POR QUE CICLOS ===== -->
+    <section class="why" id="por-que" aria-labelledby="why-titulo">
+      <h2 id="why-titulo" class="h2">Por que focar em ciclos funciona</h2>
+      <div class="why__grid">
+        <p class="why__lead">O método é simples de propósito: 25 minutos de foco, 5 de pausa, e uma pausa maior a cada 4 ciclos. Foi criado por Francesco Cirillo.</p>
+        <ul class="why__list">
+          <li><strong>Começar fica mais fácil.</strong> Prometer 25 minutos pesa menos do que prometer a tarde inteira.</li>
+          <li><strong>O fim está à vista.</strong> Com o tempo na tela, fica claro quanto falta e quando a pausa chega.</li>
+          <li><strong>A pausa já está marcada.</strong> Você não precisa decidir quando parar, o timer decide.</li>
+          <li><strong>O dia vira ciclos contados.</strong> Em vez de “trabalhei bastante”, você vê quantos ciclos completos fez.</li>
+        </ul>
+      </div>
+      <p class="why__fine">Isto é uma explicação do método, não uma promessa de resultado nem recomendação de saúde. Os tempos são editáveis porque cada pessoa e cada tarefa são diferentes.</p>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="faq" id="duvidas" aria-labelledby="faq-titulo">
+      <h2 id="faq-titulo" class="h2">Dúvidas comuns</h2>
+      <div class="faq__list">
+        <details>
+          <summary>Preciso usar exatamente 25 minutos?</summary>
+          <p>Não. Os 25, 5 e 15 minutos são o ponto de partida do método, mas você pode mudar os três em “Ajustar tempos”. O timer lembra a sua escolha neste navegador.</p>
+        </details>
+        <details>
+          <summary>O que acontece quando o foco termina?</summary>
+          <p>O ciclo é contado, o modo troca para pausa curta (ou longa, depois de cada 4 ciclos), toca um som suave e aparece um aviso. Se você escolheu uma tarefa, o timer pergunta se ela foi concluída.</p>
+        </details>
+        <details>
+          <summary>O som toca sozinho?</summary>
+          <p>Só depois que você clica em Iniciar, porque os navegadores bloqueiam som sem interação. É sempre suave e dá para silenciar no botão “Som”.</p>
+        </details>
+        <details>
+          <summary>Funciona com a aba em segundo plano?</summary>
+          <p>Sim, o timer conta pelo horário real, então não atrasa. O navegador pode adiar o aviso e o som de uma aba escondida, por isso o título da aba mostra o tempo que falta.</p>
+        </details>
+        <details>
+          <summary>E se eu fechar a página no meio do ciclo?</summary>
+          <p>Se o tempo ainda não acabou, ele continua de onde estava quando você voltar. Se acabou enquanto a página estava fechada, o timer avisa e não conta esse ciclo, porque não dá para saber se você focou.</p>
+        </details>
+        <details>
+          <summary>Onde ficam os meus dados?</summary>
+          <p>Só no seu navegador, em localStorage. Não há conta nem servidor. Se você limpar os dados do site, o histórico e as tarefas somem.</p>
+        </details>
+        <details>
+          <summary>Os minutos focados contam o tempo parcial?</summary>
+          <p>Não. Só contam os ciclos de foco que chegaram ao fim. Se você reiniciar no meio, esse tempo não entra na conta.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== CTA FINAL ===== -->
+    <section class="cta" aria-labelledby="cta-titulo">
+      <h2 id="cta-titulo" class="cta__title">Comece o primeiro ciclo agora.</h2>
+      <a class="btn btn--main btn--big" href="#timer">Voltar ao timer</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Pomo</strong> é um projeto de teste feito para portfólio. Os dados ficam só no seu navegador e não são enviados a lugar nenhum. O site não usa fotos nem depoimentos.</p>
+    <p>Método Pomodoro criado por Francesco Cirillo. Fontes via Google Fonts: Newsreader e Hanken Grotesk.</p>
+  </footer>
+
+  <!-- pílula do tempo: aparece no celular quando o timer sai da tela (só visual) -->
+  <div class="peek is-hidden" id="peek" aria-hidden="true"><span id="peek-mode">Foco</span><strong id="peek-time">25:00</strong></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

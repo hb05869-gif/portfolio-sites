@@ -2,20 +2,21 @@
 
 [Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/)
 
-Quatro sites de uma página feitos em HTML, CSS e JavaScript puros, um por dia, cada um com identidade visual própria. Servem como amostra de layout, tipografia, microinterações e acessibilidade, sem framework e sem etapa de build.
+Cinco sites de uma página feitos em HTML, CSS e JavaScript puros, um por dia, cada um com identidade visual própria. Servem como amostra de layout, tipografia, microinterações e acessibilidade, sem framework e sem etapa de build.
 
-> **Aviso:** os quatro projetos são **fictícios**, criados só para portfólio. Marcas, preços, depoimentos, a instrutora "Marina Alves", o link curto `qr.exemplo.com` e os links de compra e de WhatsApp não existem. O redirecionamento e as estatísticas do Mudou são simulados no navegador. As fotos do Taproom e do Foto de Bolso são do **Unsplash**, com crédito abaixo e no rodapé de cada site.
+> **Aviso:** os cinco projetos são **fictícios**, criados só para portfólio. Marcas, preços, depoimentos, a instrutora "Marina Alves", o link curto `qr.exemplo.com` e os links de compra e de WhatsApp não existem. O redirecionamento e as estatísticas do Mudou são simulados no navegador. As fotos do Taproom e do Foto de Bolso são do **Unsplash**, com crédito abaixo e no rodapé de cada site.
 
 ## Sites (do mais novo ao mais antigo)
 
 | Site | O que é | Abrir |
 | --- | --- | --- |
+| **Pomo** | Timer Pomodoro de foco: ciclos de 25 min, pausas, tarefas e histórico do dia. | [pomodoro-foco/](pomodoro-foco/index.html) · [README](pomodoro-foco/README.md) |
 | **Quanto Sai** | Calculadora de parcelamento: parcela, total pago e juros na hora, com Price, SAC e juros embutidos. | [calculadora-parcelamento/](calculadora-parcelamento/index.html) · [README](calculadora-parcelamento/README.md) |
 | **Mudou** | Gerador de QR Code dinâmico, com destino editável, histórico salvo no navegador e download em PNG. | [qr-code-dinamico/](qr-code-dinamico/index.html) · [README](qr-code-dinamico/README.md) |
 | **Taproom Pedra Azul** | Landing de uma cervejaria artesanal em Cuiabá, com cardápio filtrável e reserva por WhatsApp. | [taproom-pedra-azul/](taproom-pedra-azul/index.html) · [README](taproom-pedra-azul/README.md) |
 | **Foto de Bolso** | Página de venda de um curso online de fotografia com celular, com quiz e comparação antes/depois. | [foto-de-bolso/](foto-de-bolso/index.html) · [README](foto-de-bolso/README.md) |
 
-Vitrine com os quatro: abra [index.html](index.html) na raiz.
+Vitrine com os cinco: abra [index.html](index.html) na raiz.
 
 ## Skills e ferramentas
 
@@ -23,12 +24,12 @@ Vitrine com os quatro: abra [index.html](index.html) na raiz.
 - Claude Code (extensão do VS Code), usado para construir os sites, escrever os READMEs e a vitrine e gerar os prints
 - HTML5, CSS3 e JavaScript puro
 - qrcode.js (David Shim, licença MIT), via CDN, só no Mudou
-- Google Fonts: Anton, Bricolage Grotesque, Inter, Unbounded, Instrument Sans, JetBrains Mono, Archivo, IBM Plex Mono, Young Serif e Figtree
+- Google Fonts: Anton, Bricolage Grotesque, Inter, Unbounded, Instrument Sans, JetBrains Mono, Archivo, IBM Plex Mono, Young Serif, Figtree, Newsreader e Hanken Grotesk
 - Google Chrome em modo headless, para os `preview.png` em 1440 px e para os testes automáticos
 - Unsplash, como fonte das fotos
 
 **Skills**
-- `frontend-design`: usada na construção do Mudou e do Quanto Sai. O README de cada site registra o que foi usado de fato (as demais skills do manual não estavam disponíveis e foram substituídas por revisão manual por print)
+- `frontend-design`: usada na construção do Mudou, do Quanto Sai e do Pomo. O README de cada site registra o que foi usado de fato (as demais skills do manual não estavam disponíveis e foram substituídas por revisão manual por print)
 
 ## Créditos das fotos (Unsplash)
 
