@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio Sites</title>
+  <meta name="description" content="Dois sites fictícios de uma página: Taproom Pedra Azul e Foto de Bolso.">
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --ink: #12131a;
+      --muted: #55575f;
+      --line: #12131a;
+      --card: #ffffff;
+      --accent: #1f3bff;
+      --notice-bg: #fff6c9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111218;
+        --ink: #f3f1ea;
+        --muted: #b0b2ba;
+        --line: #f3f1ea;
+        --card: #1a1c24;
+        --accent: #8fa0ff;
+        --notice-bg: #3a3413;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }
+    header { padding: 3rem 0 1.5rem; }
+    h1 { margin: 0 0 .5rem; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.05; letter-spacing: -.02em; }
+    header p { margin: 0; max-width: 40rem; color: var(--muted); }
+    .notice {
+      margin: 1.5rem 0 2rem;
+      padding: .9rem 1rem;
+      background: var(--notice-bg);
+      border: 2px solid var(--line);
+      font-size: .95rem;
+    }
+    .grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); padding-bottom: 3rem; }
+    .card {
+      display: flex; flex-direction: column;
+      background: var(--card);
+      border: 2px solid var(--line);
+      color: inherit; text-decoration: none;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .card:hover, .card:focus-visible { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--line); }
+    .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 2px solid var(--line); }
+    .card__body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+    .card h2 { margin: 0; font-size: 1.35rem; }
+    .card p { margin: 0; color: var(--muted); }
+    .card__go { margin-top: auto; padding-top: .6rem; font-weight: 600; color: var(--accent); }
+    .notice a { color: inherit; font-weight: 600; }
+    footer { border-top: 2px solid var(--line); padding: 1.5rem 0 2.5rem; font-size: .9rem; color: var(--muted); }
+    footer a { color: var(--ink); }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Portfolio Sites</h1>
+      <p>Dois sites de uma página em HTML, CSS e JavaScript puros, cada um com identidade visual própria.</p>
+    </header>
+
+    <p class="notice" role="note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos não existem. As fotos são do <a href="https://unsplash.com">Unsplash</a>, com crédito no rodapé de cada site e abaixo.</p>
+
+    <main>
+      <div class="grid">
+        <a class="card" href="taproom-pedra-azul/index.html">
+          <img src="taproom-pedra-azul/preview.png" alt="Prévia do Taproom Pedra Azul: copo de cerveja em tons de azul e o título Pedra Azul" width="1440" height="900">
+          <div class="card__body">
+            <h2>Taproom Pedra Azul</h2>
+            <p>Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p>
+            <span class="card__go">Abrir site &rarr;</span>
+          </div>
+        </a>
+
+        <a class="card" href="foto-de-bolso/index.html">
+          <img src="foto-de-bolso/preview.png" alt="Prévia do Foto de Bolso: título em azul e amarelo e fotos tiradas com celular" width="1440" height="900">
+          <div class="card__body">
+            <h2>Foto de Bolso</h2>
+            <p>Curso online de fotografia com celular, com quiz e antes/depois.</p>
+            <span class="card__go">Abrir site &rarr;</span>
+          </div>
+        </a>
+      </div>
+    </main>
+
+    <footer>
+      <p>Fotos via Unsplash: Katja Rooke e Dan Gold (Taproom Pedra Azul); Sibel Kusdemir, Jimmy Woo, Simone Hutsch e outros autores (Foto de Bolso). Links completos nos <a href="README.md">READMEs</a> e no rodapé de cada site.</p>
+    </footer>
+  </div>
+</body>
+</html>

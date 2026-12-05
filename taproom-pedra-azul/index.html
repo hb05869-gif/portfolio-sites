@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taproom Pedra Azul | Cerveja artesanal em Cuiabá</title>
+  <meta name="description" content="Taproom Pedra Azul: cerveja feita aqui, bebida aqui. Seis torneiras, de terça a domingo, em Cuiabá. Reserve sua mesa pelo WhatsApp.">
+  <meta name="theme-color" content="#0B2A33">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#torneiras">Pular para as cervejas</a>
+
+  <!-- ===== TOPO ===== -->
+  <header class="hero">
+    <div class="hero__media" aria-hidden="true">
+      <img src="img/copo.jpg" alt="" width="1800" height="1200" fetchpriority="high">
+    </div>
+
+    <div class="hero__bar">
+      <p class="hero__brand">Taproom</p>
+      <p class="hero__status" data-opening-status aria-live="polite" aria-atomic="true">Ter a dom, 17h às 23h</p>
+    </div>
+
+    <div class="hero__content">
+      <h1 class="hero__title"><span>Pedra</span> <span>Azul</span></h1>
+      <div class="hero__row">
+        <p class="hero__tagline">Cerveja feita aqui,<br>bebida aqui.</p>
+        <div class="hero__cta">
+          <div class="reservation-control">
+            <label for="reservation-guests">Pessoas</label>
+            <select id="reservation-guests" data-reservation-count>
+              <option value="1">1 pessoa</option>
+              <option value="2" selected>2 pessoas</option>
+              <option value="3">3 pessoas</option>
+              <option value="4">4 pessoas</option>
+              <option value="5">5 pessoas</option>
+              <option value="6">6 pessoas</option>
+              <option value="7">7 pessoas</option>
+              <option value="8">8 pessoas</option>
+              <option value="9">9 pessoas</option>
+              <option value="10">10 pessoas</option>
+              <option value="11">11 pessoas</option>
+              <option value="12">12 pessoas</option>
+            </select>
+          </div>
+          <a class="btn" data-whatsapp-link href="https://wa.me/?text=Oi%21%20Quero%20reservar%20uma%20mesa%20para%202%20pessoas." target="_blank" rel="noopener">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whats"/></svg>
+            Reservar mesa no WhatsApp
+          </a>
+          <p class="hero__meta">Cuiabá &middot; MT &middot; Ter a dom, 17h às 23h</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- faixa 1 -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Pedra Azul</span><span>Piracema</span><span>Seca Dourada</span><span>Ipê Amarelo</span><span>Garimpo</span><span>Cerrado Fechado</span>
+      <span>Pedra Azul</span><span>Piracema</span><span>Seca Dourada</span><span>Ipê Amarelo</span><span>Garimpo</span><span>Cerrado Fechado</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- ===== NAS TORNEIRAS (denso) ===== -->
+    <section class="taps" id="torneiras" aria-labelledby="torneiras-titulo">
+      <div class="wrap">
+        <div class="taps__head" data-reveal>
+          <h2 id="torneiras-titulo" class="h2">Nas<br>torneiras</h2>
+          <p class="taps__note">Seis rótulos da casa.<br>Preço do copo de 300&nbsp;ml.</p>
+          <label class="tap-filter" for="tap-style-filter">
+            <span>Filtrar por estilo</span>
+            <select id="tap-style-filter" data-style-filter aria-controls="tap-list">
+              <option value="all">Todas</option>
+              <option value="ipa">IPA</option>
+              <option value="stout">Stout</option>
+              <option value="lager">Lager</option>
+              <option value="ale">Ale</option>
+              <option value="witbier">Witbier</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="taps__count" data-tap-count role="status" aria-live="polite">6 cervejas disponíveis</p>
+        <div class="tap-labels" aria-hidden="true">
+          <span>Nº</span><span>Rótulo</span><span>Estilo</span><span>ABV</span><span>IBU</span><span>Copo</span>
+        </div>
+
+        <ol class="tap-list" id="tap-list">
+          <li class="tap" data-reveal data-style="lager">
+            <span class="tap__num" aria-hidden="true">01</span>
+            <h3 class="tap__name">Pedra Azul</h3>
+            <p class="tap__style">Pilsner</p>
+            <div class="tap__meta">
+              <p class="tap__abv"><span class="lbl">ABV </span>4,8%</p>
+              <p class="tap__ibu"><span class="lbl">IBU </span>24</p>
+            </div>
+            <p class="tap__price"><span class="sr">Preço: </span>R$&nbsp;14</p>
+          </li>
+          <li class="tap" data-reveal data-style="ipa">
+            <span class="tap__num" aria-hidden="true">02</span>
+            <h3 class="tap__name">Piracema</h3>
+            <p class="tap__style">Session IPA</p>
+            <div class="tap__meta">
+              <p class="tap__abv"><span class="lbl">ABV </span>4,5%</p>
+              <p class="tap__ibu"><span class="lbl">IBU </span>38</p>
+            </div>
+            <p class="tap__price"><span class="sr">Preço: </span>R$&nbsp;16</p>
+          </li>
+          <li class="tap" data-reveal data-style="ale">
+            <span class="tap__num" aria-hidden="true">03</span>
+            <h3 class="tap__name">Seca Dourada</h3>
+            <p class="tap__style">Golden Ale</p>
+            <div class="tap__meta">
+              <p class="tap__abv"><span class="lbl">ABV </span>5,2%</p>
+              <p class="tap__ibu"><span class="lbl">IBU </span>22</p>
+            </div>
+            <p class="tap__price"><span class="sr">Preço: </span>R$&nbsp;15</p>
+          </li>
+          <li class="tap" data-reveal data-style="witbier">
+            <span class="tap__num" aria-hidden="true">04</span>
+            <h3 class="tap__name">Ipê Amarelo</h3>
+            <p class="tap__style">Witbier com laranja</p>
+            <div class="tap__meta">
+              <p class="tap__abv"><span class="lbl">ABV </span>4,9%</p>
+              <p class="tap__ibu"><span class="lbl">IBU </span>14</p>
+            </div>
+            <p class="tap__price"><span class="sr">Preço: </span>R$&nbsp;15</p>
+          </li>
+          <li class="tap" data-reveal data-style="ipa">
+            <span class="tap__num" aria-hidden="true">05</span>
+            <h3 class="tap__name">Garimpo</h3>
+            <p class="tap__style">IPA</p>
+            <div class="tap__meta">
+              <p class="tap__abv"><span class="lbl">ABV </span>6,6%</p>
+              <p class="tap__ibu"><span class="lbl">IBU </span>62</p>
+            </div>
+            <p class="tap__price"><span class="sr">Preço: </span>R$&nbsp;18</p>
+          </li>
+          <li class="tap" data-reveal data-style="stout">
+            <span class="tap__num" aria-hidden="true">06</span>
+            <h3 class="tap__name">Cerrado Fechado</h3>
+            <p class="tap__style">Stout</p>
+            <div class="tap__meta">
+              <p class="tap__abv"><span class="lbl">ABV </span>6,0%</p>
+              <p class="tap__ibu"><span class="lbl">IBU </span>35</p>
+            </div>
+            <p class="tap__price"><span class="sr">Preço: </span>R$&nbsp;18</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== SOBRE (respiro) ===== -->
+    <section class="about" aria-labelledby="sobre-titulo">
+      <div class="wrap about__grid">
+        <figure class="about__photo" data-reveal>
+          <img src="img/hero-cerveja.jpg" alt="Amigos reunidos à mesa com canecas de cerveja" width="1100" height="1956" loading="lazy">
+        </figure>
+        <div class="about__text" data-reveal>
+          <h2 id="sobre-titulo" class="eyebrow">Sobre a casa</h2>
+          <p class="about__lead">Nascemos de um tanque pequeno e de muita teimosia. A cerveja é feita nos fundos e sai direto na torneira, sem pressa e sem intermediário.</p>
+          <p class="about__body">Venha com os amigos, escolha uma torneira e fique para a segunda rodada.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- faixa 2 -->
+  <div class="marquee marquee--rev" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Cerveja feita aqui</span><span>Bebida aqui</span><span>Terça a domingo</span><span>17h às 23h</span>
+      <span>Cerveja feita aqui</span><span>Bebida aqui</span><span>Terça a domingo</span><span>17h às 23h</span>
+    </div>
+  </div>
+
+  <!-- ===== VISITA ===== -->
+  <section class="visit" aria-labelledby="visita-titulo">
+    <div class="wrap">
+      <h2 id="visita-titulo" class="eyebrow" data-reveal>Horário e endereço</h2>
+      <div class="visit__grid">
+        <div class="visit__block" data-reveal>
+          <p class="visit__label">Abrimos</p>
+          <p class="visit__big">Terça a domingo<br>17h às 23h</p>
+        </div>
+        <div class="visit__block" data-reveal>
+          <p class="visit__label">Fica em</p>
+          <p class="visit__big">Cuiabá, MT</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RODAPÉ ===== -->
+  <footer class="footer">
+    <div class="wrap">
+      <p class="footer__logo">Pedra Azul</p>
+      <p class="footer__small">Beba com moderação. Venda proibida para menores de 18 anos.</p>
+      <p class="footer__small">Projeto fictício para portfólio.</p>
+      <p class="footer__small">Fotos: <a href="https://unsplash.com/photos/a-group-of-people-sitting-at-a-table-with-glasses-of-beer-Yr0HeJa_7Y0" target="_blank" rel="noopener">Katja Rooke</a> e <a href="https://unsplash.com/photos/beverage-filled-clear-pint-glass-on-top-of-brown-surface-W9WN_cIR9JM" target="_blank" rel="noopener">Dan Gold</a>, via Unsplash.</p>
+    </div>
+  </footer>
+
+  <a class="sticky-cta" data-whatsapp-link href="https://wa.me/?text=Oi%21%20Quero%20reservar%20uma%20mesa%20para%202%20pessoas." target="_blank" rel="noopener">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whats"/></svg>
+    Reservar mesa no WhatsApp
+  </a>
+
+  <!-- ícones -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-whats" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.47 15.02L2 22l5.1-1.34A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.13 15.06l-.3-.18-3.03.8.81-2.95-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 3.9c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.06 3.3 5.1 4.5 2.52 1 3.03.8 3.58.75.55-.05 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></symbol>
+    <symbol id="i-insta" viewBox="0 0 24 24"><path fill="currentColor" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 1.8A3.7 3.7 0 0 0 3.8 7.5v9a3.7 3.7 0 0 0 3.7 3.7h9a3.7 3.7 0 0 0 3.7-3.7v-9a3.7 3.7 0 0 0-3.7-3.7h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Zm5.2-2.6a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></symbol>
+  </svg>
+
+  <script src="script.js"></script>
+</body>
+</html>
