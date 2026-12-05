@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mudou | QR Code dinâmico que você edita depois</title>
+  <meta name="description" content="Gere um QR Code, imprima uma vez e troque o destino quando quiser. Projeto de teste: redirecionamento e estatísticas são simulados no navegador.">
+  <meta name="theme-color" content="#0a1022">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#gerador">Pular para o gerador</a>
+
+  <p class="topnote">Projeto de teste fictício: o redirecionamento, as estatísticas, os planos e os depoimentos são simulados no seu navegador.</p>
+
+  <header class="nav">
+    <a class="brand" href="#topo" aria-label="Mudou, início">
+      <img src="img/mark.svg" alt="" width="28" height="28">
+      <span>mudou</span>
+    </a>
+    <nav class="nav__links" aria-label="Seções">
+      <a href="#gerador">Gerador</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#faq">Perguntas</a>
+    </nav>
+    <a class="btn btn--small" href="#gerador">Criar QR</a>
+  </header>
+
+  <main id="topo">
+    <!-- ===== HERO ===== -->
+    <section class="hero" aria-labelledby="hero-titulo">
+      <div class="hero__text">
+        <h1 id="hero-titulo" class="hero__title">Imprima uma vez.<br>Mude o destino depois.</h1>
+        <p class="hero__lead">Um QR Code dinâmico aponta para um link curto. Quando o link de destino muda, o QR impresso continua o mesmo e passa a abrir a página nova.</p>
+
+        <form class="quick" id="quick-form" novalidate>
+          <label for="quick-url">Cole um link para começar</label>
+          <div class="quick__row">
+            <input id="quick-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://seusite.com.br">
+            <button class="btn" type="submit">Gerar meu QR</button>
+          </div>
+        </form>
+        <p class="hero__fine">Sem cadastro. O QR é gerado no seu navegador e nada é enviado a servidor algum.</p>
+      </div>
+
+      <div class="demo" aria-labelledby="demo-titulo">
+        <h2 id="demo-titulo" class="demo__title">Este QR nunca muda</h2>
+        <div class="demo__card">
+          <canvas id="demo-qr" width="300" height="300" role="img" aria-label="QR Code de demonstração que aponta para o link curto qr.exemplo.com/demo42"></canvas>
+          <p class="demo__short"><span class="sr">Link curto: </span><code>qr.exemplo.com/demo42</code></p>
+        </div>
+        <div class="demo__dest">
+          <p class="demo__label">O destino agora é</p>
+          <p class="demo__ticker" id="ticker" aria-hidden="true">cardapio.exemplo.com.br</p>
+          <button class="link-btn" id="ticker-next" type="button">Trocar o destino</button>
+          <p class="sr" id="ticker-live" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FATOS ===== -->
+    <section class="facts" aria-label="Como a ferramenta funciona">
+      <ul class="facts__list">
+        <li><strong>Roda no navegador.</strong> Sem servidor e sem conta.</li>
+        <li><strong>Histórico salvo aqui.</strong> Fica no localStorage do seu aparelho.</li>
+        <li><strong>PNG pronto para imprimir.</strong> Com área de respiro e correção de erro alta.</li>
+      </ul>
+    </section>
+
+    <!-- ===== GERADOR ===== -->
+    <section class="studio" id="gerador" aria-labelledby="gerador-titulo">
+      <div class="studio__head">
+        <h2 id="gerador-titulo" class="h2">Gerador</h2>
+        <p class="studio__sub">Crie o QR, edite o destino e veja o histórico. O QR dinâmico guarda o link curto, então ele não muda quando você troca o destino.</p>
+      </div>
+
+      <p class="notice" role="note"><strong>Simulação local.</strong> O link curto <code>qr.exemplo.com</code> é fictício e não existe. Para ler um QR de verdade com o celular hoje, escolha o tipo <em>estático</em>.</p>
+
+      <div class="studio__grid">
+        <div class="studio__controls">
+          <!-- 1. conteúdo -->
+          <form class="panel" id="form-conteudo" novalidate aria-labelledby="p1">
+            <h3 id="p1" class="panel__title">Conteúdo</h3>
+
+            <label class="field" for="in-content">
+              <span>Link ou texto</span>
+              <input id="in-content" type="text" maxlength="600" autocomplete="off" spellcheck="false" placeholder="https://seusite.com.br" aria-describedby="content-err">
+            </label>
+            <p class="err" id="content-err" role="alert"></p>
+
+            <div class="examples" role="group" aria-label="Exemplos prontos">
+              <span class="examples__label">Exemplos prontos</span>
+              <button type="button" class="chip" data-example="site">Site</button>
+              <button type="button" class="chip" data-example="whatsapp">WhatsApp</button>
+              <button type="button" class="chip" data-example="cardapio">Cardápio</button>
+            </div>
+
+            <fieldset class="seg">
+              <legend>Tipo de QR</legend>
+              <label class="seg__opt">
+                <input type="radio" name="mode" value="dynamic" checked>
+                <span class="seg__box"><strong>Dinâmico</strong><small>O QR guarda o link curto. Você troca o destino sem reimprimir.</small></span>
+              </label>
+              <label class="seg__opt">
+                <input type="radio" name="mode" value="static">
+                <span class="seg__box"><strong>Estático</strong><small>O QR guarda o destino. Trocar o destino muda o desenho.</small></span>
+              </label>
+            </fieldset>
+
+            <button class="btn" type="submit">Gerar QR</button>
+          </form>
+
+          <!-- 2. destino -->
+          <section class="panel" id="panel-destino" aria-labelledby="p2" hidden>
+            <h3 id="p2" class="panel__title">Destino</h3>
+            <p class="short">
+              <span class="short__label">Link curto</span>
+              <code id="short-link">qr.exemplo.com/------</code>
+            </p>
+            <form id="form-destino" novalidate>
+              <label class="field" for="in-dest">
+                <span>Destino atual</span>
+                <input id="in-dest" type="text" maxlength="600" autocomplete="off" spellcheck="false" aria-describedby="dest-hint dest-err">
+              </label>
+              <p class="hint" id="dest-hint"></p>
+              <p class="err" id="dest-err" role="alert"></p>
+              <button class="btn btn--ghost" type="submit">Salvar novo destino</button>
+            </form>
+            <h4 class="panel__sub">Histórico de alterações</h4>
+            <ol class="history" id="history" aria-label="Histórico de alterações do destino"></ol>
+          </section>
+
+          <!-- 3. estilo -->
+          <form class="panel" id="form-estilo" aria-labelledby="p3" novalidate>
+            <h3 id="p3" class="panel__title">Estilo</h3>
+            <div class="colors">
+              <label class="field field--color" for="in-fg">
+                <span>Cor do QR</span>
+                <input id="in-fg" type="color" value="#0a1022">
+              </label>
+              <label class="field field--color" for="in-bg">
+                <span>Cor de fundo</span>
+                <input id="in-bg" type="color" value="#ffffff">
+              </label>
+            </div>
+            <div class="swatches" role="group" aria-label="Combinações de cor">
+              <button type="button" class="swatch" data-fg="#0a1022" data-bg="#ffffff" aria-label="Azul-noite sobre branco" style="--a:#0a1022;--b:#ffffff"></button>
+              <button type="button" class="swatch" data-fg="#000000" data-bg="#2de2e6" aria-label="Preto sobre ciano" style="--a:#000000;--b:#2de2e6"></button>
+              <button type="button" class="swatch" data-fg="#12306b" data-bg="#eef2ff" aria-label="Azul sobre lavanda clara" style="--a:#12306b;--b:#eef2ff"></button>
+              <button type="button" class="swatch" data-fg="#7a1230" data-bg="#fff3e6" aria-label="Vinho sobre creme" style="--a:#7a1230;--b:#fff3e6"></button>
+            </div>
+            <p class="hint hint--warn" id="style-warn" role="status" aria-live="polite"></p>
+
+            <label class="field" for="in-size">
+              <span>Tamanho do PNG: <output id="out-size" for="in-size">320 px</output></span>
+              <input id="in-size" type="range" min="160" max="640" step="16" value="320">
+            </label>
+
+            <div class="center">
+              <label class="field" for="in-center">
+                <span>Centro do QR</span>
+                <select id="in-center">
+                  <option value="none">Nenhum</option>
+                  <option value="logo">Marca</option>
+                  <option value="text">Texto curto</option>
+                </select>
+              </label>
+              <label class="field" for="in-center-text" id="center-text-field" hidden>
+                <span>Texto (até 4 letras)</span>
+                <input id="in-center-text" type="text" maxlength="4" value="QR" autocomplete="off">
+              </label>
+            </div>
+            <p class="hint">O centro cobre só 4% do desenho e o QR usa correção de erro alta. Mesmo assim, teste a leitura antes de imprimir.</p>
+          </form>
+        </div>
+
+        <aside class="studio__preview" aria-label="Pré-visualização do QR">
+          <div class="preview">
+            <div class="qr-frame" id="qr-frame" tabindex="-1">
+              <canvas id="qr" width="320" height="320" role="img" aria-label="QR Code gerado" hidden></canvas>
+              <div class="qr-empty" id="qr-empty">
+                <canvas class="qr-empty__ghost" id="qr-ghost" width="240" height="240" aria-hidden="true"></canvas>
+                <p>Seu QR aparece aqui. Escreva um link ou use um exemplo pronto.</p>
+              </div>
+            </div>
+            <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <dl class="encoded" id="encoded" hidden>
+              <div><dt>O QR guarda</dt><dd id="encoded-value"></dd></div>
+            </dl>
+            <div class="preview__actions">
+              <button class="btn" id="btn-download" type="button" disabled>Baixar PNG</button>
+              <button class="btn btn--ghost" id="btn-reset" type="button" disabled>Começar de novo</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- estatísticas simuladas -->
+      <section class="stats" id="stats" aria-labelledby="stats-titulo">
+        <div class="stats__head">
+          <h3 id="stats-titulo" class="panel__title">Escaneamentos de exemplo</h3>
+          <p class="stats__warn" role="note"><strong>Dados simulados.</strong> Os números abaixo são gerados no seu navegador e não vêm de leituras reais.</p>
+        </div>
+        <div class="stats__locked" id="stats-locked">
+          <p>Gere um QR dinâmico para ver o painel de exemplo.</p>
+        </div>
+        <div class="stats__body" id="stats-body" hidden>
+          <div class="stats__total">
+            <p class="stats__num" id="stats-total">0</p>
+            <p class="stats__cap">escaneamentos nos últimos 7 dias</p>
+            <button class="btn btn--ghost" id="btn-scan" type="button">Simular um escaneamento</button>
+            <p class="sr" id="scan-live" role="status" aria-live="polite"></p>
+            <p class="stats__sim" id="scan-sim"></p>
+          </div>
+          <ol class="bars" id="bars" aria-label="Escaneamentos simulados por dia"></ol>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== RECURSOS ===== -->
+    <section class="features" aria-labelledby="recursos-titulo">
+      <h2 id="recursos-titulo" class="h2">O que você faz com ele</h2>
+      <div class="bento">
+        <article class="bento__a">
+          <h3>Troque o destino quando quiser</h3>
+          <p>O QR fica igual. Só o link de destino muda, e cada troca entra no histórico com data, hora e o destino anterior.</p>
+          <div class="mini-history" aria-hidden="true">
+            <p><span>hoje, 14:32</span>promo-natal.exemplo.com.br</p>
+            <p><span>ontem, 09:10</span>cardapio.exemplo.com.br</p>
+            <p><span>há 3 dias</span>exemplo.com.br</p>
+          </div>
+        </article>
+        <article class="bento__b">
+          <h3>Deixe com a sua cara</h3>
+          <p>Cor do QR, cor de fundo, tamanho e uma marca ou texto no centro.</p>
+          <div class="mini-swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="bento__c">
+          <h3>Veja quanto foi escaneado</h3>
+          <p>Um painel de exemplo mostra como ficaria a contagem por dia. Aqui ele é simulado.</p>
+          <div class="mini-bars" aria-hidden="true"><i style="--h:40%"></i><i style="--h:65%"></i><i style="--h:35%"></i><i style="--h:85%"></i><i style="--h:55%"></i><i style="--h:100%"></i></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== COMO FUNCIONA ===== -->
+    <section class="how" id="como-funciona" aria-labelledby="como-titulo">
+      <h2 id="como-titulo" class="h2">Como funciona</h2>
+      <ol class="steps">
+        <li>
+          <span class="steps__n" aria-hidden="true">1</span>
+          <h3>Crie o QR</h3>
+          <p>Cole o link, escolha as cores e baixe o PNG. O QR guarda um link curto.</p>
+        </li>
+        <li>
+          <span class="steps__n" aria-hidden="true">2</span>
+          <h3>Imprima onde quiser</h3>
+          <p>Cartaz, cardápio, embalagem, cartão. O desenho não precisa mudar nunca mais.</p>
+        </li>
+        <li>
+          <span class="steps__n" aria-hidden="true">3</span>
+          <h3>Troque o destino</h3>
+          <p>Mudou a promoção? Edite o destino do link curto. Quem escanear cai na página nova.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== ESTÁTICO X DINÂMICO ===== -->
+    <section class="compare" aria-labelledby="comp-titulo">
+      <h2 id="comp-titulo" class="h2">QR estático ou dinâmico?</h2>
+      <p class="compare__lead">Os dois leem igual. A diferença está no que o QR carrega por dentro.</p>
+      <div class="compare__grid">
+        <article class="cmp">
+          <h3>Estático</h3>
+          <div class="flow" aria-hidden="true">
+            <span class="flow__qr">QR</span>
+            <span class="flow__line"></span>
+            <span class="flow__dest">exemplo.com.br</span>
+          </div>
+          <p>O destino fica gravado no desenho. Para mudar o destino, é preciso gerar outro QR e reimprimir.</p>
+          <p class="cmp__use"><strong>Use quando</strong> o destino não vai mudar e você quer um QR que não dependa de serviço nenhum: Wi-Fi, contato, texto, um link definitivo.</p>
+        </article>
+        <article class="cmp cmp--dyn">
+          <h3>Dinâmico</h3>
+          <div class="flow flow--dyn" aria-hidden="true">
+            <span class="flow__qr">QR</span>
+            <span class="flow__line"></span>
+            <span class="flow__short">link curto</span>
+            <span class="flow__fork"></span>
+            <span class="flow__dest">destino A</span>
+            <span class="flow__dest flow__dest--b">destino B</span>
+          </div>
+          <p>O QR guarda um link curto de redirecionamento. O destino pode ser trocado depois de impresso, e cada leitura pode ser contada.</p>
+          <p class="cmp__use"><strong>Use quando</strong> o link pode mudar ou você quer medir: promoções, cardápios, embalagens, material impresso em grande quantidade.</p>
+        </article>
+      </div>
+      <p class="compare__cost">O preço do dinâmico: ele depende do serviço de redirecionamento continuar no ar, e esse serviço costuma ser pago.</p>
+    </section>
+
+    <!-- ===== DEPOIMENTOS ===== -->
+    <section class="voices" aria-labelledby="dep-titulo">
+      <h2 id="dep-titulo" class="h2">O que diriam por aí</h2>
+      <p class="voices__warn" role="note"><strong>Exemplos fictícios.</strong> Os depoimentos abaixo foram escritos para este projeto e não vêm de clientes reais.</p>
+      <div class="voices__grid">
+        <figure class="voice voice--big">
+          <blockquote>“Imprimi quinhentos cardápios e, na semana seguinte, o preço do combo mudou. Troquei o destino em um minuto e não joguei nada fora.”</blockquote>
+          <figcaption>Exemplo fictício: dona de lanchonete</figcaption>
+        </figure>
+        <figure class="voice">
+          <blockquote>“Uso no balcão e na vitrine. A página muda com a campanha e o cartaz fica igual.”</blockquote>
+          <figcaption>Exemplo fictício: lojista</figcaption>
+        </figure>
+        <figure class="voice">
+          <blockquote>“O histórico me mostra quando e para onde cada troca foi feita.”</blockquote>
+          <figcaption>Exemplo fictício: social media</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== PLANOS ===== -->
+    <section class="plans" id="planos" aria-labelledby="planos-titulo">
+      <h2 id="planos-titulo" class="h2">Planos</h2>
+      <p class="plans__warn" role="note"><strong>Exemplo fictício.</strong> Estes planos não existem e nada está à venda. Os valores foram deixados em aberto de propósito.</p>
+
+      <div class="plans__grid">
+        <article class="plan">
+          <h3>Grátis</h3>
+          <p class="plan__price">Sem custo</p>
+          <p class="plan__for">Para testar a ideia.</p>
+          <ul>
+            <li>1 QR dinâmico</li>
+            <li>3 edições de destino</li>
+            <li>Total de escaneamentos</li>
+            <li>Suporte pela central de ajuda</li>
+          </ul>
+          <a class="btn btn--ghost" href="#gerador">Testar no gerador</a>
+        </article>
+        <article class="plan plan--main">
+          <h3>Pro</h3>
+          <p class="plan__price">Valor a definir</p>
+          <p class="plan__for">Para quem tem vários materiais impressos.</p>
+          <ul>
+            <li>25 QRs dinâmicos</li>
+            <li>Edições ilimitadas</li>
+            <li>Escaneamentos por dia</li>
+            <li>Suporte por e-mail</li>
+          </ul>
+          <a class="btn" href="#gerador">Testar no gerador</a>
+        </article>
+        <article class="plan">
+          <h3>Empresarial</h3>
+          <p class="plan__price">Sob consulta</p>
+          <p class="plan__for">Para equipes e operações grandes.</p>
+          <ul>
+            <li>QRs dinâmicos sem limite</li>
+            <li>Edições ilimitadas com histórico completo</li>
+            <li>Estatísticas exportáveis</li>
+            <li>Suporte prioritário</li>
+          </ul>
+          <a class="btn btn--ghost" href="#gerador">Testar no gerador</a>
+        </article>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Tabela comparativa dos planos de exemplo" tabindex="0">
+        <table class="compare-table">
+          <caption class="sr">Comparação dos três planos de exemplo</caption>
+          <thead>
+            <tr><th scope="col">O que inclui</th><th scope="col">Grátis</th><th scope="col">Pro</th><th scope="col">Empresarial</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">QRs dinâmicos</th><td>1</td><td>25</td><td>Sem limite</td></tr>
+            <tr><th scope="row">Edições de destino</th><td>3</td><td>Ilimitadas</td><td>Ilimitadas</td></tr>
+            <tr><th scope="row">Estatísticas</th><td>Total</td><td>Por dia</td><td>Exportáveis</td></tr>
+            <tr><th scope="row">Suporte</th><td>Central de ajuda</td><td>E-mail</td><td>Prioritário</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="faq" id="faq" aria-labelledby="faq-titulo">
+      <h2 id="faq-titulo" class="h2">Perguntas comuns</h2>
+      <div class="faq__list">
+        <details>
+          <summary>E se eu imprimir e depois mudar o link?</summary>
+          <p>Com o QR dinâmico, nada muda no papel. O desenho guarda o link curto, e você troca o destino por trás dele. Com o QR estático, o destino está no desenho e seria preciso reimprimir.</p>
+        </details>
+        <details>
+          <summary>Precisa de internet?</summary>
+          <p>Para gerar aqui, a biblioteca de QR é baixada de um CDN, então o gerador precisa de conexão na primeira vez. Sem internet, a página avisa e o resto continua visível. Quem escaneia também precisa de internet para abrir o destino.</p>
+        </details>
+        <details>
+          <summary>O QR expira?</summary>
+          <p>O estático nunca expira, porque é só o seu texto desenhado. O dinâmico funciona enquanto o serviço de redirecionamento estiver no ar. É o preço de poder trocar o destino.</p>
+        </details>
+        <details>
+          <summary>Isso funciona de verdade?</summary>
+          <p>Em parte. O QR é gerado de verdade e o PNG baixa de verdade. O link curto <code>qr.exemplo.com</code> é fictício, então um QR dinâmico daqui não abre nada no celular. Use o tipo estático se quiser um QR que leia de ponta a ponta.</p>
+        </details>
+        <details>
+          <summary>Posso colocar logo no centro?</summary>
+          <p>Pode, pequeno. O QR usa correção de erro alta e o centro cobre só 4% da área. Mesmo assim, teste com mais de um celular antes de imprimir.</p>
+        </details>
+        <details>
+          <summary>Onde ficam os meus dados?</summary>
+          <p>No localStorage do seu navegador. Nada é enviado a servidor. Se você limpar os dados do navegador, o histórico some.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== CTA FINAL ===== -->
+    <section class="cta" aria-labelledby="cta-titulo">
+      <h2 id="cta-titulo" class="cta__title">Crie o QR que você pode mudar depois.</h2>
+      <a class="btn btn--big" href="#gerador">Ir para o gerador</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Mudou</strong> é um projeto de teste fictício feito para portfólio. Redirecionamento, estatísticas, planos e depoimentos são simulados localmente e não representam um serviço real.</p>
+    <p>QR gerado com <a href="https://github.com/davidshimjs/qrcodejs" target="_blank" rel="noopener">qrcode.js</a> (David Shim, licença MIT). Fontes via Google Fonts: Unbounded, Instrument Sans e JetBrains Mono. Este site não usa fotos.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

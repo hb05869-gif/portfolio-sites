@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portfolio Sites</title>
-  <meta name="description" content="Dois sites fictícios de uma página: Taproom Pedra Azul e Foto de Bolso.">
+  <meta name="description" content="Três sites de uma página: Mudou (QR Code dinâmico), Taproom Pedra Azul e Foto de Bolso.">
   <style>
     :root {
       --bg: #f6f4ee;
@@ -59,6 +59,13 @@
     .card h2 { margin: 0; font-size: 1.35rem; }
     .card p { margin: 0; color: var(--muted); }
     .card__go { margin-top: auto; padding-top: .6rem; font-weight: 600; color: var(--accent); }
+    .eyebrow { margin: 0 0 .5rem; font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .15rem 0 .1rem; }
+    .tag { font-size: .78rem; font-weight: 600; padding: .15rem .5rem; border: 1.5px solid var(--line); border-radius: 999px; }
+    .badge { position: absolute; top: .75rem; left: .75rem; background: var(--accent); color: #fff; font-size: .78rem; font-weight: 700; padding: .25rem .6rem; border-radius: 999px; }
+    .card { position: relative; }
+    .evolution { margin: 0 0 2rem; padding: .9rem 1rem; border: 2px dashed var(--line); font-size: .95rem; color: var(--muted); }
+    .evolution strong { color: var(--ink); }
     .notice a { color: inherit; font-weight: 600; }
     footer { border-top: 2px solid var(--line); padding: 1.5rem 0 2.5rem; font-size: .9rem; color: var(--muted); }
     footer a { color: var(--ink); }
@@ -68,18 +75,32 @@
 <body>
   <div class="wrap">
     <header>
+      <p class="eyebrow">Portfólio em evolução — um site novo por dia</p>
       <h1>Portfolio Sites</h1>
-      <p>Dois sites de uma página em HTML, CSS e JavaScript puros, cada um com identidade visual própria.</p>
+      <p>Três sites de uma página em HTML, CSS e JavaScript puros, cada um com identidade visual própria — e cada um melhor que o anterior.</p>
     </header>
 
     <p class="notice" role="note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos não existem. As fotos são do <a href="https://unsplash.com">Unsplash</a>, com crédito no rodapé de cada site e abaixo.</p>
+    <p class="evolution"><strong>Evolução:</strong> 01 Taproom Pedra Azul → 02 Foto de Bolso → 03 Mudou, QR Code dinâmico. O mais novo fica sempre em primeiro.</p>
 
     <main>
       <div class="grid">
+        <a class="card" href="qr-code-dinamico/index.html">
+          <span class="badge">Novo</span>
+          <img src="qr-code-dinamico/preview.png" alt="Prévia do Mudou, QR Code dinâmico: gerador de QR com título grande em azul-noite e ciano" width="1440" height="900">
+          <div class="card__body">
+            <h2>Mudou — QR Code Dinâmico</h2>
+            <div class="tags"><span class="tag">Ferramenta</span><span class="tag">Gerador</span><span class="tag">Planos</span></div>
+            <p>Gerador de QR que você pode mudar depois de imprimir, com edição de destino, personalização e download em PNG.</p>
+            <span class="card__go">Abrir site &rarr;</span>
+          </div>
+        </a>
+
         <a class="card" href="taproom-pedra-azul/index.html">
           <img src="taproom-pedra-azul/preview.png" alt="Prévia do Taproom Pedra Azul: copo de cerveja em tons de azul e o título Pedra Azul" width="1440" height="900">
           <div class="card__body">
             <h2>Taproom Pedra Azul</h2>
+            <div class="tags"><span class="tag">Landing</span><span class="tag">Cardápio</span></div>
             <p>Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p>
             <span class="card__go">Abrir site &rarr;</span>
           </div>
@@ -89,6 +110,7 @@
           <img src="foto-de-bolso/preview.png" alt="Prévia do Foto de Bolso: título em azul e amarelo e fotos tiradas com celular" width="1440" height="900">
           <div class="card__body">
             <h2>Foto de Bolso</h2>
+            <div class="tags"><span class="tag">Curso</span><span class="tag">Quiz</span></div>
             <p>Curso online de fotografia com celular, com quiz e antes/depois.</p>
             <span class="card__go">Abrir site &rarr;</span>
           </div>
