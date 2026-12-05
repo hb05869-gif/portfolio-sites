@@ -1,5 +1,7 @@
 # Mudou: QR Code dinâmico
 
+[Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/qr-code-dinamico/)
+
 ![Prévia do site Mudou](preview.png)
 
 > **Projeto de teste fictício**, feito para o portfólio. O link curto `qr.exemplo.com`, o redirecionamento, as estatísticas, os planos, os preços e os depoimentos são **simulados no navegador** e não representam um serviço real. O site não usa fotos.
