@@ -4,128 +4,260 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portfolio Sites</title>
-  <meta name="description" content="Quatro sites de uma página: Quanto Sai (calculadora de parcelamento), Mudou (QR Code dinâmico), Taproom Pedra Azul e Foto de Bolso.">
+  <meta name="description" content="Quatro sites fictícios de uma página, um por dia, em HTML, CSS e JavaScript puros: Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
+  <meta name="theme-color" content="#ecebf4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121022" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    /* ===== Paleta: violeta-tinta sobre cinza-lavanda. Nenhuma das 4 páginas usa violeta,
+       então a vitrine tem identidade própria e deixa cada cartão brilhar com a sua cor. ===== */
     :root {
-      --bg: #f6f4ee;
-      --ink: #12131a;
-      --muted: #55575f;
-      --line: #12131a;
+      --bg: #ecebf4;
       --card: #ffffff;
-      --accent: #1f3bff;
-      --notice-bg: #fff6c9;
+      --ink: #17142b;
+      --muted: #4a4666;
+      --accent: #4328d9;
+      --accent-on: #ffffff;
+      --soft: #dedcec;
+      --line: rgba(23, 20, 43, .14);
+      --notice-bg: #fff3c4;
+      --shadow-1: 0 1px 2px rgba(23, 20, 43, .08), 0 4px 12px rgba(23, 20, 43, .06);
+      --shadow-2: 0 2px 4px rgba(23, 20, 43, .10), 0 16px 36px rgba(23, 20, 43, .16);
+
+      --display: "Young Serif", Georgia, "Times New Roman", serif;
+      --sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+      /* escala de raios e de espaço, usada em tudo */
+      --r-lg: 22px;
+      --r-md: 14px;
+      --r-sm: 8px;
+      --gap: clamp(1rem, 2.4vw, 1.5rem);
+      --pad: clamp(1.1rem, 4vw, 2.5rem);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #111218;
-        --ink: #f3f1ea;
-        --muted: #b0b2ba;
-        --line: #f3f1ea;
-        --card: #1a1c24;
-        --accent: #8fa0ff;
-        --notice-bg: #3a3413;
+        --bg: #121022;
+        --card: #1d1a33;
+        --ink: #f3f1ff;
+        --muted: #bdb8dc;
+        --accent: #b3a6ff;
+        --accent-on: #121022;
+        --soft: #2a2646;
+        --line: rgba(243, 241, 255, .16);
+        --notice-bg: #3b3414;
+        --shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .3);
+        --shadow-2: 0 2px 4px rgba(0, 0, 0, .5), 0 18px 40px rgba(0, 0, 0, .55);
       }
     }
-    * { box-sizing: border-box; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 400 1.0625rem/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }
-    header { padding: 3rem 0 1.5rem; }
-    h1 { margin: 0 0 .5rem; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.05; letter-spacing: -.02em; }
-    header p { margin: 0; max-width: 40rem; color: var(--muted); }
-    .notice {
-      margin: 1.5rem 0 2rem;
-      padding: .9rem 1rem;
-      background: var(--notice-bg);
-      border: 2px solid var(--line);
-      font-size: .95rem;
-    }
-    .grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); padding-bottom: 3rem; }
+    h1, h2, h3, p, ul, ol, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: var(--r-sm); }
+
+    .skip { position: absolute; left: 1rem; top: -4rem; z-index: 10; background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: var(--r-sm); font-weight: 600; }
+    .skip:focus { top: 1rem; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .wrap { max-width: 76rem; margin: 0 auto; padding: 0 var(--pad); }
+
+    /* ---------- topo ---------- */
+    header { padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(1.25rem, 3vw, 2rem); }
+    h1 { font: 400 clamp(2.6rem, 8vw, 5.6rem)/.98 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+    .lead { margin-top: 1rem; max-width: 38rem; font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--muted); }
+
+    .notice { margin: 1.5rem 0 0; padding: .9rem 1.1rem; background: var(--notice-bg); border-radius: var(--r-md); max-width: 46rem; font-size: .98rem; box-shadow: inset 4px 0 0 #c98a00; }
+    .notice a { font-weight: 600; text-underline-offset: 3px; }
+
+    /* ---------- faixa de evolução ---------- */
+    .evo { padding: clamp(2.25rem, 5vw, 3.5rem) 0 0; }
+    .h2 { font: 400 clamp(1.5rem, 3.4vw, 2.2rem)/1.1 var(--display); letter-spacing: -.01em; margin-bottom: .35rem; }
+    .evo__sub { color: var(--muted); max-width: 40rem; margin-bottom: 1.5rem; }
+    .evo__track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); position: relative; }
+    .evo__step { position: relative; display: grid; gap: .55rem; align-content: start; padding-top: 2.4rem; }
+    .evo__step::before { content: ""; position: absolute; top: 1.05rem; left: 0; right: calc(-1 * var(--gap)); height: 2px; background: var(--line); }
+    .evo__step:last-child::before { right: 0; background: linear-gradient(90deg, var(--line), var(--accent)); }
+    .evo__n { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); font-weight: 700; font-size: .95rem; }
+    .evo__step:last-child .evo__n { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
+    .evo__thumb { border-radius: var(--r-md); overflow: hidden; box-shadow: var(--shadow-1); aspect-ratio: 16 / 10; background: var(--soft); }
+    .evo__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .evo__step h3 { font: 700 1.05rem/1.25 var(--sans); }
+    .evo__step p { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+
+    /* ---------- cards ---------- */
+    .sites { padding: clamp(2.25rem, 5vw, 3.5rem) 0 clamp(2.5rem, 6vw, 4rem); }
+    .grid { display: grid; gap: var(--gap); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.25rem; }
     .card {
-      display: flex; flex-direction: column;
-      background: var(--card);
-      border: 2px solid var(--line);
-      color: inherit; text-decoration: none;
-      transition: transform .15s, box-shadow .15s;
+      --site: var(--accent);
+      position: relative; display: flex; flex-direction: column; min-width: 0;
+      background: var(--card); color: inherit; text-decoration: none;
+      border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden;
+      box-shadow: var(--shadow-1);
+      transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s ease, border-color .25s ease;
     }
-    .card:hover, .card:focus-visible { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--line); }
-    .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    .card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 2px solid var(--line); }
-    .card__body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
-    .card h2 { margin: 0; font-size: 1.35rem; }
-    .card p { margin: 0; color: var(--muted); }
-    .card__go { margin-top: auto; padding-top: .6rem; font-weight: 600; color: var(--accent); }
-    .eyebrow { margin: 0 0 .5rem; font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
-    .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .15rem 0 .1rem; }
-    .tag { font-size: .78rem; font-weight: 600; padding: .15rem .5rem; border: 1.5px solid var(--line); border-radius: 999px; }
-    .badge { position: absolute; top: .75rem; left: .75rem; background: var(--accent); color: #fff; font-size: .78rem; font-weight: 700; padding: .25rem .6rem; border-radius: 999px; }
-    .card { position: relative; }
-    .evolution { margin: 0 0 2rem; padding: .9rem 1rem; border: 2px dashed var(--line); font-size: .95rem; color: var(--muted); }
-    .evolution strong { color: var(--ink); }
-    .notice a { color: inherit; font-weight: 600; }
-    footer { border-top: 2px solid var(--line); padding: 1.5rem 0 2.5rem; font-size: .9rem; color: var(--muted); }
-    footer a { color: var(--ink); }
-    @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+    .card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--site); transform: scaleX(0); transform-origin: left; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+    .card:hover, .card:focus-visible { transform: translateY(-4px); box-shadow: var(--shadow-2); border-color: var(--site); }
+    .card:hover::after, .card:focus-visible::after { transform: scaleX(1); }
+    .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--r-lg); }
+    .card__media { overflow: hidden; background: var(--soft); border-bottom: 1px solid var(--line); aspect-ratio: 16 / 10; }
+    .card__media img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+    .card:hover .card__media img, .card:focus-visible .card__media img { transform: scale(1.03); }
+    .card__body { padding: 1.15rem 1.3rem 1.35rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+    .card__top { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
+    .card h3 { font: 400 1.6rem/1.1 var(--display); letter-spacing: -.01em; }
+    .card p { color: var(--muted); }
+    .badge { display: inline-block; background: var(--accent); color: var(--accent-on); font-weight: 700; font-size: .85rem; line-height: 1; padding: .35rem .7rem; border-radius: 999px; }
+    .dots { display: flex; gap: .3rem; margin-top: .25rem; }
+    .dots i { width: .85rem; height: .85rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
+    .card__go { margin-top: auto; padding-top: .8rem; font-weight: 700; color: var(--accent); display: inline-flex; align-items: center; gap: .4rem; }
+    .card__go span { display: inline-block; transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+    .card:hover .card__go span, .card:focus-visible .card__go span { transform: translateX(5px); }
+
+    /* o mais novo ocupa a largura toda, em duas colunas */
+    .card--feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    .card--feature .card__media { aspect-ratio: auto; min-height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
+    .card--feature .card__media img { aspect-ratio: 16 / 10; }
+    .card--feature .card__body { padding: clamp(1.4rem, 3.4vw, 2.6rem); justify-content: center; gap: .75rem; }
+    .card--feature h3 { font-size: clamp(2rem, 4.4vw, 3.2rem); }
+    .card--feature p { font-size: 1.15rem; max-width: 26rem; }
+    .card--feature .card__go { margin-top: .6rem; padding-top: 0; font-size: 1.1rem; }
+
+    /* ---------- rodapé ---------- */
+    footer { border-top: 1px solid var(--line); padding: 1.75rem 0 3rem; font-size: .95rem; color: var(--muted); }
+    footer p { max-width: 52rem; }
+    footer a { color: var(--ink); text-underline-offset: 3px; }
+
+    /* ---------- responsivo ---------- */
+    @media (max-width: 62rem) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card--feature { grid-template-columns: minmax(0, 1fr); }
+      .card--feature .card__media { border-right: 0; border-bottom: 1px solid var(--line); aspect-ratio: 16 / 10; min-height: 0; }
+      .evo__track { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
+      .evo__step:nth-child(2)::before { right: 0; }
+    }
+    @media (max-width: 40rem) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      /* no celular a faixa vira uma linha do tempo vertical */
+      .evo__track { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+      .evo__step { padding: 0 0 1.6rem 3.1rem; }
+      .evo__step::before, .evo__step:nth-child(2)::before { top: 2.1rem; bottom: 0; left: 1.02rem; right: auto; width: 2px; height: auto; }
+      .evo__step:last-child { padding-bottom: 0; }
+      .evo__step:last-child::before { display: none; }
+      .evo__n { top: 0; }
+      .evo__thumb { max-width: 18rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .card:hover, .card:focus-visible { transform: none; }
+      .card:hover .card__media img, .card:focus-visible .card__media img { transform: none; }
+      .card:hover .card__go span, .card:focus-visible .card__go span { transform: none; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip" href="#sites">Pular para os sites</a>
+
   <div class="wrap">
     <header>
-      <p class="eyebrow">Portfólio em evolução — um site novo por dia</p>
       <h1>Portfolio Sites</h1>
-      <p>Quatro sites de uma página em HTML, CSS e JavaScript puros, cada um com identidade visual própria — e cada um melhor que o anterior.</p>
+      <p class="lead">Quatro sites de uma página em HTML, CSS e JavaScript puros, um por dia. Cada um tem identidade visual própria e é melhor que o anterior.</p>
+
+      <p class="notice" role="note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos não existem. As fotos são do <a href="https://unsplash.com">Unsplash</a>, com crédito no rodapé de cada site e abaixo.</p>
     </header>
 
-    <p class="notice" role="note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos não existem. As fotos são do <a href="https://unsplash.com">Unsplash</a>, com crédito no rodapé de cada site e abaixo.</p>
-    <p class="evolution"><strong>Evolução:</strong> 01 Taproom Pedra Azul → 02 Foto de Bolso → 03 Mudou, QR Code dinâmico → 04 Quanto Sai, calculadora de parcelamento. O mais novo fica sempre em primeiro.</p>
-
     <main>
-      <div class="grid">
-        <a class="card" href="calculadora-parcelamento/index.html">
-          <span class="badge">Novo</span>
-          <img src="calculadora-parcelamento/preview.png" alt="Prévia do Quanto Sai, calculadora de parcelamento: cupom de carnê com parcela em destaque" width="1440" height="900">
-          <div class="card__body">
-            <h2>Quanto Sai — Calculadora de Parcelamento</h2>
-            <div class="tags"><span class="tag">Ferramenta</span><span class="tag">Finanças</span><span class="tag">Price x SAC</span></div>
-            <p>Calculadora de parcelamento com cálculo instantâneo, juros embutidos, comparação Price x SAC e gráfico principal x juros.</p>
-            <span class="card__go">Abrir site &rarr;</span>
-          </div>
-        </a>
+      <!-- Faixa de evolução: do primeiro ao mais novo -->
+      <section class="evo" aria-labelledby="evo-titulo">
+        <h2 id="evo-titulo" class="h2">Como a série evoluiu</h2>
+        <p class="evo__sub">Do primeiro ao mais novo, em ordem. Cada passo traz algo que o anterior não tinha.</p>
+        <ol class="evo__track">
+          <li class="evo__step">
+            <span class="evo__n" aria-hidden="true">1</span>
+            <div class="evo__thumb"><img src="taproom-pedra-azul/preview.png" alt="" width="1440" height="900" loading="lazy"></div>
+            <h3>Taproom Pedra Azul</h3>
+            <p>A base: uma landing com cardápio filtrável e reserva por WhatsApp.</p>
+          </li>
+          <li class="evo__step">
+            <span class="evo__n" aria-hidden="true">2</span>
+            <div class="evo__thumb"><img src="foto-de-bolso/preview.png" alt="" width="1440" height="900" loading="lazy"></div>
+            <h3>Foto de Bolso</h3>
+            <p>Mais interação: quiz que indica o módulo e comparação antes e depois.</p>
+          </li>
+          <li class="evo__step">
+            <span class="evo__n" aria-hidden="true">3</span>
+            <div class="evo__thumb"><img src="qr-code-dinamico/preview.png" alt="" width="1440" height="900" loading="lazy"></div>
+            <h3>Mudou</h3>
+            <p>Vira ferramenta: gerador, histórico salvo no navegador e download em PNG.</p>
+          </li>
+          <li class="evo__step">
+            <span class="evo__n" aria-hidden="true">4</span>
+            <div class="evo__thumb"><img src="calculadora-parcelamento/preview.png" alt="" width="1440" height="1080" loading="lazy"></div>
+            <h3>Quanto Sai</h3>
+            <p>Conta na hora, dois modos de cálculo e contas conferidas por teste automático.</p>
+          </li>
+        </ol>
+      </section>
 
-        <a class="card" href="qr-code-dinamico/index.html">
-          <img src="qr-code-dinamico/preview.png" alt="Prévia do Mudou, QR Code dinâmico: gerador de QR com título grande em azul-noite e ciano" width="1440" height="900">
-          <div class="card__body">
-            <h2>Mudou — QR Code Dinâmico</h2>
-            <div class="tags"><span class="tag">Ferramenta</span><span class="tag">Gerador</span><span class="tag">Planos</span></div>
-            <p>Gerador de QR que você pode mudar depois de imprimir, com edição de destino, personalização e download em PNG.</p>
-            <span class="card__go">Abrir site &rarr;</span>
-          </div>
-        </a>
+      <!-- Os sites: o mais novo primeiro -->
+      <section class="sites" id="sites" aria-labelledby="sites-titulo">
+        <h2 id="sites-titulo" class="h2">Os quatro sites</h2>
 
-        <a class="card" href="taproom-pedra-azul/index.html">
-          <img src="taproom-pedra-azul/preview.png" alt="Prévia do Taproom Pedra Azul: copo de cerveja em tons de azul e o título Pedra Azul" width="1440" height="900">
-          <div class="card__body">
-            <h2>Taproom Pedra Azul</h2>
-            <div class="tags"><span class="tag">Landing</span><span class="tag">Cardápio</span></div>
-            <p>Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p>
-            <span class="card__go">Abrir site &rarr;</span>
-          </div>
-        </a>
+        <div class="grid">
+          <a class="card card--feature" href="calculadora-parcelamento/index.html" style="--site:#0a5c3a">
+            <div class="card__media"><img src="calculadora-parcelamento/preview.png" alt="Prévia do Quanto Sai, calculadora de parcelamento: cupom de carnê com parcela em destaque" width="1440" height="900" fetchpriority="high"></div>
+            <div class="card__body">
+              <div class="card__top">
+                <h3>Quanto Sai</h3>
+                <span class="badge">Novo</span>
+              </div>
+              <p>Calculadora de parcelamento com cálculo instantâneo, juros embutidos, comparação Price x SAC e gráfico principal x juros.</p>
+              <span class="dots" aria-hidden="true"><i style="--c:#0d1411"></i><i style="--c:#0a5c3a"></i><i style="--c:#c4260b"></i></span>
+              <span class="card__go">Abrir site <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </a>
 
-        <a class="card" href="foto-de-bolso/index.html">
-          <img src="foto-de-bolso/preview.png" alt="Prévia do Foto de Bolso: título em azul e amarelo e fotos tiradas com celular" width="1440" height="900">
-          <div class="card__body">
-            <h2>Foto de Bolso</h2>
-            <div class="tags"><span class="tag">Curso</span><span class="tag">Quiz</span></div>
-            <p>Curso online de fotografia com celular, com quiz e antes/depois.</p>
-            <span class="card__go">Abrir site &rarr;</span>
-          </div>
-        </a>
-      </div>
+          <a class="card" href="qr-code-dinamico/index.html" style="--site:#2de2e6">
+            <div class="card__media"><img src="qr-code-dinamico/preview.png" alt="Prévia do Mudou, QR Code dinâmico: gerador de QR com título grande em azul-noite e ciano" width="1440" height="900" loading="lazy"></div>
+            <div class="card__body">
+              <h3>Mudou</h3>
+              <p>Gerador de QR que você pode mudar depois de imprimir, com edição de destino, personalização e download em PNG.</p>
+              <span class="dots" aria-hidden="true"><i style="--c:#0a1022"></i><i style="--c:#2de2e6"></i><i style="--c:#eef2ff"></i></span>
+              <span class="card__go">Abrir site <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="taproom-pedra-azul/index.html" style="--site:#f0a22e">
+            <div class="card__media"><img src="taproom-pedra-azul/preview.png" alt="Prévia do Taproom Pedra Azul: copo de cerveja em tons de azul e o título Pedra Azul" width="1440" height="900" loading="lazy"></div>
+            <div class="card__body">
+              <h3>Taproom Pedra Azul</h3>
+              <p>Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p>
+              <span class="dots" aria-hidden="true"><i style="--c:#0b2a33"></i><i style="--c:#f1e9d6"></i><i style="--c:#f0a22e"></i></span>
+              <span class="card__go">Abrir site <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="foto-de-bolso/index.html" style="--site:#1f3bff">
+            <div class="card__media"><img src="foto-de-bolso/preview.png" alt="Prévia do Foto de Bolso: título em azul e amarelo e fotos tiradas com celular" width="1440" height="900" loading="lazy"></div>
+            <div class="card__body">
+              <h3>Foto de Bolso</h3>
+              <p>Curso online de fotografia com celular, com quiz e antes/depois.</p>
+              <span class="dots" aria-hidden="true"><i style="--c:#1f3bff"></i><i style="--c:#e4ff3a"></i><i style="--c:#12131a"></i></span>
+              <span class="card__go">Abrir site <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </a>
+        </div>
+      </section>
     </main>
 
     <footer>
