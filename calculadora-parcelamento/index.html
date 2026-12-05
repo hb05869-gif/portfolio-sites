@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quanto Sai | Calculadora de parcelamento</title>
+  <meta name="description" content="Digite valor, juros e parcelas e veja na hora quanto sai cada parcela, o total pago e quanto vai de juros. Tabela Price, SAC e juros embutidos, sem cadastro.">
+  <meta name="theme-color" content="#f4f7f2">
+  <link rel="icon" href="img/marca.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#calculadora">Pular para a calculadora</a>
+
+  <header class="top">
+    <a class="brand" href="#topo" aria-label="Quanto Sai, início">
+      <img src="img/marca.svg" alt="" width="40" height="32">
+      <span>quanto sai</span>
+    </a>
+    <nav class="top__nav" aria-label="Seções">
+      <a href="#comparar">Price e SAC</a>
+      <a href="#juros">Por que importa</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+  </header>
+
+  <main id="topo">
+    <!-- ===== HERO + CALCULADORA ===== -->
+    <section class="hero" id="calculadora" aria-labelledby="titulo">
+      <div class="hero__head">
+        <h1 id="titulo" class="hero__title">Parcelar sai por quanto, de verdade?</h1>
+        <p class="hero__lead">Digite o valor, os juros e as parcelas. A conta aparece na hora, no seu navegador, sem cadastro.</p>
+      </div>
+
+      <div class="calc">
+        <!-- entradas -->
+        <div class="panel inputs">
+          <div class="tabs" role="tablist" aria-label="Tipo de conta" id="mode-tabs">
+            <button class="tab" role="tab" id="tab-price" aria-selected="true" aria-controls="mode-price" type="button">Calcular parcelas</button>
+            <button class="tab" role="tab" id="tab-embed" aria-selected="false" aria-controls="mode-embed" tabindex="-1" type="button">Descobrir juros embutidos</button>
+          </div>
+
+          <!-- modo A: valor, taxa, parcelas -->
+          <div class="mode" id="mode-price" role="tabpanel" aria-labelledby="tab-price">
+            <div class="field">
+              <label for="a-valor">Valor a parcelar</label>
+              <div class="field__row">
+                <span class="affix" aria-hidden="true">R$</span>
+                <input class="num" id="a-valor" type="text" inputmode="decimal" autocomplete="off" aria-describedby="a-valor-err">
+              </div>
+              <input class="range" id="a-valor-r" type="range" min="100" max="50000" step="50" aria-label="Valor a parcelar, controle deslizante">
+              <p class="err" id="a-valor-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="a-taxa">Juros ao mês</label>
+              <div class="field__row">
+                <input class="num" id="a-taxa" type="text" inputmode="decimal" autocomplete="off" aria-describedby="a-taxa-err">
+                <span class="affix affix--end" aria-hidden="true">% ao mês</span>
+              </div>
+              <input class="range" id="a-taxa-r" type="range" min="0" max="15" step="0.05" aria-label="Juros ao mês, controle deslizante">
+              <p class="err" id="a-taxa-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="a-n">Número de parcelas</label>
+              <div class="field__row">
+                <input class="num" id="a-n" type="text" inputmode="numeric" autocomplete="off" aria-describedby="a-n-err">
+                <span class="affix affix--end" aria-hidden="true">de 1 a 48</span>
+              </div>
+              <input class="range" id="a-n-r" type="range" min="1" max="48" step="1" aria-label="Número de parcelas, controle deslizante">
+              <p class="err" id="a-n-err" role="alert"></p>
+            </div>
+          </div>
+
+          <!-- modo B: preço à vista x parcelas -->
+          <div class="mode" id="mode-embed" role="tabpanel" aria-labelledby="tab-embed" hidden>
+            <p class="mode__hint">Compare o preço à vista com as parcelas da loja e veja a taxa de juros que fica escondida.</p>
+            <div class="field">
+              <label for="b-avista">Preço à vista</label>
+              <div class="field__row">
+                <span class="affix" aria-hidden="true">R$</span>
+                <input class="num" id="b-avista" type="text" inputmode="decimal" autocomplete="off" aria-describedby="b-avista-err">
+              </div>
+              <input class="range" id="b-avista-r" type="range" min="100" max="50000" step="50" aria-label="Preço à vista, controle deslizante">
+              <p class="err" id="b-avista-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="b-parcela">Valor de cada parcela</label>
+              <div class="field__row">
+                <span class="affix" aria-hidden="true">R$</span>
+                <input class="num" id="b-parcela" type="text" inputmode="decimal" autocomplete="off" aria-describedby="b-parcela-err">
+              </div>
+              <input class="range" id="b-parcela-r" type="range" min="10" max="10000" step="5" aria-label="Valor de cada parcela, controle deslizante">
+              <p class="err" id="b-parcela-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="b-n">Número de parcelas</label>
+              <div class="field__row">
+                <input class="num" id="b-n" type="text" inputmode="numeric" autocomplete="off" aria-describedby="b-n-err">
+                <span class="affix affix--end" aria-hidden="true">de 1 a 48</span>
+              </div>
+              <input class="range" id="b-n-r" type="range" min="1" max="48" step="1" aria-label="Número de parcelas, controle deslizante">
+              <p class="err" id="b-n-err" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="presets" role="group" aria-label="Exemplos prontos">
+            <p class="presets__title">Exemplos prontos</p>
+            <div class="presets__list">
+              <button type="button" class="chip" data-preset="mil">R$ 1.000 em 12x</button>
+              <button type="button" class="chip" data-preset="cinco">R$ 5.000 em 24x</button>
+              <button type="button" class="chip" data-preset="celular">Celular em 10x</button>
+              <button type="button" class="chip" data-preset="vista">À vista ou 10x de R$ 110</button>
+            </div>
+            <p class="presets__note">As taxas dos exemplos são fictícias. Não são de nenhum banco ou loja.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="btn-copy" type="button">Copiar resultado</button>
+            <button class="btn btn--ghost" id="btn-clear" type="button">Limpar</button>
+            <p class="actions__status" id="actions-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- resultado: o "carnê" -->
+        <div class="coupon" id="coupon" role="region" aria-labelledby="res-label">
+          <div class="coupon__top">
+            <p class="coupon__label" id="res-label">Parcela mensal</p>
+            <p class="coupon__big" id="res-big" aria-hidden="true">R$ 0,00</p>
+            <p class="coupon__sub" id="res-sub">Preencha os campos ao lado.</p>
+          </div>
+
+          <p class="coupon__msg" id="res-msg" hidden></p>
+
+          <div class="coupon__perf" aria-hidden="true"></div>
+
+          <div class="coupon__body" id="res-body">
+            <dl class="metrics">
+              <div class="metric">
+                <dt id="m1-label">Total pago</dt>
+                <dd id="m1">R$ 0,00</dd>
+              </div>
+              <div class="metric metric--juros">
+                <dt id="m2-label">Total de juros</dt>
+                <dd id="m2">R$ 0,00</dd>
+              </div>
+              <div class="metric">
+                <dt>Taxa ao ano equivalente</dt>
+                <dd id="m3">0,00%</dd>
+              </div>
+            </dl>
+
+            <div class="split">
+              <svg class="donut" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                <circle class="donut__base" cx="18" cy="18" r="15.9155" fill="none" stroke-width="5"/>
+                <circle class="donut__juros" id="donut-juros" cx="18" cy="18" r="15.9155" fill="none" stroke-width="5" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/>
+              </svg>
+              <ul class="legend">
+                <li><span class="legend__dot legend__dot--main" aria-hidden="true"></span><span class="legend__txt">Principal</span><strong id="lg-main">R$ 0,00</strong></li>
+                <li><span class="legend__dot legend__dot--juros" aria-hidden="true"></span><span class="legend__txt">Juros</span><strong id="lg-juros">R$ 0,00</strong></li>
+                <li class="legend__pct" id="lg-pct">0% do total vai de juros</li>
+              </ul>
+            </div>
+          </div>
+          <p class="sr" id="res-live" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </div>
+
+      <p class="warn" role="note"><strong>Importante.</strong> A conta não inclui tarifas, seguros nem IOF, e não é conselho de investimento. Para decidir, compare com o custo efetivo total (CET) informado pelo banco ou pela loja.</p>
+    </section>
+
+    <!-- ===== PRICE x SAC ===== -->
+    <section class="compare" id="comparar" aria-labelledby="comp-titulo">
+      <h2 id="comp-titulo" class="h2">Price ou SAC: qual paga menos juros?</h2>
+      <p class="compare__lead" id="cmp-lead">Preencha a calculadora acima para comparar.</p>
+
+      <div class="tabs tabs--wide" role="tablist" aria-label="Sistema de amortização" id="sys-tabs">
+        <button class="tab" role="tab" id="tab-sysprice" aria-selected="true" aria-controls="sys-price" type="button">Tabela Price</button>
+        <button class="tab" role="tab" id="tab-syssac" aria-selected="false" aria-controls="sys-sac" tabindex="-1" type="button">SAC</button>
+      </div>
+
+      <div class="sys" id="sys-price" role="tabpanel" aria-labelledby="tab-sysprice">
+        <p class="sys__what">Parcelas iguais do começo ao fim. No início, a maior parte da parcela é juros.</p>
+        <dl class="sys__figs">
+          <div><dt>Parcela fixa</dt><dd id="p-parcela">—</dd></div>
+          <div><dt>Total pago</dt><dd id="p-total">—</dd></div>
+          <div class="is-juros"><dt>Juros</dt><dd id="p-juros">—</dd></div>
+        </dl>
+        <details class="sched" id="sched-price">
+          <summary>Ver mês a mês</summary>
+          <div class="sched__wrap" tabindex="0" role="region" aria-label="Tabela mês a mês da Tabela Price">
+            <table>
+              <caption class="sr">Tabela Price mês a mês</caption>
+              <thead><tr><th scope="col">Mês</th><th scope="col">Parcela</th><th scope="col">Juros</th><th scope="col">Amortização</th><th scope="col">Saldo devedor</th></tr></thead>
+              <tbody id="rows-price"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <div class="sys" id="sys-sac" role="tabpanel" aria-labelledby="tab-syssac" hidden>
+        <p class="sys__what">A amortização é fixa, então a parcela começa maior e diminui a cada mês. Paga menos juros no total.</p>
+        <dl class="sys__figs">
+          <div><dt>Primeira parcela</dt><dd id="s-primeira">—</dd></div>
+          <div><dt>Última parcela</dt><dd id="s-ultima">—</dd></div>
+          <div><dt>Total pago</dt><dd id="s-total">—</dd></div>
+          <div class="is-juros"><dt>Juros</dt><dd id="s-juros">—</dd></div>
+        </dl>
+        <details class="sched" id="sched-sac">
+          <summary>Ver mês a mês</summary>
+          <div class="sched__wrap" tabindex="0" role="region" aria-label="Tabela mês a mês do SAC">
+            <table>
+              <caption class="sr">SAC mês a mês</caption>
+              <thead><tr><th scope="col">Mês</th><th scope="col">Parcela</th><th scope="col">Juros</th><th scope="col">Amortização</th><th scope="col">Saldo devedor</th></tr></thead>
+              <tbody id="rows-sac"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <p class="compare__fine">Valores arredondados ao centavo. Por isso, a soma das colunas pode diferir em centavos do total.</p>
+    </section>
+
+    <!-- ===== POR QUE IMPORTA ===== -->
+    <section class="why" id="juros" aria-labelledby="why-titulo">
+      <h2 id="why-titulo" class="h2">A parcela cabe no bolso. O total, nem sempre.</h2>
+      <p class="why__lead">Um aparelho de R$ 3.000 em 12 parcelas. O que muda é só a taxa, e o total muda bastante. As taxas abaixo são exemplos fictícios.</p>
+      <ul class="cases" id="cases"></ul>
+      <p class="why__fine">Cada parcela parece pequena, mas os juros se somam mês a mês. Antes de fechar, olhe o total pago e não só o valor da parcela.</p>
+    </section>
+
+    <!-- ===== COMO FUNCIONA ===== -->
+    <section class="how" id="como-funciona" aria-labelledby="how-titulo">
+      <h2 id="how-titulo" class="h2">Como funciona</h2>
+      <ol class="steps">
+        <li>
+          <span class="steps__n" aria-hidden="true">1</span>
+          <h3>Digite os três números</h3>
+          <p>Valor, juros ao mês e quantidade de parcelas. Use o campo ou o controle deslizante.</p>
+        </li>
+        <li>
+          <span class="steps__n" aria-hidden="true">2</span>
+          <h3>Veja a conta na hora</h3>
+          <p>A parcela, o total pago, os juros e a taxa ao ano aparecem sem apertar botão.</p>
+        </li>
+        <li>
+          <span class="steps__n" aria-hidden="true">3</span>
+          <h3>Compare antes de fechar</h3>
+          <p>Descubra os juros embutidos de uma loja e compare a Tabela Price com o SAC.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="faq" id="duvidas" aria-labelledby="faq-titulo">
+      <h2 id="faq-titulo" class="h2">Dúvidas comuns</h2>
+      <div class="faq__list">
+        <details>
+          <summary>O que é a Tabela Price?</summary>
+          <p>É o sistema de parcelas fixas: todo mês você paga o mesmo valor. A fórmula é parcela = valor × i ÷ (1 − (1 + i)<sup>−n</sup>), em que i é a taxa mensal e n é o número de parcelas. Sem juros, a parcela é só o valor dividido pelo número de parcelas.</p>
+        </details>
+        <details>
+          <summary>E o SAC, como é diferente?</summary>
+          <p>No SAC você amortiza a mesma parte da dívida todo mês, e os juros incidem sobre o saldo que sobrou. Por isso a primeira parcela é a maior e as seguintes diminuem. No total, costuma pagar menos juros que a Price.</p>
+        </details>
+        <details>
+          <summary>O que são juros embutidos?</summary>
+          <p>É a taxa que fica escondida quando a loja mostra um preço à vista e um parcelado maior. A calculadora acha a taxa que faz as parcelas valerem o preço à vista. Exemplo: R$ 1.000 à vista ou 10 parcelas de R$ 110 dá cerca de 1,77% ao mês.</p>
+        </details>
+        <details>
+          <summary>Parcelar “sem juros” é mesmo sem juros?</summary>
+          <p>Pode não ser. Se a loja dá desconto para pagar à vista, parte desse desconto é o juros do parcelado. Use o modo “Descobrir juros embutidos” e compare os dois preços.</p>
+        </details>
+        <details>
+          <summary>A conta inclui IOF, tarifas e seguros?</summary>
+          <p>Não. A calculadora considera só o valor, a taxa de juros e o número de parcelas. Tarifas, seguros e IOF aumentam o custo real. Peça o custo efetivo total (CET) para comparar propostas.</p>
+        </details>
+        <details>
+          <summary>Por que mostrar a taxa ao ano?</summary>
+          <p>Porque 2% ao mês parece pouco, mas se acumula: (1 + 0,02)<sup>12</sup> − 1 dá cerca de 26,8% ao ano. Não é 24%, porque os juros incidem sobre juros.</p>
+        </details>
+        <details>
+          <summary>Os resultados são o que o banco vai cobrar?</summary>
+          <p>São uma simulação. O contrato pode ter outras regras, datas e encargos, então o valor final pode ser diferente. Use a conta para entender e comparar, e confira sempre no contrato.</p>
+        </details>
+        <details>
+          <summary>Isso é conselho financeiro?</summary>
+          <p>Não. É uma ferramenta de cálculo e não recomenda comprar, financiar ou investir em nada.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== CTA FINAL ===== -->
+    <section class="cta" aria-labelledby="cta-titulo">
+      <h2 id="cta-titulo" class="cta__title">Antes de assinar, faça a conta.</h2>
+      <a class="btn btn--big" href="#calculadora">Voltar para a calculadora</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Quanto Sai</strong> é um projeto de teste feito para portfólio. As taxas e os preços dos exemplos são fictícios e não são de nenhum banco ou loja.</p>
+    <p>A conta não inclui tarifas, seguros nem IOF e não é conselho de investimento. Tudo é calculado no seu navegador e nada é enviado a servidor algum. Este site não usa fotos.</p>
+    <p>Fontes via Google Fonts: Archivo e IBM Plex Mono.</p>
+  </footer>
+
+  <!-- barra de resultado no celular: só visual (o resultado de verdade está no cupom, que tem aria-live) -->
+  <div class="peek is-hidden" id="peek" aria-hidden="true">
+    <span class="peek__a"><small id="peek-a">Parcela</small><strong id="peek-av">R$ 0,00</strong></span>
+    <span class="peek__b"><small id="peek-b">Total</small><strong id="peek-bv">R$ 0,00</strong></span>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

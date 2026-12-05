@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32" role="img" aria-label="Quanto sai">
+  <path d="M4 2h32a2 2 0 0 1 2 2v8a4 4 0 0 0 0 8v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a4 4 0 0 0 0-8V4a2 2 0 0 1 2-2Z" fill="#0d1411"/>
+  <path d="M26 5v22" stroke="#f4f7f2" stroke-width="2" stroke-dasharray="2.5 2.5"/>
+  <text x="13" y="21.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="15" fill="#f4f7f2">%</text>
+  <circle cx="32" cy="16" r="2.4" fill="#d92f12"/>
+</svg>

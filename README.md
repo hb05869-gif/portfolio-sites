@@ -2,19 +2,20 @@
 
 [Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/)
 
-Três sites de uma página feitos em HTML, CSS e JavaScript puros, cada um com identidade visual própria: um gerador de QR Code dinâmico, um taproom de cerveja artesanal e um curso online de fotografia com celular. Servem como amostra de layout, tipografia, microinterações e acessibilidade, sem framework e sem etapa de build.
+Quatro sites de uma página feitos em HTML, CSS e JavaScript puros, cada um com identidade visual própria: uma calculadora de parcelamento, um gerador de QR Code dinâmico, um taproom de cerveja artesanal e um curso online de fotografia com celular. Servem como amostra de layout, tipografia, microinterações e acessibilidade, sem framework e sem etapa de build.
 
-> **Aviso:** os dois projetos são **fictícios**, criados só para portfólio. Marcas, preços, depoimentos, a instrutora "Marina Alves" e os links de compra e de WhatsApp não existem. As fotos são do **Unsplash**, com crédito abaixo e no rodapé de cada site.
+> **Aviso:** os projetos são **fictícios**, criados só para portfólio. Marcas, preços, depoimentos, a instrutora "Marina Alves" e os links de compra e de WhatsApp não existem. As fotos são do **Unsplash**, com crédito abaixo e no rodapé de cada site.
 
 ## Sites
 
 | Site | O que é | Abrir |
 | --- | --- | --- |
+| **Quanto Sai — Calculadora de Parcelamento** | Calculadora de parcelamento com cálculo instantâneo, juros embutidos, Price x SAC e gráfico principal x juros. | [calculadora-parcelamento/](calculadora-parcelamento/index.html) · [README](calculadora-parcelamento/README.md) |
 | **Mudou — QR Code Dinâmico** | Gerador de QR Code dinâmico com edição de destino, personalização, download em PNG e 3 planos. | [qr-code-dinamico/](qr-code-dinamico/index.html) · [README](qr-code-dinamico/README.md) |
 | **Taproom Pedra Azul** | Landing de uma cervejaria artesanal em Cuiabá, com cardápio filtrável e reserva por WhatsApp. | [taproom-pedra-azul/](taproom-pedra-azul/index.html) · [README](taproom-pedra-azul/README.md) |
 | **Foto de Bolso** | Página de venda de um curso online de fotografia com celular, com quiz e comparação antes/depois. | [foto-de-bolso/](foto-de-bolso/index.html) · [README](foto-de-bolso/README.md) |
 
-Vitrine com os dois: abra [index.html](index.html) na raiz.
+Vitrine com os quatro: abra [index.html](index.html) na raiz.
 
 ## Skills e ferramentas
 
