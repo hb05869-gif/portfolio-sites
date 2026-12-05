@@ -1,5 +1,7 @@
 # Portfolio Sites
 
+[Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/)
+
 Dois sites de uma página feitos em HTML, CSS e JavaScript puros, cada um com identidade visual própria: um taproom de cerveja artesanal e um curso online de fotografia com celular. Servem como amostra de layout, tipografia, microinterações e acessibilidade, sem framework e sem etapa de build.
 
 > **Aviso:** os dois projetos são **fictícios**, criados só para portfólio. Marcas, preços, depoimentos, a instrutora "Marina Alves" e os links de compra e de WhatsApp não existem. As fotos são do **Unsplash**, com crédito abaixo e no rodapé de cada site.

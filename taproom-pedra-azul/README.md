@@ -1,5 +1,7 @@
 # Taproom Pedra Azul
 
+[Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/taproom-pedra-azul/)
+
 ![Prévia do site Taproom Pedra Azul](preview.png)
 
 > **Projeto fictício**, feito só para portfólio. A cervejaria, os rótulos, os preços e o contato não existem. Fotos do [Unsplash](https://unsplash.com): [Katja Rooke](https://unsplash.com/photos/a-group-of-people-sitting-at-a-table-with-glasses-of-beer-Yr0HeJa_7Y0) e [Dan Gold](https://unsplash.com/photos/beverage-filled-clear-pint-glass-on-top-of-brown-surface-W9WN_cIR9JM).
