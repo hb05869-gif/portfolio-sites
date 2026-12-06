@@ -39,7 +39,7 @@
   var best = parseInt(store(K_BEST), 10) || 0;
   var calmStored = store(K_CALM);
   var calm = calmStored === null ? reduced : calmStored === '1';
-  var sound = store(K_SOUND) === '1';
+  var sound = store(K_SOUND) !== '0'; /* ligado por padrão; só desliga se o jogador desligou */
 
   /* ========== constantes do jogo ========== */
   var LANES = 3;
@@ -246,7 +246,7 @@
           if (o.type === 'gem' && !o.got) {
             o.got = true; score += 50;
             burst(xAt(px, PLAYER_D), yAt(PLAYER_D) - laneW() * proj(PLAYER_D) * 0.3, COLORS.amber, 14, 160);
-            beep(880, 1480, 0.12, 'square', 0.06);
+            beep(880, 1480, 0.16, 'square', 0.18);
           }
         }
         if (o.d < 0.55 || o.got && o.d < PLAYER_D - 0.4) { objs.splice(i, 1); }
@@ -284,7 +284,7 @@
     burst(x, y - 20, COLORS.coral, 36, 260);
     burst(x, y - 20, COLORS.mint, 18, 200);
     if (!reduced) { shake = 1; flash = 0.9; }
-    beep(220, 40, 0.5, 'sawtooth', 0.12);
+    beep(220, 40, 0.6, 'sawtooth', 0.28);
   }
 
   function endGame() {
@@ -320,7 +320,7 @@
     if (document.activeElement && document.activeElement !== document.body) { document.activeElement.blur(); }
     setPauseButton(true);
     announce('Corrida começou. Setas ou A e D trocam de faixa.');
-    if (sound) { audio(); }
+    if (sound) { audio(); beep(523, 784, 0.14, 'square', 0.18); }
   }
   function pauseGame() {
     if (state !== 'running') return;
@@ -344,7 +344,7 @@
   function moveLane(dir) {
     if (state !== 'running') return;
     var n = clamp(targetLane + dir, 0, LANES - 1);
-    if (n !== targetLane) { targetLane = n; beep(300, 360, 0.04, 'triangle', 0.04); }
+    if (n !== targetLane) { targetLane = n; beep(300, 380, 0.07, 'triangle', 0.14); }
   }
 
   /* ========== HUD ========== */
@@ -619,7 +619,7 @@
   });
   optSound.addEventListener('click', function () {
     sound = !sound; store(K_SOUND, sound ? '1' : '0'); syncOptions();
-    if (sound) { audio(); beep(660, 990, 0.1, 'square', 0.06); }
+    if (sound) { audio(); beep(660, 990, 0.14, 'square', 0.2); }
   });
 
   /* ========== pausa automática ========== */

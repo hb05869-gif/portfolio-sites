@@ -17,7 +17,7 @@ Um jogo de corrida para o navegador. O jogador troca entre três faixas de uma p
 4. **Justiça das barreiras:** a faixa livre de cada fileira fica a, no máximo, uma faixa da faixa livre da fileira anterior, então sempre dá tempo de chegar nela. Nunca há três barreiras na mesma fileira
 5. **Telas:** início, pausa e fim de jogo (com "Novo recorde!"). Pausa automática ao trocar de aba ou perder o foco da janela
 6. **Controles:** teclado (`←` `→` ou `A` `D`; `Espaço` começa, pausa e retoma; `P` ou `Esc` pausam), toque (tocar na metade esquerda ou direita do jogo, ou deslizar), mouse e três botões grandes abaixo do jogo
-7. **Som opcional**, desligado por padrão (Web Audio, bipes gerados por código)
+7. **Som opcional**, ligado por padrão (Web Audio, bipes gerados por código)
 8. **Modo calmo:** velocidade máxima menor (8,5 contra 12) e mais espaço entre barreiras
 
 **Acessibilidade**
