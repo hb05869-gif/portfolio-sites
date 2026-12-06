@@ -5,56 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portfolio Sites</title>
   <meta name="description" content="Seis projetos em HTML, CSS e JavaScript puros, um por dia: Corrida Neon (mini game), Pomo, Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ecebf4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121022" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* ===== Paleta: violeta-tinta sobre cinza-lavanda (a mesma da rodada anterior). ===== */
+    /* ===== Paleta: preto e vermelho (pedida pelo Henrique em 06/12/2026). ===== */
     :root {
-      --bg: #ecebf4;
-      --card: #ffffff;
-      --ink: #17142b;
-      --muted: #4a4666;
-      --accent: #4328d9;
+      --bg: #0a0a0a;
+      --card: #161616;
+      --ink: #f5f5f5;
+      --muted: #c9c9c9;
+      --accent: #ff3b30;
       --accent-on: #ffffff;
-      --soft: #dedcec;
-      --line: rgba(23, 20, 43, .14);
-      --notice-bg: #fff3c4;
-      --notice-bar: #a56d00;
-      --shadow-1: 0 1px 2px rgba(23, 20, 43, .08), 0 4px 12px rgba(23, 20, 43, .06);
-      --shadow-2: 0 2px 4px rgba(23, 20, 43, .10), 0 14px 30px rgba(23, 20, 43, .14);
-      color-scheme: light;
+      --soft: #222222;
+      --line: rgba(245, 245, 245, .16);
+      --notice-bg: #2a1414;
+      --notice-bar: #ff3b30;
+      --shadow-1: 0 1px 2px rgba(0, 0, 0, .6), 0 4px 12px rgba(0, 0, 0, .5);
+      --shadow-2: 0 2px 4px rgba(0, 0, 0, .7), 0 14px 30px rgba(255, 59, 48, .18);
+      color-scheme: dark;
 
       --display: "Young Serif", Georgia, "Times New Roman", serif;
       --sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-      /* escalas de raio, espaço e movimento usadas em tudo */
       --r-lg: 22px;
       --r-md: 14px;
       --r-sm: 8px;
       --gap: clamp(1rem, 2.4vw, 1.5rem);
       --pad: clamp(1.1rem, 4vw, 2.5rem);
       --ease: cubic-bezier(.2, .7, .2, 1);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #121022;
-        --card: #1d1a33;
-        --ink: #f3f1ff;
-        --muted: #bdb8dc;
-        --accent: #b3a6ff;
-        --accent-on: #121022;
-        --soft: #2a2646;
-        --line: rgba(243, 241, 255, .16);
-        --notice-bg: #3b3414;
-        --notice-bar: #e0a52b;
-        --shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .3);
-        --shadow-2: 0 2px 4px rgba(0, 0, 0, .5), 0 16px 34px rgba(0, 0, 0, .5);
-        color-scheme: dark;
-      }
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -104,7 +85,7 @@
     .about h2 { font: 400 1.35rem/1.15 var(--display); margin-bottom: .4rem; }
     .about p { color: var(--muted); }
     .badge--alt { background: var(--soft); color: var(--ink); border: 1.5px solid var(--accent); }
-    .badge { display: inline-block; background: var(--accent); color: var(--accent-on); font-weight: 700; font-size: .85rem; line-height: 1; padding: .35rem .7rem; border-radius: 999px; }
+    .badge { display: inline-block; background: #c8102e; color: var(--accent-on); font-weight: 700; font-size: .85rem; line-height: 1; padding: .35rem .7rem; border-radius: 999px; }
     .dots { display: flex; gap: .3rem; margin-top: .15rem; }
     .dots i { width: .85rem; height: .85rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
 
@@ -116,15 +97,15 @@
     @media (hover: hover) {
       .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--site); }
       .card:hover .card__media img { transform: scale(1.02); }
-      .card:hover .go { background: var(--accent); color: var(--accent-on); }
+      .card:hover .go { background: #c8102e; color: var(--accent-on); }
       .card:hover .go span { transform: translateX(3px); }
     }
     .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--r-lg); transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--site); }
-    .card:focus-visible .go { background: var(--accent); color: var(--accent-on); }
+    .card:focus-visible .go { background: #c8102e; color: var(--accent-on); }
     .card:active { transform: translateY(0); box-shadow: var(--shadow-1); transition-duration: .08s; }
 
     /* o mais novo: largura toda, e o botão já vem cheio */
-    .card--feature .go { background: var(--accent); color: var(--accent-on); padding: .75rem 1.6rem; font-size: 1.08rem; min-height: 3.1rem; }
+    .card--feature .go { background: #c8102e; color: var(--accent-on); padding: .75rem 1.6rem; font-size: 1.08rem; min-height: 3.1rem; }
     .card--feature h3 { font-size: clamp(2rem, 4.6vw, 3.3rem); }
     .card--feature p { font-size: 1.12rem; max-width: 26rem; }
     .card--feature .card__body { gap: .7rem; }
