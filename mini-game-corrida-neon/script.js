@@ -29,6 +29,7 @@
   var ovStart = $('ov-inicio'), ovPause = $('ov-pausa'), ovOver = $('ov-fim');
   var btnStart = $('btn-iniciar'), btnResume = $('btn-continuar'), btnAgain = $('btn-reiniciar');
   var btnLeft = $('btn-esq'), btnRight = $('btn-dir');
+  var btnNitro = $('btn-nitro');
   var btnPause = $('btn-pausa'), btnPauseTxt = $('btn-pausa-txt');
   var optCalm = $('opt-calmo'), optSound = $('opt-som');
   var elAnnounce = $('anuncio');
@@ -660,6 +661,14 @@
   }
   padButton(btnLeft, -1);
   padButton(btnRight, 1);
+
+  if (btnNitro) {
+    btnNitro.addEventListener('pointerdown', function (e) { e.preventDefault(); nitroOn = true; });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      btnNitro.addEventListener(ev, function () { nitroOn = false; });
+    });
+    btnNitro.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
 
   btnStart.addEventListener('click', startGame);
   btnAgain.addEventListener('click', startGame);
