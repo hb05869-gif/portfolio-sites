@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corrida Neon — mini game</title>
+  <meta name="description" content="Mini game de navegador: desvie das barreiras numa pista neon infinita. Placar, recorde salvo no navegador, pausa, teclado e toque. HTML, CSS e JavaScript puros.">
+  <meta name="theme-color" content="#050a14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050a14'/%3E%3Cpath d='M9 24l5-16h4l5 16' fill='none' stroke='%233dffd4' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#jogo">Pular para o jogo</a>
+
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
+      <h1>Corrida Neon</h1>
+      <p class="lead">Troque de faixa, desvie das barreiras e junte losangos. A pista não acaba e a velocidade só sobe.</p>
+    </header>
+
+    <main id="jogo" tabindex="-1">
+      <h2 class="sr">Jogo</h2>
+
+      <div class="hud" role="group" aria-label="Placar">
+        <div class="stat"><span class="stat__label">Pontos</span><span class="stat__val" id="pontos">0</span></div>
+        <div class="stat"><span class="stat__label">Recorde</span><span class="stat__val" id="recorde">0</span></div>
+        <div class="stat"><span class="stat__label">Velocidade</span><span class="stat__val"><span id="velocidade">0</span> <small>km/h</small></span></div>
+      </div>
+
+      <div class="stage" id="palco">
+        <canvas id="tela" role="img" aria-label="Área do jogo Corrida Neon: uma pista de três faixas com barreiras vindo na sua direção. Controles: setas esquerda e direita, ou A e D. Espaço começa e pausa."></canvas>
+
+        <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
+          <h2 id="ov-inicio-t">Pronto para correr?</h2>
+          <p>Fique vivo o máximo que puder. Cada segundo vale pontos, cada losango vale 50.</p>
+          <p class="overlay__keys">Joga só com teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Espaço</kbd> começa e pausa. No celular, toque nos lados da tela ou use os botões.</p>
+          <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores e clarões.</p>
+          <button type="button" class="btn btn--main" id="btn-iniciar">Começar corrida</button>
+        </section>
+
+        <section class="overlay" id="ov-pausa" aria-labelledby="ov-pausa-t" hidden>
+          <h2 id="ov-pausa-t">Jogo pausado</h2>
+          <p>Seu placar está guardado. Volte quando quiser.</p>
+          <button type="button" class="btn btn--main" id="btn-continuar">Continuar</button>
+        </section>
+
+        <section class="overlay" id="ov-fim" aria-labelledby="ov-fim-t" hidden>
+          <h2 id="ov-fim-t">Fim da corrida</h2>
+          <p class="overlay__score">Você fez <strong id="fim-pontos">0</strong> pontos</p>
+          <p class="overlay__record" id="fim-recorde"></p>
+          <button type="button" class="btn btn--main" id="btn-reiniciar">Correr de novo</button>
+        </section>
+      </div>
+
+      <div class="pad" role="group" aria-label="Controles de toque">
+        <button type="button" class="btn btn--pad" id="btn-esq">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Esquerda</span>
+        </button>
+        <button type="button" class="btn btn--pad btn--pause" id="btn-pausa">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <span id="btn-pausa-txt">Pausar</span>
+        </button>
+        <button type="button" class="btn btn--pad" id="btn-dir">
+          <span>Direita</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="opts" role="group" aria-label="Opções">
+        <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
+        <button type="button" class="chip" id="opt-som" aria-pressed="false">Som: desligado</button>
+      </div>
+
+      <p class="sr" id="anuncio" role="status" aria-live="polite"></p>
+    </main>
+
+    <section class="info" aria-labelledby="info-t">
+      <h2 id="info-t">Como funciona</h2>
+      <ul class="info__list">
+        <li><strong>Barreira coral listrada:</strong> bateu, acabou. O formato avisa, mesmo para quem não distingue as cores.</li>
+        <li><strong>Losango âmbar:</strong> pegue para ganhar 50 pontos.</li>
+        <li><strong>Modo calmo:</strong> velocidade menor e mais espaço entre as barreiras. Já vem ligado se o seu aparelho pede menos movimento.</li>
+        <li><strong>Recorde:</strong> fica salvo só neste navegador. Nada é enviado a servidor.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
