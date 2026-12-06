@@ -116,3 +116,5 @@ footer p { max-width: 46rem; }
 
 .btn--nitro { width: 100%; min-height: 3.5rem; margin-top: .6rem; background: #2a0b1c; color: #ff8fb0; border: 2px solid #ff3d7f; font: 700 1.05rem var(--display); border-radius: var(--r-md); touch-action: none; user-select: none; -webkit-user-select: none; }
 .btn--nitro:active { background: #ff3d7f; color: #fff; }
+
+.btn--nitro, .btn--pad { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

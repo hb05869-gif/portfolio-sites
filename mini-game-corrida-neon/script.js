@@ -668,6 +668,7 @@
       btnNitro.addEventListener(ev, function () { nitroOn = false; });
     });
     btnNitro.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    btnNitro.addEventListener('selectstart', function (e) { e.preventDefault(); });
   }
 
   btnStart.addEventListener('click', startGame);
