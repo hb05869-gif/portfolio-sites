@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Corrida Neon — mini game</title>
-  <meta name="description" content="Mini game de navegador: desvie das barreiras numa pista neon infinita. Placar, recorde salvo no navegador, pausa, teclado e toque. HTML, CSS e JavaScript puros.">
+  <meta name="description" content="Mini game de navegador: desvie de barreiras e carros numa pista neon infinita, use o nitro e suba de nível. Placar, recorde salvo no navegador, pausa, teclado e toque. HTML, CSS e JavaScript puros.">
   <meta name="theme-color" content="#050a14">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050a14'/%3E%3Cpath d='M9 24l5-16h4l5 16' fill='none' stroke='%233dffd4' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,34 +19,42 @@
     <header class="top">
       <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
       <h1>Corrida Neon</h1>
-      <p class="lead">Troque de faixa, desvie das barreiras e dos carros, junte losangos e use o nitro. A pista não acaba, o nível sobe e a velocidade também.</p>
+      <p class="lead">Desvie das barreiras e dos carros, junte losangos e use o nitro. A pista não acaba: o nível sobe e a velocidade também.</p>
     </header>
 
     <main id="jogo" tabindex="-1">
       <h2 class="sr">Jogo</h2>
 
-      <div class="hud" role="group" aria-label="Placar">
-        <div class="stat"><span class="stat__label">Pontos</span><span class="stat__val" id="pontos">0</span></div>
-        <div class="stat"><span class="stat__label">Recorde</span><span class="stat__val" id="recorde">0</span></div>
-        <div class="stat"><span class="stat__label">Velocidade</span><span class="stat__val"><span id="velocidade">0</span> <small>km/h</small></span></div>
-        <div class="stat"><span class="stat__label">Nível</span><span class="stat__val" id="nivel">1</span></div>
-        <div class="stat"><span class="stat__label">Nitro</span><span class="stat__val" id="nitro">50%</span></div>
-      </div>
-
       <div class="stage" id="palco">
-        <canvas id="tela" role="img" aria-label="Área do jogo Corrida Neon: uma pista de três faixas com barreiras vindo na sua direção. Controles: setas esquerda e direita, ou A e D. Espaço começa e pausa."></canvas>
+        <canvas id="tela" role="img" aria-label="Área do jogo Corrida Neon: uma pista de três faixas com barreiras e carros vindo na sua direção. Controles: setas esquerda e direita, ou A e D, trocam de faixa. Shift, seta para cima ou W usam o nitro. Espaço começa e pausa."></canvas>
+
+        <div class="hud" role="group" aria-label="Placar">
+          <div class="hud__main">
+            <span class="hud__label">Pontos</span>
+            <span class="hud__score" id="pontos">0</span>
+            <span class="hud__combo" id="combo" hidden>Combo x2</span>
+          </div>
+          <div class="hud__side">
+            <span class="hud__chip"><span class="hud__label">Recorde</span> <b id="recorde">0</b></span>
+            <span class="hud__chip"><span class="hud__label">Nível</span> <b id="nivel">1</b></span>
+            <span class="hud__chip"><span class="hud__label">Velocidade</span> <b id="velocidade">0</b> <span class="hud__label">km/h</span></span>
+          </div>
+        </div>
 
         <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
           <h2 id="ov-inicio-t">Pronto para correr?</h2>
-          <p>Fique vivo o máximo que puder. Losangos em sequência valem cada vez mais, passar raspando vale 25 e o nitro dobra os pontos.</p>
-          <p class="overlay__keys">Joga só com teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Espaço</kbd> começa e pausa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> usa o nitro. No celular, toque nos lados da tela ou use os botões.</p>
-          <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores e clarões.</p>
+          <p>Fique vivo o máximo que puder. Losangos em sequência valem mais, passar raspando vale 25 e o nitro dobra os pontos.</p>
+          <p class="overlay__keys">Joga só com teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> seguram o nitro, <kbd>Espaço</kbd> começa e pausa. No celular, toque nos lados da tela, deslize, ou use os botões.</p>
+          <p class="overlay__record" id="inicio-recorde" hidden></p>
+          <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores, clarões e rastros de velocidade.</p>
           <button type="button" class="btn btn--main" id="btn-iniciar">Começar corrida</button>
         </section>
 
         <section class="overlay" id="ov-pausa" aria-labelledby="ov-pausa-t" hidden>
           <h2 id="ov-pausa-t">Jogo pausado</h2>
-          <p>Seu placar está guardado. Volte quando quiser.</p>
+          <p id="pausa-motivo" hidden></p>
+          <p class="overlay__score" id="pausa-detalhes"></p>
+          <p>Seu placar está guardado. Ao continuar, uma contagem de 3 segundos dá tempo de se ajeitar.</p>
           <button type="button" class="btn btn--main" id="btn-continuar">Continuar</button>
         </section>
 
@@ -54,6 +62,7 @@
           <h2 id="ov-fim-t">Fim da corrida</h2>
           <p class="overlay__score">Você fez <strong id="fim-pontos">0</strong> pontos</p>
           <p class="overlay__record" id="fim-recorde"></p>
+          <p class="overlay__detail" id="fim-detalhes"></p>
           <button type="button" class="btn btn--main" id="btn-reiniciar">Correr de novo</button>
         </section>
       </div>
@@ -73,11 +82,17 @@
         </button>
       </div>
 
-      <button type="button" class="btn btn--nitro" id="btn-nitro" aria-label="Nitro: segure para acelerar e dobrar os pontos">Nitro — segure</button>
+      <button type="button" class="btn btn--nitro" id="btn-nitro" aria-describedby="nitro-ajuda">
+        <span class="nitro__fill" id="nitro-barra" aria-hidden="true"></span>
+        <span class="nitro__txt">Nitro: segure</span>
+        <span class="nitro__pct"><span id="nitro">50</span>%</span>
+      </button>
+      <p class="sr" id="nitro-ajuda">Segure o botão com o mouse ou o dedo para acelerar e dobrar os pontos. Com o teclado, Enter ou Espaço neste botão liga e desliga o nitro; Shift, seta para cima ou W seguram o nitro de qualquer lugar.</p>
 
       <div class="opts" role="group" aria-label="Opções">
         <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
         <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
+        <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
       </div>
 
       <p class="sr" id="anuncio" role="status" aria-live="polite"></p>
@@ -86,17 +101,19 @@
     <section class="info" aria-labelledby="info-t">
       <h2 id="info-t">Como funciona</h2>
       <ul class="info__list">
-        <li><strong>Barreira coral listrada:</strong> bateu, acabou. O formato avisa, mesmo para quem não distingue as cores.</li>
-        <li><strong>Losango âmbar:</strong> pegue em sequência para multiplicar os pontos e encher o nitro.</li>
-        <li><strong>Carro âmbar:</strong> anda na sua frente, mais devagar que você. Desvie ou passe raspando para ganhar 25 pontos.</li>
-        <li><strong>Nitro:</strong> segure <kbd>Shift</kbd>, <kbd>&uarr;</kbd> ou o botão Nitro no celular para acelerar e dobrar os pontos enquanto durar.</li>
-        <li><strong>Modo calmo:</strong> velocidade menor e mais espaço entre as barreiras. Já vem ligado se o seu aparelho pede menos movimento.</li>
+        <li><strong>Barreira coral listrada:</strong> bateu, acabou.</li>
+        <li><strong>Carro âmbar:</strong> anda na sua pista, um pouco mais devagar que você. Também acaba a corrida se bater. Aparece a partir do nível 2.</li>
+        <li><strong>Losango âmbar:</strong> vale 50 pontos. Pegue em sequência para multiplicar por até 5 e encher o nitro.</li>
+        <li><strong>Raspão:</strong> escapar de uma barreira ou carro no último instante vale 25 pontos.</li>
+        <li><strong>Nitro:</strong> acelera e dobra os pontos da distância enquanto durar. Barra cheia dura cerca de 3 segundos.</li>
+        <li><strong>Nível:</strong> sobe a cada 1.500 pontos. A pista fica mais rápida e as fileiras mais apertadas, sempre com uma faixa livre.</li>
+        <li><strong>Modo calmo:</strong> velocidade menor e mais espaço entre as fileiras. Já vem ligado se o seu aparelho pede menos movimento.</li>
         <li><strong>Recorde:</strong> fica salvo só neste navegador. Nada é enviado a servidor.</li>
       </ul>
     </section>
 
     <footer>
-      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema.</p>
+      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado no botão Som.</p>
     </footer>
   </div>
 

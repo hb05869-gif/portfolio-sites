@@ -10,6 +10,7 @@
   --mint-ink: #04201a;
   --coral: #ff3d7f;
   --amber: #ffc933;
+  --hud-bg: rgba(5, 10, 20, .78);
 
   --display: "Chakra Petch", "Trebuchet MS", system-ui, sans-serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -44,27 +45,36 @@ main:focus { outline: none; }
 h1 { font: 700 clamp(2.4rem, 8vw, 4.6rem)/1 var(--display); letter-spacing: .01em; margin: .1rem 0 .6rem; text-shadow: 0 0 .6em rgba(61, 255, 212, .35); }
 .lead { max-width: 36rem; color: var(--muted); font-size: clamp(1.02rem, 2vw, 1.2rem); }
 
-/* ---------- placar ---------- */
-.hud { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin-bottom: .75rem; }
-.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: .55rem .9rem .6rem; display: flex; flex-direction: column; min-width: 0; }
-.stat__label { font-size: .85rem; color: var(--muted); line-height: 1.3; }
-.stat__val { font: 700 clamp(1.4rem, 4.6vw, 2.1rem)/1.15 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stat__val small { font: 500 .8rem var(--sans); color: var(--muted); }
-
 /* ---------- palco ---------- */
 .stage { position: relative; border-radius: var(--r-lg); overflow: hidden; border: 2px solid rgba(61, 255, 212, .5); box-shadow: 0 0 0 1px rgba(61, 255, 212, .12), 0 0 34px rgba(61, 255, 212, .16); background: #02050c; aspect-ratio: 16 / 9; max-height: 70vh; width: 100%; }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.stage, .pad, .btn, .opts { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; -webkit-tap-highlight-color: transparent; }
 
-.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .85rem; padding: 1.25rem; text-align: center; background: rgba(5, 10, 20, .84); overflow-y: auto; }
+/* ---------- placar sobre o palco ---------- */
+.hud { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; padding: .65rem .75rem; pointer-events: none; }
+.hud__main { background: var(--hud-bg); border: 1px solid var(--line); border-radius: var(--r-md); padding: .3rem .8rem .4rem; display: flex; flex-direction: column; min-width: 0; }
+.hud__label { font-size: .78rem; color: var(--muted); line-height: 1.25; }
+.hud__score { font: 700 clamp(1.7rem, 6vw, 2.7rem)/1.05 var(--display); font-variant-numeric: tabular-nums; }
+.hud__combo { font: 700 .95rem/1.2 var(--display); color: var(--amber); }
+.hud__side { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; min-width: 0; }
+.hud__chip { background: var(--hud-bg); border: 1px solid var(--line); border-radius: 999px; padding: .1rem .7rem; font-size: .85rem; line-height: 1.5; white-space: nowrap; }
+.hud__chip b { font: 700 1rem var(--display); font-variant-numeric: tabular-nums; }
+
+/* ---------- telas sobre o jogo ---------- */
+.overlay { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .85rem; padding: 1.25rem; text-align: center; background: rgba(5, 10, 20, .86); overflow-y: auto; }
 .overlay[hidden] { display: none; }
+.stage.has-overlay .hud { visibility: hidden; }
 .overlay h2 { font: 700 clamp(1.6rem, 5vw, 2.6rem)/1.1 var(--display); }
 .overlay p { max-width: 34rem; color: var(--muted); }
+.overlay p[hidden] { display: none; }
 .overlay__keys { font-size: .98rem; }
 .overlay__calm { color: var(--amber); font-size: .98rem; }
 .overlay__score { color: var(--ink); font-size: 1.25rem; }
 .overlay__score strong { font: 700 clamp(2rem, 7vw, 3.4rem)/1 var(--display); color: var(--mint); font-variant-numeric: tabular-nums; }
 .overlay__record { color: var(--ink); font-weight: 600; }
 .overlay__record.is-new { color: var(--amber); }
+.overlay__detail { font-size: .98rem; }
+#pausa-motivo { color: var(--amber); font-weight: 600; }
 kbd { font: 600 .9em var(--sans); background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; padding: .05em .45em; color: var(--ink); white-space: nowrap; }
 
 /* ---------- botões ---------- */
@@ -76,9 +86,17 @@ kbd { font: 600 .9em var(--sans); background: var(--panel-2); border: 1px solid 
 .btn--main:focus-visible { outline-color: var(--ink); }
 
 .pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; }
-.btn--pad { min-height: 72px; font-size: 1.05rem; padding: 0 .4rem; gap: .4rem; }
+.btn--pad { min-height: 72px; font-size: 1.05rem; padding: 0 .4rem; gap: .4rem; touch-action: none; }
 .btn--pad svg { width: 1.6rem; height: 1.6rem; flex: none; }
 .btn--pause { color: var(--muted); }
+
+/* nitro: o próprio botão é a barra de carga */
+.btn--nitro { position: relative; overflow: hidden; display: flex; width: 100%; min-height: 64px; margin-top: .5rem; justify-content: space-between; padding: 0 1.2rem; background: #1a0a16; border-color: var(--coral); color: #fff; touch-action: none; }
+.btn--nitro:hover { border-color: var(--amber); }
+.btn--nitro:active { transform: none; }
+.btn--nitro.is-boost { border-color: var(--amber); box-shadow: 0 0 18px rgba(255, 201, 51, .35); }
+.nitro__fill { position: absolute; inset: 0 auto 0 0; width: 50%; background: linear-gradient(90deg, rgba(255, 61, 127, .5), rgba(255, 120, 60, .5)); transition: width .12s linear; }
+.nitro__txt, .nitro__pct { position: relative; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); font-variant-numeric: tabular-nums; }
 
 .opts { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
 .chip { font: 600 .98rem/1 var(--sans); min-height: 48px; padding: 0 1.1rem; color: var(--ink); background: var(--panel); border: 2px solid var(--line); border-radius: 999px; cursor: pointer; touch-action: manipulation; }
@@ -96,14 +114,29 @@ footer p { max-width: 46rem; }
 
 /* ---------- celular ---------- */
 @media (max-width: 40rem) {
-  .stage { aspect-ratio: 3 / 4; max-height: 68vh; }
-  .hud { gap: .4rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .top { padding-bottom: .5rem; }
+  .lead { display: none; }
+  h1 { margin-bottom: .25rem; }
+  .stage { aspect-ratio: 3 / 4; max-height: 66vh; }
+  .hud { padding: .5rem; gap: .35rem; }
+  .hud__main { padding: .2rem .6rem .3rem; border-radius: var(--r-sm); }
+  .hud__chip { font-size: .8rem; padding: .05rem .55rem; }
+  .hud__chip b { font-size: .92rem; }
   .btn--pad { font-size: .95rem; padding: 0 .25rem; gap: .3rem; }
   .btn--pad svg { width: 1.3rem; height: 1.3rem; }
-  .stat { padding: .45rem .6rem .5rem; border-radius: var(--r-sm); }
-  .stat__label { font-size: .78rem; }
-  .overlay { gap: .65rem; padding: 1rem; justify-content: flex-start; padding-top: 1.5rem; }
+  .overlay { gap: .65rem; padding: 1.6rem 1rem 1rem; justify-content: flex-start; }
   .overlay__keys { font-size: .9rem; }
+}
+@media (max-height: 53rem) and (min-width: 40.01rem) {
+  .lead { display: none; }
+  .top { padding-bottom: .75rem; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+}
+@media (max-width: 23rem) {
+  .btn--pad { font-size: .82rem; padding: 0 .15rem; gap: .15rem; }
+  .btn--pad svg { width: 1.05rem; height: 1.05rem; }
+  .hud__chip { font-size: .74rem; padding: .05rem .45rem; }
+  .hud__chip b { font-size: .86rem; }
 }
 @media (max-height: 30rem) and (orientation: landscape) {
   .stage { aspect-ratio: 16 / 7; max-height: none; }
@@ -113,12 +146,3 @@ footer p { max-width: 46rem; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .btn:active { transform: none; }
 }
-
-.btn--nitro { width: 100%; min-height: 3.5rem; margin-top: .6rem; background: #2a0b1c; color: #ff8fb0; border: 2px solid #ff3d7f; font: 700 1.05rem var(--display); border-radius: var(--r-md); touch-action: none; user-select: none; -webkit-user-select: none; }
-.btn--nitro:active { background: #ff3d7f; color: #fff; }
-
-.btn--nitro, .btn--pad { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-
-.btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.btn--pad { touch-action: none; }
-.btn--nitro { display: flex; align-items: center; justify-content: center; box-sizing: border-box; }

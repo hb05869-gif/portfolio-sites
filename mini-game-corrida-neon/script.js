@@ -7,6 +7,7 @@
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   var fmt = function (n) { return Math.floor(n).toLocaleString('pt-BR'); };
+  var noop = function () {};
 
   function store(key, value) {
     try {
@@ -16,97 +17,215 @@
     return null;
   }
 
+  // Sorteio do jogo. Com ?seed=123 na URL o jogo fica determinístico (usado nos testes).
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var seedMatch = /[?&]seed=(\d+)/.exec(window.location.search);
+  var seedBase = seedMatch ? parseInt(seedMatch[1], 10) : null;
+  var rand = seedBase === null ? Math.random : mulberry32(seedBase);
+  var runCount = 0;
+
   var K_BEST = 'corrida-neon:recorde';
   var K_CALM = 'corrida-neon:calmo';
   var K_SOUND = 'corrida-neon:som';
+  var K_FX = 'corrida-neon:efeitos';
 
   /* ========== elementos ========== */
   var canvas = $('tela');
   var ctx = canvas.getContext('2d');
   var stage = $('palco');
   var elScore = $('pontos'), elBest = $('recorde'), elSpeed = $('velocidade');
-  var elLevel = $('nivel'), elNitro = $('nitro');
+  var elLevel = $('nivel'), elNitro = $('nitro'), elNitroBar = $('nitro-barra'), elCombo = $('combo');
   var ovStart = $('ov-inicio'), ovPause = $('ov-pausa'), ovOver = $('ov-fim');
   var btnStart = $('btn-iniciar'), btnResume = $('btn-continuar'), btnAgain = $('btn-reiniciar');
   var btnLeft = $('btn-esq'), btnRight = $('btn-dir');
   var btnNitro = $('btn-nitro');
   var btnPause = $('btn-pausa'), btnPauseTxt = $('btn-pausa-txt');
-  var optCalm = $('opt-calmo'), optSound = $('opt-som');
-  var elAnnounce = $('anuncio');
+  var optCalm = $('opt-calmo'), optSound = $('opt-som'), optFx = $('opt-fx');
+  var elBestStart = $('inicio-recorde');
+  var elAnnounce = $('anuncio'), elPauseWhy = $('pausa-motivo'), elEndInfo = $('fim-detalhes');
 
   /* ========== preferências ========== */
   var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var reduced = !!(motionQuery && motionQuery.matches);
+  var osReduced = !!(motionQuery && motionQuery.matches);
+  var fxStored = store(K_FX); // '1' efeitos reduzidos, '0' normais, null = segue o sistema
+  var reduced = fxStored === null ? osReduced : fxStored === '1';
 
   var best = parseInt(store(K_BEST), 10) || 0;
   var calmStored = store(K_CALM);
-  var calm = calmStored === null ? reduced : calmStored === '1';
-  var sound = store(K_SOUND) !== '0'; /* ligado por padrão; só desliga se o jogador desligou */
+  var calm = calmStored === null ? osReduced : calmStored === '1';
+  var sound = store(K_SOUND) !== '0'; // ligado por padrão; só desliga se o jogador desligou
 
   /* ========== constantes do jogo ========== */
   var LANES = 3;
-  var D_FAR = 20;       // distância em que as barreiras nascem (horizonte)
-  var PLAYER_D = 1.25;  // profundidade do carro (1 = borda inferior da tela)
+  var D_FAR = 20;          // profundidade em que as fileiras nascem (horizonte)
+  var PLAYER_D = 1.25;     // profundidade do carro (1 = borda inferior da tela)
+  var HIT_NEAR = PLAYER_D - 0.5, HIT_FAR = PLAYER_D + 0.2; // janela de colisão
+  var HIT_W = 0.62;        // distância lateral (em faixas) que conta como batida
+  var NEAR_MAX = 0.97;     // raspão: passar a menos de 0,97 faixa do obstáculo (parado na faixa ao lado = 1,0, não conta)
   var COLORS = {
     mint: '#3dffd4', coral: '#ff3d7f', amber: '#ffc933',
     road: '#0a1222', road2: '#0e1a31', grid: '61,255,212'
   };
 
   var MODES = {
-    normal: { vMin: 5.5, vMax: 12, rate: 0.075, gapMax: 1.15, gapMin: 0.66 },
-    calm:   { vMin: 4.4, vMax: 8.5, rate: 0.045, gapMax: 1.35, gapMin: 0.9 }
+    //          vel. inicial, vel. máx. do nível 1, subida por segundo, folga máx. do teto por nível, teto extra, tempo entre fileiras
+    normal: { vMin: 5.5, vMax: 12,  rate: 0.075, capStep: 0.4, capMax: 2, gapMax: 1.15, gapMin: 0.85 },
+    calm:   { vMin: 4.4, vMax: 8.5, rate: 0.045, capStep: 0.2, capMax: 1, gapMax: 1.35, gapMin: 1.0 }
   };
+  var LEVEL_STEP = 1500;                       // pontos por nível
+  var NITRO = { boost: 0.45, drain: 34, start: 50, gem: 25, max: 100 }; // +45% de velocidade, 34%/s
+  var POINTS = { perDist: 10, gem: 50, near: 25 };
+  var COMBO = { max: 5, window: 4 };           // até x5, zera após 4 s sem losango
+  var CAR_K = [0.85, 0.93];                    // carros andam a 85–93% da velocidade da pista
 
   /* ========== estado ========== */
-  var state = 'ready'; // ready | running | paused | crashing | over
+  var state = 'ready'; // ready | running | countdown | paused | crashing | over
   var W = 0, H = 0, DPR = 1, HY = 0;
-  var t = 0, dist = 0, score = 0, v = 0, spawnTimer = 0;
+  var t = 0, dist = 0, score = 0, v = 0, vBase = 0, spawnTimer = 0;
   var px = 1, targetLane = 1;
-  var objs = [], parts = [];
+  var objs = [], parts = [], pops = [];
   var prevFree = 1;
-  var shake = 0, flash = 0, crashTimer = 0;
-  var lastMilestone = 0, hudTimer = 0, lastFrame = 0;
-  var level = 1, combo = 0, comboTimer = 0, nitro = 50, nitroOn = false, nearMisses = 0;
+  var trauma = 0, shakeT = 0, flash = 0, crashTimer = 0, hitStop = 0, countdown = 0;
+  var level = 1, combo = 0, comboTimer = 0, nitro = NITRO.start, boostAmt = 0, wasBoosting = false;
+  var nearMisses = 0, nearCool = 0, maxCombo = 0, gemsGot = 0, nitroEmptyShown = false;
+  var banner = { text: '', t: 0 };
+  var nitroKeys = {}, nitroPtr = false, nitroToggle = false;
+  var hudTimer = 0, lastFrame = 0, engineTick = 0, manualClock = false, errorLogged = false;
   var bg = null, skyline = [];
 
-  /* ========== áudio (opcional, desligado por padrão) ========== */
-  var actx = null;
-  function audio() {
+  /* ========== áudio ========== */
+  // Um só contexto, com ganho geral e compressor para nada estourar. Criado e retomado
+  // dentro de gestos do jogador (necessário no iOS/Safari).
+  var actx = null, master = null, silentPlayed = false;
+  var noiseBuf = null, engine = null;
+  var audioStats = { created: 0, ended: 0 };
+
+  function ensureAudio() {
     if (!actx) {
-      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        actx = new AC();
+        var comp = actx.createDynamicsCompressor();
+        master = actx.createGain();
+        master.gain.value = 0.5;
+        master.connect(comp); comp.connect(actx.destination);
+      } catch (e) { actx = null; return null; }
     }
-    if (actx && actx.state === 'suspended') { actx.resume(); }
+    if (actx.state === 'suspended' || actx.state === 'interrupted') {
+      try { var p = actx.resume(); if (p && p.catch) { p.catch(noop); } } catch (e2) { /* sem retomar */ }
+    }
     return actx;
   }
-  function beep(f1, f2, dur, type, vol) {
+  function unlockAudio() {
     if (!sound) return;
-    var a = audio();
+    var a = ensureAudio();
+    if (!a || silentPlayed) return;
+    try { // toque silencioso: o truque que libera o áudio no iOS
+      var b = a.createBuffer(1, 1, 22050), s = a.createBufferSource();
+      s.buffer = b; s.connect(a.destination); s.start(0);
+      silentPlayed = true;
+    } catch (e) { /* tenta no próximo gesto */ }
+  }
+  function tone(f1, f2, dur, type, vol, delay) {
+    if (!sound) return;
+    var a = ensureAudio();
     if (!a) return;
-    var o = a.createOscillator(), g = a.createGain(), now = a.currentTime;
-    o.type = type || 'square';
-    o.frequency.setValueAtTime(f1, now);
-    o.frequency.exponentialRampToValueAtTime(Math.max(f2, 1), now + dur);
-    g.gain.setValueAtTime(vol || 0.08, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    o.connect(g); g.connect(a.destination);
-    o.start(now); o.stop(now + dur + 0.02);
+    try {
+      var o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + (delay || 0);
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(f1, t0);
+      o.frequency.exponentialRampToValueAtTime(Math.max(f2, 20), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.012); // ataque curto: sem estalo
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master);
+      o.onended = function () { audioStats.ended++; try { g.disconnect(); } catch (e) { /* já solto */ } };
+      audioStats.created++;
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) { /* som é opcional */ }
+  }
+  function noise(dur, vol, cutoff) {
+    if (!sound) return;
+    var a = ensureAudio();
+    if (!a) return;
+    try {
+      if (!noiseBuf) {
+        noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) { d[i] = Math.random() * 2 - 1; }
+      }
+      var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime;
+      s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = cutoff || 900;
+      g.gain.setValueAtTime(vol || 0.2, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.onended = function () { try { g.disconnect(); f.disconnect(); } catch (e) { /* já solto */ } };
+      s.start(t0); s.stop(t0 + dur + 0.03);
+    } catch (e) { /* som é opcional */ }
+  }
+  function sfx(name, n) {
+    switch (name) {
+      case 'start': tone(523, 784, 0.14, 'square', 0.1); break;
+      case 'lane': tone(300, 380, 0.06, 'triangle', 0.09); break;
+      case 'gem': tone(660 * Math.pow(1.12, n || 1), 1100 * Math.pow(1.12, n || 1), 0.14, 'square', 0.1); break;
+      case 'near': tone(1175, 1568, 0.08, 'triangle', 0.09); break;
+      case 'level': tone(659, 988, 0.14, 'square', 0.1); tone(988, 1318, 0.18, 'square', 0.1, 0.12); break;
+      case 'nitro': tone(180, 620, 0.28, 'sawtooth', 0.08); noise(0.3, 0.07, 1400); break;
+      case 'crash': noise(0.55, 0.28, 700); tone(200, 40, 0.5, 'sawtooth', 0.14); break;
+      case 'count': tone(440, 440, 0.07, 'triangle', 0.08); break;
+      case 'on': tone(660, 990, 0.12, 'square', 0.09); break;
+      default: break;
+    }
   }
 
-  var engineOsc = null, engineGain = null;
   function engineStart() {
-    if (!sound || engineOsc) return;
-    var a = audio(); if (!a) return;
-    engineOsc = a.createOscillator(); engineGain = a.createGain();
-    engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 70;
-    engineGain.gain.value = 0.035;
-    engineOsc.connect(engineGain); engineGain.connect(a.destination);
-    engineOsc.start();
+    if (!sound || engine) return;
+    var a = ensureAudio();
+    if (!a) return;
+    try {
+      var o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime;
+      o.type = 'sawtooth'; o.frequency.value = 70;
+      f.type = 'lowpass'; f.frequency.value = 520;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.15);
+      o.connect(f); f.connect(g); g.connect(master);
+      o.onended = function () { audioStats.ended++; try { g.disconnect(); f.disconnect(); } catch (e) { /* já solto */ } };
+      audioStats.created++;
+      o.start();
+      engine = { o: o, g: g };
+    } catch (e) { engine = null; }
   }
   function engineStop() {
-    if (engineOsc) { try { engineOsc.stop(); } catch (e) {} engineOsc = null; engineGain = null; }
+    if (!engine) return;
+    var e = engine; engine = null; // solta já: a próxima corrida cria um motor novo
+    try {
+      var t0 = actx.currentTime;
+      e.g.gain.cancelScheduledValues(t0);
+      e.g.gain.setValueAtTime(Math.max(e.g.gain.value, 0.0001), t0);
+      e.g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1); // fade curto: sem estalo
+      e.o.stop(t0 + 0.12);
+    } catch (err) { try { e.o.stop(); } catch (e2) { /* já parado */ } }
   }
-  function engineUpdate() {
-    if (engineOsc) { engineOsc.frequency.value = 55 + v * 9 + (nitroOn ? 45 : 0); }
+  function engineUpdate(dt) {
+    if (!engine || !actx) return;
+    engineTick -= dt;
+    if (engineTick > 0) return;
+    engineTick = 0.1;
+    var f = 55 + v * 9 + boostAmt * 20;
+    if (!isFinite(f)) return;
+    try {
+      var t0 = actx.currentTime;
+      engine.o.frequency.setTargetAtTime(f, t0, 0.08);
+      engine.g.gain.setTargetAtTime(0.05 + 0.025 * boostAmt, t0, 0.1);
+    } catch (e) { /* som é opcional */ }
   }
 
   /* ========== avisos para leitor de tela ========== */
@@ -125,7 +244,7 @@
     canvas.height = Math.round(H * DPR);
     HY = Math.round(H * (W < H ? 0.33 : 0.38));
     buildBackground();
-    if (state !== 'running' && state !== 'crashing') { draw(); }
+    if (state !== 'running' && state !== 'crashing' && state !== 'countdown') { draw(); }
   }
 
   function seeded(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -199,126 +318,203 @@
   /* ========== lógica ========== */
   function mode() { return calm ? MODES.calm : MODES.normal; }
 
+  function nitroHeld() { return nitroPtr || nitroToggle || Object.keys(nitroKeys).length > 0; }
+  function releaseNitro() { nitroKeys = {}; nitroPtr = false; nitroToggle = false; }
+
   function resetGame() {
+    if (seedBase !== null) { rand = mulberry32(seedBase + runCount); }
+    runCount++;
     t = 0; dist = 0; score = 0; spawnTimer = 0.6;
-    px = 1; targetLane = 1; objs = []; parts = [];
-    prevFree = 1; shake = 0; flash = 0; crashTimer = 0; lastMilestone = 0;
-    level = 1; combo = 0; comboTimer = 0; nitro = 50; nitroOn = false; nearMisses = 0;
-    v = mode().vMin;
+    px = 1; targetLane = 1; objs = []; parts = []; pops = [];
+    prevFree = 1; trauma = 0; flash = 0; crashTimer = 0; hitStop = 0; countdown = 0;
+    level = 1; combo = 0; comboTimer = 0; nitro = NITRO.start; boostAmt = 0; wasBoosting = false;
+    nearMisses = 0; nearCool = 0; maxCombo = 0; gemsGot = 0; nitroEmptyShown = false;
+    banner = { text: '', t: 0 };
+    releaseNitro();
+    vBase = mode().vMin; v = vBase;
     updateHud(true);
   }
 
+  // Cada fileira bloqueia 1 ou 2 faixas e sempre deixa uma livre. A faixa livre fica a no
+  // máximo 1 faixa da livre da fileira anterior. O tempo até a próxima fileira soma a folga
+  // dos carros (que chegam depois das barreiras): a ordem de chegada nunca se inverte.
   function spawnRow() {
     var m = mode();
-    var level = clamp((v - m.vMin) / (m.vMax - m.vMin), 0, 1);
-    var blocked = (level > 0.3 && Math.random() < 0.28 + level * 0.3) ? 2 : 1;
+    var diff = clamp((vBase - m.vMin) / (m.vMax + m.capMax - m.vMin), 0, 1);
+    var twoBlocked = diff > 0.15 && rand() < Math.min(0.65, 0.12 + diff * 0.55);
 
-    // a faixa livre fica a no máximo 1 faixa da anterior: sempre dá tempo de chegar nela
     var options = [];
     for (var i = 0; i < LANES; i++) { if (Math.abs(i - prevFree) <= 1) options.push(i); }
-    var free = options[Math.floor(Math.random() * options.length)];
+    var free = options[Math.floor(rand() * options.length)];
     prevFree = free;
 
     var others = [];
     for (var j = 0; j < LANES; j++) { if (j !== free) others.push(j); }
-    // com 2 barreiras, as duas faixas fora da livre; com 1, sorteia uma delas
-    var toBlock = blocked === 2 ? others : [others[Math.floor(Math.random() * others.length)]];
-    toBlock.forEach(function (l) { var isCar = Math.random() < 0.35; objs.push({ type: isCar ? 'car' : 'bar', lane: l, d: D_FAR, speed: isCar ? 2.2 + Math.random() * 1.2 : 0, passed: false }); });
+    var toBlock = twoBlocked ? others : [others[Math.floor(rand() * others.length)]];
 
-    // losango numa faixa sem barreira
-    if (Math.random() < 0.38) {
+    var carChance = Math.min(0.35, Math.max(0, level - 1) * 0.12); // carros só a partir do nível 2
+    var kMin = 1;
+    toBlock.forEach(function (l) {
+      var isCar = rand() < carChance;
+      var k = isCar ? lerp(CAR_K[0], CAR_K[1], rand()) : 1;
+      if (isCar) { kMin = Math.min(kMin, k); }
+      objs.push({ type: isCar ? 'car' : 'bar', lane: l, d: D_FAR, k: k, minGap: 9, done: false });
+    });
+
+    // losango numa faixa sem barreira nem carro
+    if (rand() < 0.38) {
       var open = [];
-      for (var k = 0; k < LANES; k++) { if (toBlock.indexOf(k) === -1) open.push(k); }
-      objs.push({ type: 'gem', lane: open[Math.floor(Math.random() * open.length)], d: D_FAR + 0.8, got: false });
+      for (var q = 0; q < LANES; q++) { if (toBlock.indexOf(q) === -1) open.push(q); }
+      objs.push({ type: 'gem', lane: open[Math.floor(rand() * open.length)], d: D_FAR + 0.8, k: 1, got: false });
     }
+
+    var lag = (D_FAR - PLAYER_D) / Math.max(vBase, 1) * (1 / kMin - 1);
+    spawnTimer = lerp(m.gapMax, m.gapMin, diff) + lag * 1.1;
   }
 
   function burst(x, y, color, n, power) {
     if (reduced) { n = Math.min(n, 6); }
+    n = Math.min(n, 60);
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, s = (0.4 + Math.random()) * power;
-      parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - power * 0.3, life: 0.6 + Math.random() * 0.4, max: 1, c: color, sz: 2 + Math.random() * 4 });
+      parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - power * 0.3, life: 0.6 + Math.random() * 0.4, c: color, sz: 2 + Math.random() * 4 });
     }
+    if (parts.length > 140) { parts.splice(0, parts.length - 140); }
   }
 
-  function update(dt) {
+  function pop(text, color) {
+    pops.push({ text: text, life: 1.1, max: 1.1, c: color || COLORS.amber });
+    if (pops.length > 4) { pops.shift(); }
+  }
+
+  function addTrauma(a) { if (!reduced) { trauma = clamp(trauma + a, 0, 1); } }
+
+  function levelUp() {
+    banner = { text: 'Nível ' + level, t: 1.6 };
+    announce('Nível ' + level + '. A pista ficou mais rápida.');
+    sfx('level');
+    addTrauma(0.15);
+  }
+
+  function collectGem(o) {
+    o.got = true; gemsGot++;
+    combo = Math.min(COMBO.max, combo + 1); comboTimer = COMBO.window;
+    maxCombo = Math.max(maxCombo, combo);
+    var pts = POINTS.gem * combo;
+    score += pts;
+    nitro = Math.min(NITRO.max, nitro + NITRO.gem);
+    nitroEmptyShown = false;
+    pop('+' + pts + (combo > 1 ? '  x' + combo : ''), COLORS.amber);
+    burst(xAt(px, PLAYER_D), yAt(PLAYER_D) - laneW() * proj(PLAYER_D) * 0.3, COLORS.amber, 14, 160);
+    sfx('gem', combo);
+  }
+
+  function nearMiss() {
+    nearMisses++; nearCool = 0.6;
+    score += POINTS.near;
+    pop('Raspão +' + POINTS.near, COLORS.mint);
+    sfx('near');
+    addTrauma(0.1);
+  }
+
+  function update(rdt) {
     var m = mode();
+    var dt = rdt; // dt = tempo do mundo (o hit-stop desacelera); rdt = tempo real (efeitos)
+    if (hitStop > 0) { hitStop -= rdt; dt = rdt * 0.05; }
 
     if (state === 'running') {
       t += dt;
-      var newLevel = 1 + Math.floor(score / 1500);
-      if (newLevel > level) { level = newLevel; announce('Nível ' + level + '. A pista ficou mais rápida.'); beep(659, 988, 0.16, 'square', 0.18); }
+      var newLevel = 1 + Math.floor(score / LEVEL_STEP);
+      if (newLevel > level) { level = newLevel; levelUp(); }
       if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) { combo = 0; } }
-      var boosting = nitroOn && nitro > 0;
-      if (boosting) { nitro = Math.max(0, nitro - dt * 34); }
-      v = Math.min(m.vMax + Math.min(2, (level - 1) * 0.4), m.vMin + t * m.rate) * (boosting ? 1.45 : 1);
+      if (nearCool > 0) { nearCool -= dt; }
+
+      var held = nitroHeld();
+      var wants = held && nitro > 0;
+      if (wants) { nitro = Math.max(0, nitro - NITRO.drain * dt); }
+      if (held && nitro <= 0) {
+        nitroToggle = false;
+        if (!nitroEmptyShown) { nitroEmptyShown = true; pop('Nitro vazio', COLORS.coral); }
+      }
+      boostAmt += ((wants ? 1 : 0) - boostAmt) * Math.min(1, dt * (wants ? 8 : 5));
+      if (wants && !wasBoosting) { sfx('nitro'); addTrauma(0.12); }
+      wasBoosting = wants;
+
+      var vCap = m.vMax + Math.min(m.capMax, (level - 1) * m.capStep);
+      vBase = Math.min(vCap, m.vMin + t * m.rate);
+      v = vBase * (1 + NITRO.boost * boostAmt);
       dist += v * dt;
-      score += v * dt * 10 * (boosting ? 2 : 1);
-      engineUpdate();
-      if (boosting && !reduced) { burst(xAt(px, PLAYER_D), yAt(PLAYER_D), COLORS.coral, 2, 90); }
+      // pontos da distância: 10 x velocidade-base; o nitro dobra (nunca mais que x2)
+      score += POINTS.perDist * vBase * dt * (1 + boostAmt);
+      engineUpdate(rdt);
+      if (boostAmt > 0.5 && !reduced) { burst(xAt(px, PLAYER_D), yAt(PLAYER_D), COLORS.coral, 1, 90); }
 
       px += (targetLane - px) * Math.min(1, dt * 16);
 
       spawnTimer -= dt;
-      if (spawnTimer <= 0) {
-        spawnRow();
-        var level = clamp((v - m.vMin) / (m.vMax - m.vMin), 0, 1);
-        spawnTimer = lerp(m.gapMax, m.gapMin, level);
-      }
+      if (spawnTimer <= 0) { spawnRow(); }
 
       for (var i = objs.length - 1; i >= 0; i--) {
         var o = objs[i];
-        o.d -= (v - (o.speed || 0)) * dt;
-        if (!o.passed && o.d < PLAYER_D && (o.type === 'bar' || o.type === 'car')) {
-          o.passed = true;
-          var laneDiff = Math.abs(o.lane - px);
-          if (laneDiff >= 0.62 && laneDiff < 1.25) { nearMisses++; score += 25; beep(1175, 1568, 0.08, 'triangle', 0.12); }
-        }
-        if (o.d > PLAYER_D - 0.5 && o.d < PLAYER_D + 0.2 && Math.abs(o.lane - px) < 0.62) {
-          if (o.type === 'bar' || o.type === 'car') { crash(); break; }
-          if (o.type === 'gem' && !o.got) {
-            o.got = true; combo = Math.min(5, combo + 1); comboTimer = 6; score += 50 * combo; nitro = Math.min(100, nitro + 25);
-            burst(xAt(px, PLAYER_D), yAt(PLAYER_D) - laneW() * proj(PLAYER_D) * 0.3, COLORS.amber, 14, 160);
-            beep(880, 1480, 0.16, 'square', 0.18);
+        var prev = o.d;
+        o.d -= v * o.k * dt;
+        if (o.type === 'gem') {
+          if (!o.got && prev > HIT_NEAR && o.d < HIT_FAR && Math.abs(o.lane - px) < HIT_W) { collectGem(o); }
+        } else {
+          if (prev > HIT_NEAR && o.d < HIT_FAR) { // colisão varrida: não atravessa em quadro lento
+            var gap = Math.abs(o.lane - px);
+            if (gap < o.minGap) { o.minGap = gap; }
+            if (gap < HIT_W) { crash(); break; }
+          }
+          if (!o.done && o.d <= HIT_NEAR) {
+            o.done = true;
+            if (o.minGap >= HIT_W && o.minGap < NEAR_MAX && nearCool <= 0) { nearMiss(); }
           }
         }
-        if (o.d < 0.55 || o.got && o.d < PLAYER_D - 0.4) { objs.splice(i, 1); }
+        if (o.d < 0.55 || (o.got && o.d < HIT_NEAR)) { objs.splice(i, 1); }
       }
-
-      var ms = Math.floor(score / 1000);
-      if (ms > lastMilestone) { lastMilestone = ms; announce(fmt(ms * 1000) + ' pontos'); }
     } else if (state === 'crashing') {
-      crashTimer -= dt;
+      crashTimer -= rdt;
       v *= Math.max(0, 1 - dt * 3.2);
       dist += v * dt;
       for (var j = objs.length - 1; j >= 0; j--) {
-        objs[j].d -= v * dt;
+        objs[j].d -= v * objs[j].k * dt;
         if (objs[j].d < 0.55) { objs.splice(j, 1); }
       }
       if (crashTimer <= 0) { endGame(); }
+    } else if (state === 'countdown') {
+      var before = Math.ceil(countdown / 0.8);
+      countdown -= rdt;
+      var after = Math.ceil(countdown / 0.8);
+      if (after !== before && after > 0) { sfx('count'); }
+      if (countdown <= 0) { state = 'running'; engineStart(); }
     } else if (state === 'ready' && !reduced) {
       dist += 2.2 * dt; // pista andando devagar atrás da tela inicial
     }
 
-    // partículas e efeitos
+    // partículas, avisos e efeitos
     for (var p = parts.length - 1; p >= 0; p--) {
       var q = parts[p];
       q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 420 * dt;
       if (q.life <= 0) { parts.splice(p, 1); }
     }
-    shake = Math.max(0, shake - dt * 2.4);
-    flash = Math.max(0, flash - dt * 3.2);
+    for (var u = pops.length - 1; u >= 0; u--) { pops[u].life -= rdt; if (pops[u].life <= 0) { pops.splice(u, 1); } }
+    if (banner.t > 0) { banner.t -= rdt; }
+    trauma = Math.max(0, trauma - rdt * 1.4); // o tremor decai em tempo real, nunca congela fora do centro
+    shakeT += rdt * 30;
+    flash = Math.max(0, flash - rdt * 3.2);
   }
 
   function crash() {
     engineStop();
+    releaseNitro(); boostAmt = 0; wasBoosting = false;
     state = 'crashing';
-    crashTimer = 0.85;
+    crashTimer = 0.9;
     var x = xAt(px, PLAYER_D), y = yAt(PLAYER_D);
     burst(x, y - 20, COLORS.coral, 36, 260);
     burst(x, y - 20, COLORS.mint, 18, 200);
-    if (!reduced) { shake = 1; flash = 0.9; }
-    beep(220, 40, 0.6, 'sawtooth', 0.28);
+    if (!reduced) { trauma = 1; flash = 1; hitStop = 0.12; }
+    sfx('crash');
   }
 
   function endGame() {
@@ -331,56 +527,72 @@
     var rec = $('fim-recorde');
     rec.textContent = isNew ? 'Novo recorde!' : 'Seu recorde: ' + fmt(best) + ' pontos';
     rec.className = 'overlay__record' + (isNew ? ' is-new' : '');
+    elEndInfo.textContent = 'Nível ' + level + ' · ' + gemsGot + (gemsGot === 1 ? ' losango' : ' losangos') + ' · ' + nearMisses + (nearMisses === 1 ? ' raspão' : ' raspões') + (maxCombo > 1 ? ' · combo máximo x' + maxCombo : '');
     showOverlay(ovOver, btnAgain);
     setPauseButton(false);
     announce('Fim da corrida. Você fez ' + fmt(final) + ' pontos. ' + (isNew ? 'Novo recorde!' : 'Seu recorde é ' + fmt(best) + '.'));
   }
 
   /* ========== controle de estado / telas ========== */
-  function hideAll() { ovStart.hidden = true; ovPause.hidden = true; ovOver.hidden = true; }
+  function hideAll() { ovStart.hidden = true; ovPause.hidden = true; ovOver.hidden = true; stage.classList.remove('has-overlay'); }
   function showOverlay(el, focusEl) {
-    hideAll(); el.hidden = false;
+    hideAll(); el.hidden = false; stage.classList.add('has-overlay'); // o placar some enquanto há tela por cima
     if (focusEl) { window.setTimeout(function () { focusEl.focus({ preventScroll: true }); }, 0); }
   }
-  function setPauseButton(running) {
+  function setPauseButton(active) {
     btnPauseTxt.textContent = state === 'paused' ? 'Continuar' : 'Pausar';
-    btnPause.disabled = !running && state !== 'paused';
+    btnPause.disabled = !active && state !== 'paused';
+  }
+  function blurActive() {
+    if (document.activeElement && document.activeElement !== document.body) { document.activeElement.blur(); }
   }
 
   function startGame() {
     resetGame();
     state = 'running';
     hideAll();
-    if (document.activeElement && document.activeElement !== document.body) { document.activeElement.blur(); }
+    blurActive();
     setPauseButton(true);
-    announce('Corrida começou. Setas ou A e D trocam de faixa.');
-    if (sound) { audio(); beep(523, 784, 0.14, 'square', 0.18); engineStart(); }
+    announce('Corrida começou. Setas ou A e D trocam de faixa. Shift segura o nitro.');
+    unlockAudio(); sfx('start'); engineStart();
   }
-  function pauseGame() {
-    if (state !== 'running') return;
+
+  var PAUSE_WHY = {
+    blur: 'Pausei porque a janela perdeu o foco.',
+    hidden: 'Pausei porque você saiu desta aba.',
+    option: 'Pausei para você mudar a opção.',
+    manual: ''
+  };
+  function pauseGame(reason) {
+    if (state !== 'running' && state !== 'countdown') return;
     engineStop();
+    releaseNitro(); boostAmt = 0; wasBoosting = false; // nitro nunca fica preso ao pausar
     state = 'paused';
+    var why = PAUSE_WHY[reason || 'manual'] || '';
+    elPauseWhy.textContent = why; elPauseWhy.hidden = !why;
+    $('pausa-detalhes').textContent = fmt(score) + ' pontos · nível ' + level;
     showOverlay(ovPause, btnResume);
     setPauseButton(true);
     draw();
-    announce('Jogo pausado.');
+    announce('Jogo pausado. ' + why);
   }
   function resumeGame() {
     if (state !== 'paused') return;
-    state = 'running';
+    state = 'countdown'; countdown = 2.4; // 3, 2, 1: tempo de se ajeitar antes de voltar
     hideAll();
-    if (document.activeElement && document.activeElement !== document.body) { document.activeElement.blur(); }
+    blurActive();
     setPauseButton(true);
-    lastFrame = 0;
-    announce('Jogo retomado.');
-    engineStart();
+    unlockAudio();
+    announce('Retomando em 3 segundos.');
   }
-  function togglePause() { if (state === 'running') { pauseGame(); } else if (state === 'paused') { resumeGame(); } }
+  function togglePause() {
+    if (state === 'running' || state === 'countdown') { pauseGame('manual'); } else if (state === 'paused') { resumeGame(); }
+  }
 
   function moveLane(dir) {
     if (state !== 'running') return;
     var n = clamp(targetLane + dir, 0, LANES - 1);
-    if (n !== targetLane) { targetLane = n; beep(300, 380, 0.07, 'triangle', 0.14); }
+    if (n !== targetLane) { targetLane = n; sfx('lane'); }
   }
 
   /* ========== HUD ========== */
@@ -389,9 +601,14 @@
     hudTimer = 6;
     elScore.textContent = fmt(score);
     elBest.textContent = fmt(best);
+    if (best > 0) { elBestStart.hidden = false; elBestStart.textContent = 'Seu recorde: ' + fmt(best) + ' pontos'; }
     elSpeed.textContent = String(Math.round(v * 22));
-    if (elLevel) { elLevel.textContent = String(level); }
-    if (elNitro) { elNitro.textContent = Math.round(nitro) + '%'; }
+    elLevel.textContent = String(level);
+    elNitro.textContent = String(Math.round(nitro));
+    elNitroBar.style.width = Math.round(nitro) + '%';
+    btnNitro.classList.toggle('is-boost', boostAmt > 0.4);
+    elCombo.hidden = combo < 2;
+    if (combo >= 2) { elCombo.textContent = 'Combo x' + combo; }
   }
 
   /* ========== desenho ========== */
@@ -402,8 +619,10 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    var sx = shake > 0 ? (Math.random() - 0.5) * 14 * shake : 0;
-    var sy = shake > 0 ? (Math.random() - 0.5) * 10 * shake : 0;
+    // tremor: trauma ao quadrado, senos em ritmos diferentes (suave, nunca estático)
+    var sh = reduced ? 0 : trauma * trauma;
+    var sx = sh > 0 ? 14 * sh * Math.sin(shakeT * 1.7) : 0;
+    var sy = sh > 0 ? 10 * sh * Math.sin(shakeT * 2.3) : 0;
     ctx.save();
     ctx.translate(sx, sy);
 
@@ -417,6 +636,7 @@
 
     drawGrid();
     drawRoad();
+    drawSpeedLines();
 
     // objetos do mais longe ao mais perto
     var list = objs.slice().sort(function (a, b) { return b.d - a.d; });
@@ -426,7 +646,12 @@
     drawParts();
     ctx.restore();
 
-    if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.35) + ')'; ctx.fillRect(0, 0, W, H); }
+    drawVignette();
+    drawPops();
+    drawBanner();
+    drawCountdown();
+
+    if (flash > 0 && !reduced) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.3) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
   function drawGrid() {
@@ -461,10 +686,10 @@
     quad(cx - farHalf, HY, cx + farHalf, HY, cx + nearHalf, H, cx - nearHalf, H);
     ctx.fill();
 
-    // bordas neon
+    // bordas neon (esquentam para âmbar com o nitro)
     ctx.lineWidth = 3;
-    ctx.strokeStyle = COLORS.mint;
-    glow(COLORS.mint, 12);
+    ctx.strokeStyle = boostAmt > 0.4 ? COLORS.amber : COLORS.mint;
+    glow(ctx.strokeStyle, 12);
     ctx.beginPath(); ctx.moveTo(cx - farHalf, HY); ctx.lineTo(cx - nearHalf, H); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx + farHalf, HY); ctx.lineTo(cx + nearHalf, H); ctx.stroke();
     noGlow();
@@ -485,11 +710,41 @@
     }
   }
 
+  // rastros de velocidade saindo do ponto de fuga: aparecem com a velocidade e o nitro
+  function drawSpeedLines() {
+    if (reduced) return;
+    var m = mode();
+    var k = clamp((vBase - m.vMin) / (m.vMax - m.vMin), 0, 1) * 0.45 + boostAmt * 0.85;
+    if (k < 0.12 || state === 'paused') return;
+    var R = Math.sqrt(W * W + (H - HY) * (H - HY));
+    ctx.lineWidth = 1.6;
+    for (var i = 0; i < 18; i++) {
+      var ang = Math.PI * (0.04 + 0.92 * seeded(i + 11));
+      var phase = (dist * 0.35 + i * 0.618034) % 1;
+      var r0 = (0.18 + 0.82 * phase * phase) * R;
+      var r1 = r0 + (0.03 + 0.12 * k) * R * phase;
+      ctx.strokeStyle = 'rgba(233,242,255,' + (0.35 * k * phase).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + Math.cos(ang) * r0, HY + Math.sin(ang) * r0);
+      ctx.lineTo(W / 2 + Math.cos(ang) * r1, HY + Math.sin(ang) * r1);
+      ctx.stroke();
+    }
+  }
+
+  function drawVignette() {
+    var a = boostAmt * (reduced ? 0.12 : 0.3);
+    if (a < 0.02) return;
+    var g = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.75);
+    g.addColorStop(0, 'rgba(255,61,127,0)');
+    g.addColorStop(1, 'rgba(255,61,127,' + a.toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
   function drawObj(o) {
     if (o.d < 0.55) { return; }
     var p = proj(o.d), s = laneW() * p;
     var cx = xAt(o.lane, o.d), y = yAt(o.d);
-    if (o.d > D_FAR - 1) { ctx.globalAlpha = clamp((D_FAR - o.d) , 0, 1); }
+    if (o.d > D_FAR - 1) { ctx.globalAlpha = clamp(D_FAR - o.d, 0, 1); }
 
     if (o.type === 'bar') {
       var w = s * 0.78, h = s * 0.5;
@@ -545,10 +800,12 @@
     var p = proj(PLAYER_D), s = laneW() * p;
     var cx = xAt(px, PLAYER_D), y = yAt(PLAYER_D);
     var tilt = clamp((targetLane - px) * 0.16, -0.25, 0.25);
+    var hot = boostAmt > 0.4;
 
     // brilho no asfalto
     var gl = ctx.createRadialGradient(cx, y, 0, cx, y, s * 0.7);
-    gl.addColorStop(0, 'rgba(61,255,212,.4)'); gl.addColorStop(1, 'rgba(61,255,212,0)');
+    gl.addColorStop(0, hot ? 'rgba(255,201,51,.45)' : 'rgba(61,255,212,.4)');
+    gl.addColorStop(1, hot ? 'rgba(255,201,51,0)' : 'rgba(61,255,212,0)');
     ctx.fillStyle = gl;
     ctx.beginPath(); ctx.ellipse(cx, y, s * 0.7, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -584,6 +841,15 @@
     ctx.fillStyle = '#02060c';
     ctx.fillRect(-w * 0.52, -h * 0.2, w * 0.1, h * 0.26);
     ctx.fillRect(w * 0.42, -h * 0.2, w * 0.1, h * 0.26);
+
+    // chama do nitro
+    if (boostAmt > 0.15) {
+      var fl = h * (0.5 + 0.9 * boostAmt) * (reduced ? 1 : 0.85 + 0.15 * Math.sin(shakeT * 3));
+      glow(COLORS.amber, 14);
+      ctx.fillStyle = COLORS.amber;
+      ctx.beginPath(); ctx.moveTo(-w * 0.14, h * 0.02); ctx.lineTo(0, fl); ctx.lineTo(w * 0.14, h * 0.02); ctx.closePath(); ctx.fill();
+      noGlow();
+    }
     ctx.restore();
   }
 
@@ -597,20 +863,61 @@
     ctx.globalAlpha = 1;
   }
 
+  function outlinedText(text, x, y, size, color, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.font = '700 ' + size + 'px "Chakra Petch", system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size * 0.16);
+    ctx.strokeStyle = 'rgba(5,10,20,.92)'; ctx.strokeText(text, x, y);
+    ctx.fillStyle = color; ctx.fillText(text, x, y);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPops() {
+    var size = clamp(W * 0.045, 16, 30);
+    for (var i = 0; i < pops.length; i++) {
+      var pp = pops[i], prog = 1 - pp.life / pp.max;
+      var y = yAt(PLAYER_D) - laneW() * proj(PLAYER_D) * 0.75 - i * size * 1.25 - (reduced ? 0 : prog * 36);
+      outlinedText(pp.text, W / 2, y, size, pp.c, clamp(pp.life / 0.4, 0, 1));
+    }
+  }
+
+  function drawBanner() {
+    if (banner.t <= 0) return;
+    var size = clamp(W * 0.085, 28, 64);
+    var a = clamp(banner.t / 0.5, 0, 1);
+    outlinedText(banner.text, W / 2, HY + (H - HY) * 0.28, size, COLORS.mint, a);
+  }
+
+  function drawCountdown() {
+    if (state !== 'countdown') return;
+    ctx.fillStyle = 'rgba(5,10,20,.4)'; ctx.fillRect(0, 0, W, H);
+    var n = Math.max(1, Math.ceil(countdown / 0.8));
+    outlinedText('Retomando', W / 2, H * 0.36, clamp(W * 0.04, 16, 26), '#e9f2ff', 1);
+    outlinedText(String(n), W / 2, H * 0.5, clamp(W * 0.18, 56, 120), COLORS.amber, 1);
+  }
+
   /* ========== laço principal ========== */
   function frame(ts) {
+    window.requestAnimationFrame(frame); // agenda primeiro: um erro nunca mata o laço
     if (!lastFrame) { lastFrame = ts; }
     var dt = Math.min((ts - lastFrame) / 1000, 1 / 30);
     lastFrame = ts;
-    if (state === 'running' || state === 'crashing' || (state === 'ready' && !reduced) || parts.length || shake > 0 || flash > 0) {
-      update(dt);
-      draw();
-      if (state === 'running') { updateHud(false); }
+    if (manualClock) { return; } // nos testes, advanceTime() manda no relógio
+    try {
+      if (state === 'running' || state === 'crashing' || state === 'countdown' || (state === 'ready' && !reduced) || parts.length || pops.length || trauma > 0 || flash > 0 || banner.t > 0) {
+        update(dt);
+        draw();
+        if (state === 'running') { updateHud(false); }
+      }
+    } catch (err) {
+      if (!errorLogged) { errorLogged = true; console.error('Corrida Neon:', err); }
     }
-    window.requestAnimationFrame(frame);
   }
 
   /* ========== entrada: teclado ========== */
+  var NITRO_KEYS = { Shift: 1, ArrowUp: 1, w: 1, W: 1 };
+
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var k = e.key;
@@ -618,8 +925,11 @@
 
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { if (state === 'running') { e.preventDefault(); if (!e.repeat) moveLane(-1); } return; }
     if (k === 'ArrowRight' || k === 'd' || k === 'D') { if (state === 'running') { e.preventDefault(); if (!e.repeat) moveLane(1); } return; }
-    if (k === 'Shift' || k === 'ArrowUp' || k === 'w' || k === 'W') { if (state === 'running') { e.preventDefault(); nitroOn = true; } return; }
-    if (k === 'p' || k === 'P' || k === 'Escape') { if (state === 'running' || state === 'paused') { e.preventDefault(); togglePause(); } return; }
+    if (NITRO_KEYS[k]) {
+      if (state === 'running' || state === 'countdown') { e.preventDefault(); if (state === 'running') { nitroKeys[k] = true; } }
+      return;
+    }
+    if (k === 'p' || k === 'P' || k === 'Escape') { if (state === 'running' || state === 'paused' || state === 'countdown') { e.preventDefault(); togglePause(); } return; }
     if ((k === ' ' || k === 'Spacebar') && !onControl) {
       e.preventDefault();
       if (e.repeat) return;
@@ -628,14 +938,14 @@
   });
 
   document.addEventListener('keyup', function (e) {
-    if (e.key === 'Shift' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { nitroOn = false; }
+    if (NITRO_KEYS[e.key]) { delete nitroKeys[e.key]; }
   });
 
   /* ========== entrada: toque e mouse no palco ========== */
   var touch = null;
   canvas.addEventListener('pointerdown', function (e) {
     if (state !== 'running') return;
-    touch = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    touch = { id: e.pointerId, x: e.clientX, moved: false };
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* sem captura */ }
   });
   canvas.addEventListener('pointermove', function (e) {
@@ -654,6 +964,20 @@
   canvas.addEventListener('pointerup', endTouch);
   canvas.addEventListener('pointercancel', endTouch);
 
+  // Segurar o dedo ou o mouse nos controles não pode selecionar texto nem abrir menu.
+  function blockMenu(el) {
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(function (ev) {
+      el.addEventListener(ev, function (e) { e.preventDefault(); });
+    });
+  }
+  [stage, $('btn-esq').parentNode, btnNitro].forEach(blockMenu);
+  document.addEventListener('selectionchange', function () {
+    if (state === 'running' || state === 'countdown') {
+      var sel = window.getSelection && window.getSelection();
+      if (sel && sel.rangeCount && !sel.isCollapsed) { sel.removeAllRanges(); }
+    }
+  });
+
   /* ========== entrada: botões ========== */
   function padButton(btn, dir) {
     btn.addEventListener('pointerdown', function (e) { e.preventDefault(); moveLane(dir); });
@@ -662,14 +986,20 @@
   padButton(btnLeft, -1);
   padButton(btnRight, 1);
 
-  if (btnNitro) {
-    btnNitro.addEventListener('pointerdown', function (e) { e.preventDefault(); nitroOn = true; });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
-      btnNitro.addEventListener(ev, function () { nitroOn = false; });
-    });
-    btnNitro.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    btnNitro.addEventListener('selectstart', function (e) { e.preventDefault(); });
-  }
+  // Nitro: mouse e dedo seguram (captura do ponteiro: arrastar para fora não solta no meio).
+  // Teclado: Enter ou Espaço no botão liga e desliga, para quem não consegue segurar.
+  btnNitro.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (state !== 'running') return;
+    nitroPtr = true; nitroEmptyShown = nitro > 0 ? false : nitroEmptyShown;
+    try { btnNitro.setPointerCapture(e.pointerId); } catch (err) { /* sem captura */ }
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+    btnNitro.addEventListener(ev, function () { nitroPtr = false; });
+  });
+  btnNitro.addEventListener('click', function (e) {
+    if (e.detail === 0 && state === 'running') { nitroToggle = !nitroToggle; }
+  });
 
   btnStart.addEventListener('click', startGame);
   btnAgain.addEventListener('click', startGame);
@@ -681,30 +1011,73 @@
     optCalm.textContent = 'Modo calmo: ' + (calm ? 'ligado' : 'desligado');
     optSound.setAttribute('aria-pressed', String(sound));
     optSound.textContent = 'Som: ' + (sound ? 'ligado' : 'desligado');
+    optFx.setAttribute('aria-pressed', String(reduced));
+    optFx.textContent = 'Efeitos reduzidos: ' + (reduced ? 'ligado' : 'desligado');
   }
+  optFx.addEventListener('click', function () {
+    reduced = !reduced; fxStored = reduced ? '1' : '0'; store(K_FX, fxStored); syncOptions();
+    if (reduced) { trauma = 0; flash = 0; }
+    announce('Efeitos reduzidos ' + (reduced ? 'ligados: sem tremor, clarão nem rastros de velocidade.' : 'desligados.'));
+  });
   optCalm.addEventListener('click', function () {
     calm = !calm; store(K_CALM, calm ? '1' : '0'); syncOptions();
-    if (state === 'ready' || state === 'over') { v = mode().vMin; updateHud(true); }
+    if (state === 'ready' || state === 'over') { vBase = mode().vMin; v = vBase; updateHud(true); }
     announce('Modo calmo ' + (calm ? 'ligado. Vale na próxima corrida.' : 'desligado. Vale na próxima corrida.'));
-    if (state === 'running') { pauseGame(); }
+    if (state === 'running' || state === 'countdown') { pauseGame('option'); }
   });
   optSound.addEventListener('click', function () {
     sound = !sound; store(K_SOUND, sound ? '1' : '0'); syncOptions();
-    if (sound) { audio(); beep(660, 990, 0.14, 'square', 0.2); if (state === 'running') { engineStart(); } } else { engineStop(); }
+    if (sound) { unlockAudio(); sfx('on'); if (state === 'running') { engineStart(); } } else { engineStop(); }
+  });
+
+  // Primeiro gesto do jogador libera o áudio (iOS/Safari só liberam em toque, clique ou tecla)
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
   });
 
   /* ========== pausa automática ========== */
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { pauseGame(); } });
-  window.addEventListener('blur', function () { pauseGame(); });
+  // Sair da aba ou perder o foco da janela pausa, com o motivo escrito na tela; voltar exige
+  // apertar Continuar e vem com contagem de 3 segundos.
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { pauseGame('hidden'); } });
+  window.addEventListener('blur', function () { releaseNitro(); pauseGame('blur'); });
+  window.addEventListener('pagehide', engineStop);
 
   if (motionQuery && motionQuery.addEventListener) {
-    motionQuery.addEventListener('change', function () { reduced = motionQuery.matches; });
+    motionQuery.addEventListener('change', function () {
+      osReduced = motionQuery.matches;
+      if (fxStored === null) { reduced = osReduced; syncOptions(); }
+    });
   }
   if ('ResizeObserver' in window) { new ResizeObserver(resize).observe(stage); } else { window.addEventListener('resize', resize); }
 
+  /* ========== ganchos de teste (leitura e relógio determinísticos) ========== */
+  window.render_game_to_text = function () {
+    var kmh = Math.round(v * 22);
+    return JSON.stringify({
+      coords: 'faixas 0..2 da esquerda para a direita; d = profundidade (1,25 = seu carro, 20 = horizonte)',
+      mode: state,
+      score: Math.floor(score), best: best, level: level, speedKmh: kmh,
+      nitro: Math.round(nitro), boost: +boostAmt.toFixed(2), combo: combo,
+      near: nearMisses, calm: calm, sound: sound, reduced: reduced, t: +t.toFixed(2),
+      player: { lane: targetLane, x: +px.toFixed(2) },
+      fx: { trauma: +trauma.toFixed(2), flash: +flash.toFixed(2) },
+      objects: objs.map(function (o) { return { type: o.type, lane: o.lane, d: +o.d.toFixed(2) }; }),
+      audio: { ctx: actx ? actx.state : 'none', engine: !!engine, oscCreated: audioStats.created, oscEnded: audioStats.ended }
+    });
+  };
+  window.advanceTime = function (ms) {
+    manualClock = true; // a partir daqui só advanceTime() move o jogo
+    var steps = Math.max(1, Math.round(ms / (1000 / 60)));
+    for (var i = 0; i < steps; i++) { update(1 / 60); }
+    draw();
+    updateHud(true);
+    return Promise.resolve();
+  };
+
   /* ========== início ========== */
-  if (reduced) { $('aviso-reduzir').hidden = false; }
-  v = mode().vMin;
+  if (osReduced) { $('aviso-reduzir').hidden = false; }
+  stage.classList.add('has-overlay'); // a tela inicial já começa por cima do jogo
+  vBase = mode().vMin; v = vBase;
   syncOptions();
   setPauseButton(false);
   updateHud(true);
