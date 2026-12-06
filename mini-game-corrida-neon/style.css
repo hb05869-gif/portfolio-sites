@@ -45,7 +45,7 @@ h1 { font: 700 clamp(2.4rem, 8vw, 4.6rem)/1 var(--display); letter-spacing: .01e
 .lead { max-width: 36rem; color: var(--muted); font-size: clamp(1.02rem, 2vw, 1.2rem); }
 
 /* ---------- placar ---------- */
-.hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: .75rem; }
+.hud { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin-bottom: .75rem; }
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: .55rem .9rem .6rem; display: flex; flex-direction: column; min-width: 0; }
 .stat__label { font-size: .85rem; color: var(--muted); line-height: 1.3; }
 .stat__val { font: 700 clamp(1.4rem, 4.6vw, 2.1rem)/1.15 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -97,7 +97,7 @@ footer p { max-width: 46rem; }
 /* ---------- celular ---------- */
 @media (max-width: 40rem) {
   .stage { aspect-ratio: 3 / 4; max-height: 68vh; }
-  .hud { gap: .4rem; }
+  .hud { gap: .4rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .btn--pad { font-size: .95rem; padding: 0 .25rem; gap: .3rem; }
   .btn--pad svg { width: 1.3rem; height: 1.3rem; }
   .stat { padding: .45rem .6rem .5rem; border-radius: var(--r-sm); }

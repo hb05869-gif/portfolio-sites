@@ -19,7 +19,7 @@
     <header class="top">
       <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
       <h1>Corrida Neon</h1>
-      <p class="lead">Troque de faixa, desvie das barreiras e junte losangos. A pista não acaba e a velocidade só sobe.</p>
+      <p class="lead">Troque de faixa, desvie das barreiras e dos carros, junte losangos e use o nitro. A pista não acaba, o nível sobe e a velocidade também.</p>
     </header>
 
     <main id="jogo" tabindex="-1">
@@ -29,6 +29,8 @@
         <div class="stat"><span class="stat__label">Pontos</span><span class="stat__val" id="pontos">0</span></div>
         <div class="stat"><span class="stat__label">Recorde</span><span class="stat__val" id="recorde">0</span></div>
         <div class="stat"><span class="stat__label">Velocidade</span><span class="stat__val"><span id="velocidade">0</span> <small>km/h</small></span></div>
+        <div class="stat"><span class="stat__label">Nível</span><span class="stat__val" id="nivel">1</span></div>
+        <div class="stat"><span class="stat__label">Nitro</span><span class="stat__val" id="nitro">50%</span></div>
       </div>
 
       <div class="stage" id="palco">
@@ -36,8 +38,8 @@
 
         <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
           <h2 id="ov-inicio-t">Pronto para correr?</h2>
-          <p>Fique vivo o máximo que puder. Cada segundo vale pontos, cada losango vale 50.</p>
-          <p class="overlay__keys">Joga só com teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Espaço</kbd> começa e pausa. No celular, toque nos lados da tela ou use os botões.</p>
+          <p>Fique vivo o máximo que puder. Losangos em sequência valem cada vez mais, passar raspando vale 25 e o nitro dobra os pontos.</p>
+          <p class="overlay__keys">Joga só com teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Espaço</kbd> começa e pausa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> usa o nitro. No celular, toque nos lados da tela ou use os botões.</p>
           <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores e clarões.</p>
           <button type="button" class="btn btn--main" id="btn-iniciar">Começar corrida</button>
         </section>
@@ -83,7 +85,9 @@
       <h2 id="info-t">Como funciona</h2>
       <ul class="info__list">
         <li><strong>Barreira coral listrada:</strong> bateu, acabou. O formato avisa, mesmo para quem não distingue as cores.</li>
-        <li><strong>Losango âmbar:</strong> pegue para ganhar 50 pontos.</li>
+        <li><strong>Losango âmbar:</strong> pegue em sequência para multiplicar os pontos e encher o nitro.</li>
+        <li><strong>Carro âmbar:</strong> anda na sua frente, mais devagar que você. Desvie ou passe raspando para ganhar 25 pontos.</li>
+        <li><strong>Nitro:</strong> segure <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> para acelerar e dobrar os pontos enquanto durar.</li>
         <li><strong>Modo calmo:</strong> velocidade menor e mais espaço entre as barreiras. Já vem ligado se o seu aparelho pede menos movimento.</li>
         <li><strong>Recorde:</strong> fica salvo só neste navegador. Nada é enviado a servidor.</li>
       </ul>

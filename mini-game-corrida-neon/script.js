@@ -25,6 +25,7 @@
   var ctx = canvas.getContext('2d');
   var stage = $('palco');
   var elScore = $('pontos'), elBest = $('recorde'), elSpeed = $('velocidade');
+  var elLevel = $('nivel'), elNitro = $('nitro');
   var ovStart = $('ov-inicio'), ovPause = $('ov-pausa'), ovOver = $('ov-fim');
   var btnStart = $('btn-iniciar'), btnResume = $('btn-continuar'), btnAgain = $('btn-reiniciar');
   var btnLeft = $('btn-esq'), btnRight = $('btn-dir');
@@ -64,6 +65,7 @@
   var prevFree = 1;
   var shake = 0, flash = 0, crashTimer = 0;
   var lastMilestone = 0, hudTimer = 0, lastFrame = 0;
+  var level = 1, combo = 0, comboTimer = 0, nitro = 50, nitroOn = false, nearMisses = 0;
   var bg = null, skyline = [];
 
   /* ========== áudio (opcional, desligado por padrão) ========== */
@@ -87,6 +89,23 @@
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     o.connect(g); g.connect(a.destination);
     o.start(now); o.stop(now + dur + 0.02);
+  }
+
+  var engineOsc = null, engineGain = null;
+  function engineStart() {
+    if (!sound || engineOsc) return;
+    var a = audio(); if (!a) return;
+    engineOsc = a.createOscillator(); engineGain = a.createGain();
+    engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 70;
+    engineGain.gain.value = 0.035;
+    engineOsc.connect(engineGain); engineGain.connect(a.destination);
+    engineOsc.start();
+  }
+  function engineStop() {
+    if (engineOsc) { try { engineOsc.stop(); } catch (e) {} engineOsc = null; engineGain = null; }
+  }
+  function engineUpdate() {
+    if (engineOsc) { engineOsc.frequency.value = 55 + v * 9 + (nitroOn ? 45 : 0); }
   }
 
   /* ========== avisos para leitor de tela ========== */
@@ -183,6 +202,7 @@
     t = 0; dist = 0; score = 0; spawnTimer = 0.6;
     px = 1; targetLane = 1; objs = []; parts = [];
     prevFree = 1; shake = 0; flash = 0; crashTimer = 0; lastMilestone = 0;
+    level = 1; combo = 0; comboTimer = 0; nitro = 50; nitroOn = false; nearMisses = 0;
     v = mode().vMin;
     updateHud(true);
   }
@@ -202,7 +222,7 @@
     for (var j = 0; j < LANES; j++) { if (j !== free) others.push(j); }
     // com 2 barreiras, as duas faixas fora da livre; com 1, sorteia uma delas
     var toBlock = blocked === 2 ? others : [others[Math.floor(Math.random() * others.length)]];
-    toBlock.forEach(function (l) { objs.push({ type: 'bar', lane: l, d: D_FAR }); });
+    toBlock.forEach(function (l) { var isCar = Math.random() < 0.35; objs.push({ type: isCar ? 'car' : 'bar', lane: l, d: D_FAR, speed: isCar ? 2.2 + Math.random() * 1.2 : 0, passed: false }); });
 
     // losango numa faixa sem barreira
     if (Math.random() < 0.38) {
@@ -225,9 +245,16 @@
 
     if (state === 'running') {
       t += dt;
-      v = Math.min(m.vMax, m.vMin + t * m.rate);
+      var newLevel = 1 + Math.floor(score / 1500);
+      if (newLevel > level) { level = newLevel; announce('Nível ' + level + '. A pista ficou mais rápida.'); beep(659, 988, 0.16, 'square', 0.18); }
+      if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) { combo = 0; } }
+      var boosting = nitroOn && nitro > 0;
+      if (boosting) { nitro = Math.max(0, nitro - dt * 34); }
+      v = Math.min(m.vMax + Math.min(2, (level - 1) * 0.4), m.vMin + t * m.rate) * (boosting ? 1.45 : 1);
       dist += v * dt;
-      score += v * dt * 10;
+      score += v * dt * 10 * (boosting ? 2 : 1);
+      engineUpdate();
+      if (boosting && !reduced) { burst(xAt(px, PLAYER_D), yAt(PLAYER_D), COLORS.coral, 2, 90); }
 
       px += (targetLane - px) * Math.min(1, dt * 16);
 
@@ -240,11 +267,16 @@
 
       for (var i = objs.length - 1; i >= 0; i--) {
         var o = objs[i];
-        o.d -= v * dt;
+        o.d -= (v - (o.speed || 0)) * dt;
+        if (!o.passed && o.d < PLAYER_D && (o.type === 'bar' || o.type === 'car')) {
+          o.passed = true;
+          var laneDiff = Math.abs(o.lane - px);
+          if (laneDiff >= 0.62 && laneDiff < 1.25) { nearMisses++; score += 25; beep(1175, 1568, 0.08, 'triangle', 0.12); }
+        }
         if (o.d > PLAYER_D - 0.5 && o.d < PLAYER_D + 0.2 && Math.abs(o.lane - px) < 0.62) {
-          if (o.type === 'bar') { crash(); break; }
+          if (o.type === 'bar' || o.type === 'car') { crash(); break; }
           if (o.type === 'gem' && !o.got) {
-            o.got = true; score += 50;
+            o.got = true; combo = Math.min(5, combo + 1); comboTimer = 6; score += 50 * combo; nitro = Math.min(100, nitro + 25);
             burst(xAt(px, PLAYER_D), yAt(PLAYER_D) - laneW() * proj(PLAYER_D) * 0.3, COLORS.amber, 14, 160);
             beep(880, 1480, 0.16, 'square', 0.18);
           }
@@ -278,6 +310,7 @@
   }
 
   function crash() {
+    engineStop();
     state = 'crashing';
     crashTimer = 0.85;
     var x = xAt(px, PLAYER_D), y = yAt(PLAYER_D);
@@ -320,10 +353,11 @@
     if (document.activeElement && document.activeElement !== document.body) { document.activeElement.blur(); }
     setPauseButton(true);
     announce('Corrida começou. Setas ou A e D trocam de faixa.');
-    if (sound) { audio(); beep(523, 784, 0.14, 'square', 0.18); }
+    if (sound) { audio(); beep(523, 784, 0.14, 'square', 0.18); engineStart(); }
   }
   function pauseGame() {
     if (state !== 'running') return;
+    engineStop();
     state = 'paused';
     showOverlay(ovPause, btnResume);
     setPauseButton(true);
@@ -338,6 +372,7 @@
     setPauseButton(true);
     lastFrame = 0;
     announce('Jogo retomado.');
+    engineStart();
   }
   function togglePause() { if (state === 'running') { pauseGame(); } else if (state === 'paused') { resumeGame(); } }
 
@@ -354,6 +389,8 @@
     elScore.textContent = fmt(score);
     elBest.textContent = fmt(best);
     elSpeed.textContent = String(Math.round(v * 22));
+    if (elLevel) { elLevel.textContent = String(level); }
+    if (elNitro) { elNitro.textContent = Math.round(nitro) + '%'; }
   }
 
   /* ========== desenho ========== */
@@ -470,6 +507,25 @@
       glow(COLORS.coral, 10);
       ctx.strokeRect(cx - w / 2, y - h, w, h);
       noGlow();
+    } else if (o.type === 'car') {
+      var cw = s * 0.62, ch = s * 0.3;
+      ctx.save(); ctx.translate(cx, y);
+      glow(COLORS.amber, 12);
+      ctx.fillStyle = '#3a2405'; ctx.strokeStyle = COLORS.amber; ctx.lineWidth = Math.max(2, s * 0.035);
+      ctx.beginPath();
+      ctx.moveTo(-cw / 2, 0); ctx.lineTo(-cw / 2 + cw * 0.05, -ch * 0.55);
+      ctx.lineTo(-cw * 0.34, -ch * 0.62); ctx.lineTo(-cw * 0.25, -ch * 1.12);
+      ctx.lineTo(cw * 0.25, -ch * 1.12); ctx.lineTo(cw * 0.34, -ch * 0.62);
+      ctx.lineTo(cw / 2 - cw * 0.05, -ch * 0.55); ctx.lineTo(cw / 2, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); noGlow();
+      ctx.fillStyle = '#140d02'; ctx.fillRect(-cw * 0.21, -ch * 1.02, cw * 0.42, ch * 0.38);
+      glow(COLORS.coral, 10); ctx.fillStyle = COLORS.coral;
+      ctx.fillRect(-cw * 0.45, -ch * 0.4, cw * 0.24, ch * 0.17);
+      ctx.fillRect(cw * 0.21, -ch * 0.4, cw * 0.24, ch * 0.17); noGlow();
+      ctx.fillStyle = '#02060c';
+      ctx.fillRect(-cw * 0.52, -ch * 0.2, cw * 0.1, ch * 0.26);
+      ctx.fillRect(cw * 0.42, -ch * 0.2, cw * 0.1, ch * 0.26);
+      ctx.restore();
     } else if (!o.got) {
       var bob = reduced ? 0 : Math.sin(t * 4 + o.lane) * s * 0.04;
       var r = s * 0.2, gy = y - s * 0.34 + bob;
@@ -561,12 +617,17 @@
 
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { if (state === 'running') { e.preventDefault(); if (!e.repeat) moveLane(-1); } return; }
     if (k === 'ArrowRight' || k === 'd' || k === 'D') { if (state === 'running') { e.preventDefault(); if (!e.repeat) moveLane(1); } return; }
+    if (k === 'Shift' || k === 'ArrowUp' || k === 'w' || k === 'W') { if (state === 'running') { e.preventDefault(); nitroOn = true; } return; }
     if (k === 'p' || k === 'P' || k === 'Escape') { if (state === 'running' || state === 'paused') { e.preventDefault(); togglePause(); } return; }
     if ((k === ' ' || k === 'Spacebar') && !onControl) {
       e.preventDefault();
       if (e.repeat) return;
       if (state === 'ready' || state === 'over') { startGame(); } else { togglePause(); }
     }
+  });
+
+  document.addEventListener('keyup', function (e) {
+    if (e.key === 'Shift' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { nitroOn = false; }
   });
 
   /* ========== entrada: toque e mouse no palco ========== */
@@ -619,7 +680,7 @@
   });
   optSound.addEventListener('click', function () {
     sound = !sound; store(K_SOUND, sound ? '1' : '0'); syncOptions();
-    if (sound) { audio(); beep(660, 990, 0.14, 'square', 0.2); }
+    if (sound) { audio(); beep(660, 990, 0.14, 'square', 0.2); if (state === 'running') { engineStart(); } } else { engineStop(); }
   });
 
   /* ========== pausa automática ========== */
