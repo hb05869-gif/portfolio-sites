@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portfolio Sites</title>
-  <meta name="description" content="Sete projetos em HTML, CSS e JavaScript puros, um por dia: Arena das Lendas (mini game de luta), Corrida Neon (mini game), Pomo, Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
+  <meta name="description" content="Sete projetos em HTML, CSS e JavaScript puros, um por dia: Mira Neon (mini game de tiro), Corrida Neon (mini game), Pomo, Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M9 23V9h6a4 4 0 010 8H9M17 17l6 6' fill='none' stroke='%23ff3b30' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -79,7 +79,7 @@
     .card__media img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .45s var(--ease); }
     .card__body { padding: 1.1rem 1.3rem 1.3rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; min-width: 0; }
     .card__top { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .7rem; }
-    .card h3 { font: 400 1.6rem/1.1 var(--display); letter-spacing: -.01em; }
+    .card h4 { font: 400 1.6rem/1.1 var(--display); letter-spacing: -.01em; }
     .card p { color: var(--muted); }
     .eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .82rem; color: var(--accent); margin-bottom: .6rem; }
     .about { margin-top: 1.25rem; padding: 1.1rem 1.3rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); max-width: 46rem; }
@@ -107,10 +107,18 @@
 
     /* o mais novo: largura toda, e o botão já vem cheio */
     .card--feature .go { background: #c8102e; color: var(--accent-on); padding: .75rem 1.6rem; font-size: 1.08rem; min-height: 3.1rem; }
-    .card--feature h3 { font-size: clamp(2rem, 4.6vw, 3.3rem); }
+    .card--feature h4 { font-size: clamp(2rem, 4.6vw, 3.3rem); }
     .card--feature p { font-size: 1.12rem; max-width: 26rem; }
     .card--feature .card__body { gap: .7rem; }
     @media (hover: hover) { .card--feature:hover .go { filter: brightness(1.08); } }
+
+
+    /* ---------- categorias: Jogos, Ferramentas, Sites ---------- */
+    .cat { margin-top: clamp(1.75rem, 4vw, 2.5rem); }
+    .cat:first-of-type { margin-top: 1.25rem; }
+    .cat__t { display: flex; align-items: center; gap: .7rem; font: 400 clamp(1.35rem, 2.8vw, 1.8rem)/1.1 var(--display); letter-spacing: -.01em; padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+    .cat__n { display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding: 0 .45rem; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); font: 700 .85rem/1 var(--sans); }
+    .cat .grid { margin-top: 1.1rem; }
 
     /* ---------- faixa de evolução ---------- */
     .evo { padding: clamp(1.75rem, 4vw, 2.75rem) 0 clamp(2.5rem, 6vw, 4rem); border-top: 1px solid var(--line); }
@@ -139,6 +147,13 @@
     /* tablet e acima: 3 cards pequenos em linha, sem sobrar um sozinho */
     @media (min-width: 52rem) {
       .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card--wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+      .card--wide .card__media { aspect-ratio: auto; min-height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
+      .card--wide .card__media img { aspect-ratio: 16 / 10; }
+      .card--wide .card__body { padding: clamp(1.2rem, 3vw, 2rem); justify-content: center; }
+      .card--wide h4 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
+      .card--wide .go { margin-top: .5rem; }
       .card--feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
       .card--feature .card__media { aspect-ratio: auto; min-height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
       .card--feature .card__media img { aspect-ratio: 16 / 10; }
@@ -211,29 +226,31 @@
       <section class="sites" id="sites" aria-labelledby="sites-titulo">
         <h2 id="sites-titulo" class="h2">Os sete projetos</h2>
 
-        <div class="grid">
-          <a class="card card--feature" href="mini-game-arena-lendas/index.html" style="--site:#ffc43d" aria-labelledby="t-arena" aria-describedby="b-arena d-arena">
-            <div class="card__media"><img src="mini-game-arena-lendas/preview.png" alt="Prévia da Arena das Lendas: dois lutadores em duelo numa arena de arcos e tochas, barras de vida e energia no topo e o relógio da rodada no centro" width="1440" height="810" style="object-fit:contain;object-position:center;background:#05040a" fetchpriority="high" decoding="async"></div>
+        <div class="cat" id="cat-jogos" role="group" aria-labelledby="cat-jogos-t">
+          <h3 class="cat__t" id="cat-jogos-t">Jogos <span class="cat__n" aria-label="2 projetos">2</span></h3>
+          <div class="grid grid--jogos">
+          <a class="card card--feature" href="mini-game-mira-neon/index.html" style="--site:#19f0ff" aria-labelledby="t-mira" aria-describedby="b-mira d-mira">
+            <div class="card__media"><img src="mini-game-mira-neon/preview.png" alt="Prévia do Mira Neon: uma cidade neon à noite com um sol listrado ao fundo, drones magenta descendo do céu, uma mira ciano e o placar com pontos, onda e vida da cidade no canto" width="1440" height="810" fetchpriority="high" decoding="async"></div>
             <div class="card__body">
               <div class="card__top">
-                <h3 id="t-arena">Arena das Lendas</h3>
-                <span class="badge" id="b-arena">Novo</span>
+                <h4 id="t-mira">Mira Neon</h4>
+                <span class="badge" id="b-mira">Novo</span>
                 <span class="badge badge--alt">Mini game</span>
               </div>
-              <p id="d-arena">Luta 1x1 contra a CPU: escolha entre oito lutadores originais, vença em melhor de três rounds e use especiais e super com a barra de energia. Teclado no computador, botões na tela no celular deitado.</p>
+              <p id="d-mira">Defesa da cidade contra drones neon: mire e atire com um clique ou toque, encadeie acertos no combo de precisão, use o EMP para limpar a tela e derrube um chefão a cada 5 ondas.</p>
               <ul class="facts" aria-label="Destaques">
-                <li>8 lutadores</li><li>CPU justa</li><li>Tela cheia</li>
+                <li>Combo de precisão</li><li>EMP</li><li>Chefão a cada 5 ondas</li><li>Tela cheia</li>
               </ul>
-              <span class="dots" aria-hidden="true"><i style="--c:#0b0914"></i><i style="--c:#ffc43d"></i><i style="--c:#e8283c"></i></span>
+              <span class="dots" aria-hidden="true"><i style="--c:#07040f"></i><i style="--c:#19f0ff"></i><i style="--c:#ff2bd6"></i></span>
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
 
-          <a class="card" href="mini-game-corrida-neon/index.html" style="--site:#2de2c5" aria-labelledby="t-corrida" aria-describedby="d-corrida">
+          <a class="card card--wide" href="mini-game-corrida-neon/index.html" style="--site:#2de2c5" aria-labelledby="t-corrida" aria-describedby="d-corrida">
             <div class="card__media"><img src="mini-game-corrida-neon/preview.png" alt="Prévia do Corrida Neon: um carro neon numa pista de três faixas com barreiras listradas vindo na direção dele, diante de um sol e de uma cidade ao fundo" width="1440" height="900" loading="lazy" decoding="async"></div>
             <div class="card__body">
               <div class="card__top">
-                <h3 id="t-corrida">Corrida Neon</h3>
+                <h4 id="t-corrida">Corrida Neon</h4>
                 <span class="badge badge--alt">Mini game</span>
               </div>
               <p id="d-corrida">Mini game de corrida em pista neon: troque de faixa, desvie das barreiras e dos carros, junte losangos e use o nitro. Dá pra jogar no teclado, no toque e no mouse.</p>
@@ -241,12 +258,17 @@
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
+          </div>
+        </div>
 
+        <div class="cat" id="cat-ferramentas" role="group" aria-labelledby="cat-ferramentas-t">
+          <h3 class="cat__t" id="cat-ferramentas-t">Ferramentas <span class="cat__n" aria-label="3 projetos">3</span></h3>
+          <div class="grid">
           <a class="card" href="pomodoro-foco/index.html" style="--site:#bf3a22" aria-labelledby="t-pomo" aria-describedby="d-pomo">
             <div class="card__media"><img src="pomodoro-foco/preview.png" alt="Prévia do Pomo: timer Pomodoro de foco com o tempo gigante no centro e o anel de progresso em vermelho-tomate" width="1440" height="900" fetchpriority="high" decoding="async"></div>
             <div class="card__body">
               <div class="card__top">
-                <h3 id="t-pomo">Pomo</h3>
+                <h4 id="t-pomo">Pomo</h4>
               </div>
               <p id="d-pomo">Timer Pomodoro de foco com ciclos, pausas, tarefas e histórico do dia.</p>
               <span class="dots" aria-hidden="true"><i style="--c:#eceff1"></i><i style="--c:#bf3a22"></i><i style="--c:#1c2226"></i></span>
@@ -258,7 +280,7 @@
             <div class="card__media"><img src="calculadora-parcelamento/preview.png" alt="Prévia do Quanto Sai: calculadora de parcelamento com a parcela mensal em destaque e a rosca de principal e juros" width="1440" height="1080" loading="lazy" decoding="async"></div>
             <div class="card__body">
               <div class="card__top">
-                <h3 id="t-quanto">Quanto Sai</h3>
+                <h4 id="t-quanto">Quanto Sai</h4>
               </div>
               <p id="d-quanto">Calculadora de parcelamento com cálculo instantâneo, juros embutidos, comparação Price x SAC e gráfico principal x juros.</p>
               <span class="dots" aria-hidden="true"><i style="--c:#0d1411"></i><i style="--c:#0a5c3a"></i><i style="--c:#c4260b"></i></span>
@@ -269,17 +291,22 @@
           <a class="card" href="qr-code-dinamico/index.html" style="--site:#2de2e6" aria-labelledby="t-mudou" aria-describedby="d-mudou">
             <div class="card__media"><img src="qr-code-dinamico/preview.png" alt="Prévia do Mudou: título Imprima uma vez, mude o destino depois e um QR Code ao lado" width="1440" height="900" loading="lazy" decoding="async"></div>
             <div class="card__body">
-              <h3 id="t-mudou">Mudou</h3>
+              <h4 id="t-mudou">Mudou</h4>
               <p id="d-mudou">Gerador de QR que você pode mudar depois de imprimir, com edição de destino, personalização e download em PNG.</p>
               <span class="dots" aria-hidden="true"><i style="--c:#0a1022"></i><i style="--c:#2de2e6"></i><i style="--c:#eef2ff"></i></span>
               <span class="go" aria-hidden="true">Abrir site <span>&rarr;</span></span>
             </div>
           </a>
+          </div>
+        </div>
 
+        <div class="cat" id="cat-sites" role="group" aria-labelledby="cat-sites-t">
+          <h3 class="cat__t" id="cat-sites-t">Sites <span class="cat__n" aria-label="2 projetos">2</span></h3>
+          <div class="grid grid--2">
           <a class="card" href="taproom-pedra-azul/index.html" style="--site:#f0a22e" aria-labelledby="t-taproom" aria-describedby="d-taproom">
             <div class="card__media"><img src="taproom-pedra-azul/preview.png" alt="Prévia do Taproom Pedra Azul: copo de cerveja em tons de azul e o título Pedra Azul" width="1440" height="900" loading="lazy" decoding="async"></div>
             <div class="card__body">
-              <h3 id="t-taproom">Taproom Pedra Azul</h3>
+              <h4 id="t-taproom">Taproom Pedra Azul</h4>
               <p id="d-taproom">Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p>
               <span class="dots" aria-hidden="true"><i style="--c:#0b2a33"></i><i style="--c:#f1e9d6"></i><i style="--c:#f0a22e"></i></span>
               <span class="go" aria-hidden="true">Abrir site <span>&rarr;</span></span>
@@ -289,12 +316,13 @@
           <a class="card" href="foto-de-bolso/index.html" style="--site:#1f3bff" aria-labelledby="t-foto" aria-describedby="d-foto">
             <div class="card__media"><img src="foto-de-bolso/preview.png" alt="Prévia do Foto de Bolso: título em azul e amarelo e fotos tiradas com celular" width="1440" height="900" loading="lazy" decoding="async"></div>
             <div class="card__body">
-              <h3 id="t-foto">Foto de Bolso</h3>
+              <h4 id="t-foto">Foto de Bolso</h4>
               <p id="d-foto">Curso online de fotografia com celular, com quiz e antes/depois.</p>
               <span class="dots" aria-hidden="true"><i style="--c:#1f3bff"></i><i style="--c:#e4ff3a"></i><i style="--c:#12131a"></i></span>
               <span class="go" aria-hidden="true">Abrir site <span>&rarr;</span></span>
             </div>
           </a>
+          </div>
         </div>
       </section>
 
@@ -353,10 +381,10 @@
           </li>
           <li class="evo__step">
             <span class="evo__n" aria-hidden="true">7</span>
-            <div class="evo__thumb"><img src="mini-game-arena-lendas/preview.png" alt="" width="1440" height="810" loading="lazy" decoding="async"></div>
+            <div class="evo__thumb"><img src="mini-game-mira-neon/preview.png" alt="" width="1440" height="810" loading="lazy" decoding="async"></div>
             <div class="evo__txt">
-              <h3>Arena das Lendas <span class="evo__tag">Mais novo</span></h3>
-              <p>Segundo mini game e o mais completo: luta com CPU, rounds, especiais, lutadores animados em canvas e toque dentro da tela.</p>
+              <h3>Mira Neon <span class="evo__tag">Mais novo</span></h3>
+              <p>Segundo mini game: tiro por clique ou toque, combo de precisão, EMP, chefão a cada 5 ondas e controles de celular dentro da tela.</p>
             </div>
           </li>
         </ol>

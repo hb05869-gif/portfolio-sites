@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mira Neon — mini game de tiro</title>
+  <meta name="description" content="Mini game de tiro no navegador: drones neon invadem a cidade à noite e você defende com um clique ou toque. Combo de precisão, EMP que limpa a tela, chefão a cada 5 ondas e recorde salvo. HTML, CSS e JavaScript puros.">
+  <meta name="theme-color" content="#07040f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307040f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2319f0ff' stroke-width='3'/%3E%3Cpath d='M16 3v7M16 22v7M3 16h7M22 16h7' stroke='%23ff2bd6' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#jogo">Pular para o jogo</a>
+
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
+      <h1>Mira Neon</h1>
+      <p class="lead">Drones neon invadem a cidade à noite. Mire, toque e defenda: cada acerto seguido vale mais, e a cada 5 ondas chega um chefão.</p>
+    </header>
+
+    <main id="jogo" tabindex="-1">
+      <h2 class="sr">Jogo</h2>
+
+      <div class="stage" id="palco">
+        <canvas id="tela" role="img" aria-label="Área do jogo Mira Neon: a silhueta de uma cidade à noite e drones neon descendo do céu. Clique ou toque num drone para atirar. Com o teclado, as setas ou W A S D movem a mira, Z ou Enter atiram, Espaço dispara o EMP, R recarrega, P pausa e F liga a tela cheia."></canvas>
+
+        <div class="hud" role="group" aria-label="Placar">
+          <div class="hud__main">
+            <span class="hud__label">Pontos</span>
+            <span class="hud__score" id="pontos">0</span>
+            <span class="hud__combo" id="combo" hidden>Combo x2</span>
+          </div>
+          <div class="hud__chips">
+            <span class="hud__chip"><span class="hud__label">Onda</span> <b id="onda">1</b></span>
+            <span class="hud__chip"><span class="hud__label">Cidade</span> <b id="cidade">100</b>%</span>
+            <span class="hud__chip hud__chip--rec"><span class="hud__label">Recorde</span> <b id="recorde">0</b></span>
+          </div>
+          <div class="citybar" aria-hidden="true"><i id="cidade-barra"></i></div>
+        </div>
+
+        <div class="topbtns">
+          <button type="button" class="icon-btn" id="btn-mudo" aria-pressed="false" aria-label="Silenciar o som">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-on" d="M4 9v6h4l5 4V5L8 9H4zM16 9.5a4 4 0 010 5M18.5 7a7.5 7.5 0 010 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="ic-off" d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-pausa" aria-label="Pausar" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-pause" d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path class="ic-play" d="M8 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-tela" aria-pressed="false" aria-label="Tela cheia" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="ic-exit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="controls" role="group" aria-label="Controles na tela">
+          <button type="button" class="ctl ctl--reload" id="btn-recarga" aria-label="Recarregar">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 11-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="ctl ctl--emp" id="btn-emp" aria-disabled="true" aria-describedby="emp-ajuda">
+            <span class="emp__in">
+              <span class="emp__txt">EMP</span>
+              <span class="emp__pct"><span id="emp">0</span>%</span>
+            </span>
+          </button>
+        </div>
+        <p class="sr" id="emp-ajuda">O EMP carrega a cada acerto e destrói todos os drones da tela quando chega a 100%. Pelo teclado: Espaço ou E.</p>
+
+        <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
+          <h2 id="ov-inicio-t">Defenda a cidade</h2>
+          <p class="overlay__lead">Drones neon descem do céu. Mire e atire antes que cruzem a linha de defesa. Acerto seguido multiplica os pontos; errar quebra o combo.</p>
+          <p class="overlay__keys overlay__keys--kb">Mouse: clique para atirar. Teclado: <kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> movem a mira, <kbd>Z</kbd> atira, <kbd>Espaço</kbd> EMP, <kbd>R</kbd> recarrega, <kbd>P</kbd> pausa, <kbd>F</kbd> tela cheia.</p>
+          <p class="overlay__keys overlay__keys--touch">No toque: toque direto no drone para atirar. Botão de recarga à esquerda, EMP à direita quando a barra enche.</p>
+          <p class="overlay__record" id="inicio-recorde" hidden></p>
+          <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores e clarões.</p>
+          <button type="button" class="btn btn--main" id="btn-iniciar">Começar defesa</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+        </section>
+
+        <section class="overlay" id="ov-pausa" aria-labelledby="ov-pausa-t" hidden>
+          <h2 id="ov-pausa-t">Jogo pausado</h2>
+          <p id="pausa-motivo" hidden></p>
+          <p class="overlay__score" id="pausa-detalhes"></p>
+          <p class="overlay__lead">Seu placar está guardado. Ao continuar, uma contagem de 3 segundos dá tempo de pegar a mira.</p>
+          <button type="button" class="btn btn--main" id="btn-continuar">Continuar</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+        </section>
+
+        <section class="overlay" id="ov-fim" aria-labelledby="ov-fim-t" hidden>
+          <h2 id="ov-fim-t">A cidade caiu</h2>
+          <p class="overlay__score">Você fez <strong id="fim-pontos">0</strong> pontos</p>
+          <p class="overlay__record" id="fim-recorde"></p>
+          <dl class="stats" id="fim-stats">
+            <div><dt>Precisão</dt><dd id="fim-precisao">0%</dd></div>
+            <div><dt>Onda</dt><dd id="fim-onda">1</dd></div>
+            <div><dt>Melhor combo</dt><dd id="fim-combo">0</dd></div>
+            <div><dt>Drones</dt><dd id="fim-drones">0</dd></div>
+            <div><dt>Chefões</dt><dd id="fim-chefes">0</dd></div>
+          </dl>
+          <button type="button" class="btn btn--main" id="btn-reiniciar">Jogar de novo</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+        </section>
+
+        <div class="opts" id="opts" role="group" aria-label="Opções">
+          <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
+          <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
+          <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
+        </div>
+      </div>
+
+      <p class="sr" id="anuncio" role="status" aria-live="polite"></p>
+    </main>
+
+    <section class="info" aria-labelledby="info-t">
+      <h2 id="info-t">Como funciona</h2>
+      <ul class="info__list">
+        <li><strong>Mirar e atirar:</strong> a mira segue o mouse ou o dedo. Clique ou toque no drone. O tiro é instantâneo, sem gatilho preso.</li>
+        <li><strong>Drone comum (magenta):</strong> desce em linha reta e tira 10% da cidade se cruzar a linha de defesa.</li>
+        <li><strong>Drone rápido (laranja, pequeno):</strong> zigue-zague veloz, vale mais pontos e tira 8%. A partir da onda 2.</li>
+        <li><strong>Drone blindado (azul, hexágono):</strong> aguenta 3 tiros, o escudo racha a cada acerto e tira 20%. A partir da onda 3.</li>
+        <li><strong>Drone dourado:</strong> cruza a tela sem atacar. Vale 500 pontos, enche o EMP em 25% e conserta um pouco da cidade. Aparece uma vez por onda, a partir da 2.</li>
+        <li><strong>Combo de precisão:</strong> a cada 4 acertos seguidos o multiplicador sobe (até x8). Errar um tiro zera o combo. No fim você vê sua precisão.</li>
+        <li><strong>Munição:</strong> 12 tiros. Quando acaba, a recarga é automática (cerca de 1 segundo). Dá para recarregar antes com R ou o botão. Durante a recarga o tiro não sai, mas também não conta como erro.</li>
+        <li><strong>EMP:</strong> a barra enche com acertos. Cheia, um toque no botão (ou Espaço) destrói todos os drones comuns da tela e tira 25% da vida do chefão.</li>
+        <li><strong>Chefão a cada 5 ondas:</strong> uma nave grande com barra de vida. Os pontos fracos brilhantes levam 5 vezes mais dano que o casco. Ele solta drones e desce devagar; se chegar à linha, a cidade perde 40%. Ao derrotá-lo, a cidade se conserta um pouco.</li>
+        <li><strong>Dificuldade:</strong> a cada onda os drones ficam um pouco mais rápidos e mais numerosos, com limite para não ficar impossível.</li>
+        <li><strong>Modo calmo:</strong> drones 25% mais lentos e menos drones por onda. Já vem ligado se o seu aparelho pede menos movimento.</li>
+        <li><strong>Recorde:</strong> fica salvo só neste navegador. Nada é enviado a servidor.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. Só a fonte Orbitron vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado. Sem violência contra pessoas: só máquinas que explodem em partículas neon.</p>
+    </footer>
+  </div>
+
+  <div class="gate" id="gate" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gate-t" hidden>
+    <div class="gate__card">
+      <div class="gate__phone" aria-hidden="true">
+        <svg viewBox="0 0 120 120" focusable="false">
+          <g class="gate__spin">
+            <rect x="38" y="14" width="44" height="92" rx="9" fill="#0b0618" stroke="#19f0ff" stroke-width="4"/>
+            <circle cx="60" cy="52" r="12" fill="none" stroke="#ff2bd6" stroke-width="3"/>
+            <path d="M60 34v8M60 62v8M42 52h8M70 52h8" fill="none" stroke="#ff2bd6" stroke-width="3" stroke-linecap="round"/>
+            <path d="M46 94h28" fill="none" stroke="#ffd23d" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <svg class="gate__arrow" viewBox="0 0 120 40" focusable="false"><path d="M16 30c20-26 68-26 88 0M96 18l10 12-14 4" fill="none" stroke="#ffd23d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 id="gate-t">Vire o celular</h2>
+      <p>O Mira Neon se joga deitado: mais céu para mirar, botões de recarga e EMP nos cantos. O jogo está pausado.</p>
+      <button type="button" class="btn" id="btn-gate-retrato">Jogar em pé mesmo assim</button>
+      <p class="gate__tip">Se a tela não gira, desligue o bloqueio de rotação do aparelho.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

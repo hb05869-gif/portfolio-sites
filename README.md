@@ -6,11 +6,17 @@ Sete projetos em HTML, CSS e JavaScript puros, um por dia: cinco sites de uma p�
 
 > **Aviso:** os projetos são **fictícios**, criados só para portfólio. Marcas, preços, depoimentos, a instrutora "Marina Alves", o link curto `qr.exemplo.com` e os links de compra e de WhatsApp não existem. O redirecionamento e as estatísticas do Mudou são simulados no navegador. As fotos do Taproom e do Foto de Bolso são do **Unsplash**, com crédito abaixo e no rodapé de cada site.
 
-## Projetos (do mais novo ao mais antigo)
+## Projetos por categoria (a vitrine agrupa em Jogos, Ferramentas e Sites)
 
-| Site | O que é | Abrir |
+- **Jogos:** Mira Neon, Corrida Neon
+- **Ferramentas:** Pomo, Quanto Sai, Mudou
+- **Sites:** Taproom Pedra Azul, Foto de Bolso
+
+Do mais novo ao mais antigo:
+
+| Projeto | O que é | Abrir |
 | --- | --- | --- |
-| **Arena das Lendas** (mini game) | Luta 1x1 contra a CPU: oito lutadores originais, melhor de três rounds, especiais e super com barra de energia, tudo desenhado em canvas. Teclado, toque na tela e tela cheia. | [mini-game-arena-lendas/](mini-game-arena-lendas/index.html) · [README](mini-game-arena-lendas/README.md) |
+| **Mira Neon** (mini game) | Defesa da cidade contra drones neon: mire e atire com clique ou toque, combo de precisão, EMP que limpa a tela e chefão a cada 5 ondas, tudo desenhado em canvas. Mouse, teclado, toque e tela cheia. | [mini-game-mira-neon/](mini-game-mira-neon/index.html) · [README](mini-game-mira-neon/README.md) |
 | **Corrida Neon** (mini game) | Mini game de corrida em pista neon: troque de faixa, desvie das barreiras e junte losangos. | [mini-game-corrida-neon/](mini-game-corrida-neon/index.html) · [README](mini-game-corrida-neon/README.md) |
 | **Pomo** | Timer Pomodoro de foco: ciclos de 25 min, pausas, tarefas e histórico do dia. | [pomodoro-foco/](pomodoro-foco/index.html) · [README](pomodoro-foco/README.md) |
 | **Quanto Sai** | Calculadora de parcelamento: parcela, total pago e juros na hora, com Price, SAC e juros embutidos. | [calculadora-parcelamento/](calculadora-parcelamento/index.html) · [README](calculadora-parcelamento/README.md) |
@@ -31,7 +37,7 @@ Vitrine com os sete: abra [index.html](index.html) na raiz.
 - Unsplash, como fonte das fotos
 
 **Skills**
-- `frontend-design`: usada na construção do Mudou, do Quanto Sai, do Pomo, do Corrida Neon e da Arena das Lendas. O README de cada site registra o que foi usado de fato (as demais skills do manual não estavam disponíveis e foram substituídas por revisão manual por print)
+- `frontend-design`: usada na construção do Mudou, do Quanto Sai, do Pomo e do Corrida Neon (o Mira Neon não carregou nenhuma skill: veja o README dele). O README de cada site registra o que foi usado de fato (as demais skills do manual não estavam disponíveis e foram substituídas por revisão manual por print)
 
 ## Créditos das fotos (Unsplash)
 
