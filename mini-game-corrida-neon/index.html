@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Corrida Neon — mini game</title>
-  <meta name="description" content="Mini game de navegador: desvie de barreiras e carros numa pista neon infinita, use o nitro e suba de nível. Placar, recorde salvo no navegador, pausa, teclado e toque. HTML, CSS e JavaScript puros.">
+  <meta name="description" content="Mini game de navegador: cinco faixas, carros no tráfego, nitro que enche com losangos e ultrapassagens, e uma corrida que vai do dia à noite e à chuva. Teclado, toque e tela cheia. HTML, CSS e JavaScript puros.">
   <meta name="theme-color" content="#050a14">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050a14'/%3E%3Cpath d='M9 24l5-16h4l5 16' fill='none' stroke='%233dffd4' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,14 +19,14 @@
     <header class="top">
       <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
       <h1>Corrida Neon</h1>
-      <p class="lead">Desvie das barreiras e dos carros, junte losangos e use o nitro. A pista não acaba: o nível sobe e a velocidade também.</p>
+      <p class="lead">Cinco faixas, tráfego, nitro e ultrapassagens. A corrida começa de dia, escurece, pega chuva e não acaba: o nível sobe e a velocidade também.</p>
     </header>
 
     <main id="jogo" tabindex="-1">
       <h2 class="sr">Jogo</h2>
 
       <div class="stage" id="palco">
-        <canvas id="tela" role="img" aria-label="Área do jogo Corrida Neon: uma pista de três faixas com barreiras e carros vindo na sua direção. Controles: setas esquerda e direita, ou A e D, trocam de faixa. Shift, seta para cima ou W usam o nitro. Espaço começa e pausa."></canvas>
+        <canvas id="tela" role="img" aria-label="Área do jogo Corrida Neon: uma pista de cinco faixas com barreiras e carros vindo na sua direção. Controles: setas esquerda e direita, ou A e D, trocam de faixa. Shift, seta para cima ou W usam o nitro. Espaço começa e pausa. F liga a tela cheia."></canvas>
 
         <div class="hud" role="group" aria-label="Placar">
           <div class="hud__main">
@@ -34,28 +34,62 @@
             <span class="hud__score" id="pontos">0</span>
             <span class="hud__combo" id="combo" hidden>Combo x2</span>
           </div>
-          <div class="hud__side">
-            <span class="hud__chip"><span class="hud__label">Recorde</span> <b id="recorde">0</b></span>
-            <span class="hud__chip"><span class="hud__label">Nível</span> <b id="nivel">1</b></span>
-            <span class="hud__chip"><span class="hud__label">Velocidade</span> <b id="velocidade">0</b> <span class="hud__label">km/h</span></span>
+          <div class="hud__chips">
+            <span class="hud__chip"><span class="hud__label">Nível</span> <b id="nivel">1</b> <span class="hud__phase" id="fase">Dia</span></span>
+            <span class="hud__chip hud__chip--rec"><span class="hud__label">Recorde</span> <b id="recorde">0</b></span>
           </div>
         </div>
 
+        <p class="speedo" aria-hidden="true"><b id="velocidade">0</b> <span>km/h</span></p>
+
+        <div class="topbtns">
+          <button type="button" class="icon-btn" id="btn-mudo" aria-pressed="false" aria-label="Silenciar o som">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-on" d="M4 9v6h4l5 4V5L8 9H4zM16 9.5a4 4 0 010 5M18.5 7a7.5 7.5 0 010 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="ic-off" d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-pausa" aria-label="Pausar" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-pause" d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path class="ic-play" d="M8 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-tela" aria-pressed="false" aria-label="Tela cheia" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="ic-exit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="controls" role="group" aria-label="Controles na tela">
+          <div class="steer">
+            <button type="button" class="ctl ctl--steer" id="btn-esq" aria-label="Faixa à esquerda">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="ctl ctl--steer" id="btn-dir" aria-label="Faixa à direita">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <button type="button" class="ctl ctl--nitro" id="btn-nitro" aria-describedby="nitro-ajuda">
+            <span class="nitro__in">
+              <span class="nitro__txt">Nitro</span>
+              <span class="nitro__pct"><span id="nitro">50</span>%</span>
+            </span>
+          </button>
+        </div>
+        <p class="sr" id="nitro-ajuda">Segure o botão com o mouse ou o dedo para acelerar e dobrar os pontos. Com o teclado, Enter ou Espaço neste botão liga e desliga o nitro; Shift, seta para cima ou W seguram o nitro de qualquer lugar.</p>
+
         <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
           <h2 id="ov-inicio-t">Pronto para correr?</h2>
-          <p>Fique vivo o máximo que puder. Losangos em sequência valem mais, passar raspando vale 25 e o nitro dobra os pontos.</p>
-          <p class="overlay__keys">Joga só com teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> seguram o nitro, <kbd>Espaço</kbd> começa e pausa. No celular, toque nos lados da tela, deslize, ou use os botões.</p>
+          <p class="overlay__lead">Cinco faixas, uma sempre livre. Passe pelos carros, junte losangos e use o nitro. A corrida escurece e pega chuva.</p>
+          <p class="overlay__keys overlay__keys--kb">Teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> seguram o nitro, <kbd>Espaço</kbd> começa e pausa, <kbd>F</kbd> tela cheia.</p>
+          <p class="overlay__keys overlay__keys--touch">No toque: botões de direção à esquerda, nitro à direita (segure). Também dá para deslizar.</p>
           <p class="overlay__record" id="inicio-recorde" hidden></p>
           <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores, clarões e rastros de velocidade.</p>
           <button type="button" class="btn btn--main" id="btn-iniciar">Começar corrida</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
         </section>
 
         <section class="overlay" id="ov-pausa" aria-labelledby="ov-pausa-t" hidden>
           <h2 id="ov-pausa-t">Jogo pausado</h2>
           <p id="pausa-motivo" hidden></p>
           <p class="overlay__score" id="pausa-detalhes"></p>
-          <p>Seu placar está guardado. Ao continuar, uma contagem de 3 segundos dá tempo de se ajeitar.</p>
+          <p class="overlay__lead">Seu placar está guardado. Ao continuar, uma contagem de 3 segundos dá tempo de se ajeitar.</p>
           <button type="button" class="btn btn--main" id="btn-continuar">Continuar</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
         </section>
 
         <section class="overlay" id="ov-fim" aria-labelledby="ov-fim-t" hidden>
@@ -64,35 +98,14 @@
           <p class="overlay__record" id="fim-recorde"></p>
           <p class="overlay__detail" id="fim-detalhes"></p>
           <button type="button" class="btn btn--main" id="btn-reiniciar">Correr de novo</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
         </section>
-      </div>
 
-      <div class="pad" role="group" aria-label="Controles de toque">
-        <button type="button" class="btn btn--pad" id="btn-esq">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Esquerda</span>
-        </button>
-        <button type="button" class="btn btn--pad btn--pause" id="btn-pausa">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-          <span id="btn-pausa-txt">Pausar</span>
-        </button>
-        <button type="button" class="btn btn--pad" id="btn-dir">
-          <span>Direita</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-
-      <button type="button" class="btn btn--nitro" id="btn-nitro" aria-describedby="nitro-ajuda">
-        <span class="nitro__fill" id="nitro-barra" aria-hidden="true"></span>
-        <span class="nitro__txt">Nitro: segure</span>
-        <span class="nitro__pct"><span id="nitro">50</span>%</span>
-      </button>
-      <p class="sr" id="nitro-ajuda">Segure o botão com o mouse ou o dedo para acelerar e dobrar os pontos. Com o teclado, Enter ou Espaço neste botão liga e desliga o nitro; Shift, seta para cima ou W seguram o nitro de qualquer lugar.</p>
-
-      <div class="opts" role="group" aria-label="Opções">
-        <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
-        <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
-        <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
+        <div class="opts" id="opts" role="group" aria-label="Opções">
+          <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
+          <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
+          <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
+        </div>
       </div>
 
       <p class="sr" id="anuncio" role="status" aria-live="polite"></p>
@@ -101,20 +114,44 @@
     <section class="info" aria-labelledby="info-t">
       <h2 id="info-t">Como funciona</h2>
       <ul class="info__list">
+        <li><strong>Cinco faixas:</strong> toda fileira deixa pelo menos uma faixa livre, e ela fica a no máximo uma faixa da livre da fileira anterior.</li>
         <li><strong>Barreira coral listrada:</strong> bateu, acabou.</li>
-        <li><strong>Carro âmbar:</strong> anda na sua pista, um pouco mais devagar que você. Também acaba a corrida se bater. Aparece a partir do nível 2.</li>
-        <li><strong>Losango âmbar:</strong> vale 50 pontos. Pegue em sequência para multiplicar por até 5 e encher o nitro.</li>
-        <li><strong>Raspão:</strong> escapar de uma barreira ou carro no último instante vale 25 pontos.</li>
+        <li><strong>Carros de outras cores:</strong> andam na pista um pouco mais devagar que você. Também acabam a corrida se baterem.</li>
+        <li><strong>Ultrapassagem:</strong> passou colado num carro (a até uma faixa de distância) logo depois de trocar de faixa? Vale 30 pontos, encadeia até x4 em 5 segundos e enche 10% do nitro. Ficar parado ao lado do tráfego não paga.</li>
+        <li><strong>Losango âmbar:</strong> vale 50 pontos, multiplica em sequência (até x5) e enche 40% do nitro.</li>
+        <li><strong>Raspão:</strong> escapar de uma barreira no último instante vale 25 pontos e um pouco de nitro.</li>
         <li><strong>Nitro:</strong> acelera e dobra os pontos da distância enquanto durar. Barra cheia dura cerca de 3 segundos.</li>
+        <li><strong>Dia, noite e chuva:</strong> a cada nível a luz muda (dia, entardecer, noite, amanhecer). À noite os faróis acendem. Na chuva a pista fica molhada e o carro derrapa mais; um aviso na tela chega antes, e as fileiras ganham mais espaço.</li>
+        <li><strong>Checkpoint:</strong> o portal de cada nível dá 20% de nitro.</li>
         <li><strong>Nível:</strong> sobe a cada 1.500 pontos. A pista fica mais rápida e as fileiras mais apertadas, sempre com uma faixa livre.</li>
-        <li><strong>Modo calmo:</strong> velocidade menor e mais espaço entre as fileiras. Já vem ligado se o seu aparelho pede menos movimento.</li>
+        <li><strong>Modo calmo:</strong> velocidade menor, no máximo três faixas bloqueadas por fileira e mais espaço entre elas. Já vem ligado se o seu aparelho pede menos movimento.</li>
         <li><strong>Recorde:</strong> fica salvo só neste navegador. Nada é enviado a servidor.</li>
       </ul>
     </section>
 
     <footer>
-      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado no botão Som.</p>
+      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. A ideia de dia que escurece e chuva vem do gênero das corridas arcade, sem copiar arte nem música de nenhum jogo. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado.</p>
     </footer>
+  </div>
+
+  <div class="gate" id="gate" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gate-t" hidden>
+    <div class="gate__card">
+      <div class="gate__phone" aria-hidden="true">
+        <svg viewBox="0 0 120 120" focusable="false">
+          <g class="gate__spin">
+            <rect x="38" y="14" width="44" height="92" rx="9" fill="#06101f" stroke="#3dffd4" stroke-width="4"/>
+            <path d="M60 96h0" stroke="#3dffd4" stroke-width="4" stroke-linecap="round"/>
+            <path d="M46 92L56 34M74 92L64 34" fill="none" stroke="#3dffd4" stroke-width="3" stroke-linecap="round"/>
+            <path d="M60 90v-7M60 77v-6M60 65v-5M60 55v-4" fill="none" stroke="#ffc933" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <svg class="gate__arrow" viewBox="0 0 120 40" focusable="false"><path d="M16 30c20-26 68-26 88 0M96 18l10 12-14 4" fill="none" stroke="#ffc933" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 id="gate-t">Vire o celular</h2>
+      <p>O Corrida Neon se joga deitado: direção à esquerda, nitro à direita. A corrida está pausada.</p>
+      <button type="button" class="btn" id="btn-gate-retrato">Jogar em pé mesmo assim</button>
+      <p class="gate__tip">Se a tela não gira, desligue o bloqueio de rotação do aparelho.</p>
+    </div>
   </div>
 
   <script src="script.js"></script>
