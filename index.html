@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portfolio Sites</title>
-  <meta name="description" content="Seis projetos em HTML, CSS e JavaScript puros, um por dia: Corrida Neon (mini game), Pomo, Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
+  <meta name="description" content="Sete projetos em HTML, CSS e JavaScript puros, um por dia: Arena das Lendas (mini game de luta), Corrida Neon (mini game), Pomo, Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M9 23V9h6a4 4 0 010 8H9M17 17l6 6' fill='none' stroke='%23ff3b30' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -114,7 +115,7 @@
     /* ---------- faixa de evolução ---------- */
     .evo { padding: clamp(1.75rem, 4vw, 2.75rem) 0 clamp(2.5rem, 6vw, 4rem); border-top: 1px solid var(--line); }
     .evo__sub { color: var(--muted); max-width: 40rem; margin-bottom: 1.5rem; }
-    .evo__track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); }
+    .evo__track { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap); }
     .evo__step { position: relative; display: grid; gap: .55rem; align-content: start; padding-top: 2.4rem; min-width: 0; }
     .evo__step::before { content: ""; position: absolute; top: 1.05rem; left: 0; right: calc(-1 * var(--gap)); height: 2px; background: var(--line); }
     .evo__step:last-child::before { right: 0; background: linear-gradient(90deg, var(--line), var(--accent)); }
@@ -125,6 +126,8 @@
     .evo__txt { display: grid; gap: .3rem; min-width: 0; }
     .evo__txt h3 { font: 700 1.05rem/1.25 var(--sans); display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
     .evo__txt p { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+    .facts { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .facts li { font-size: .85rem; font-weight: 600; padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--soft); }
     .evo__tag { font-size: .78rem; font-weight: 700; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 999px; padding: .1rem .5rem; line-height: 1.3; }
 
     /* ---------- rodapé ---------- */
@@ -150,11 +153,16 @@
       /* se sobrar corte, ele vem pela direita: o título do site fica à esquerda na prévia */
       .card:not(.card--feature) .card__media img { aspect-ratio: 16 / 10; object-position: left top; }
     }
+    /* de 52 a 76 rem a faixa de 7 passos quebra em 4 + 3 */
+    @media (min-width: 52rem) and (max-width: 75.99rem) {
+      .evo__track { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 2rem; }
+      .evo__step:nth-child(4)::before { right: 0; }
+    }
     @media (max-width: 51.99rem) {
       /* a imagem do destaque fica mais baixa, para o botão "Abrir site" caber na primeira tela do celular */
       .card--feature .card__media { aspect-ratio: 16 / 9; }
       .evo__track { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
-      .evo__step:nth-child(2)::before { right: 0; }
+      .evo__step:nth-child(2)::before, .evo__step:nth-child(4)::before, .evo__step:nth-child(6)::before { right: 0; }
     }
     /* celular: a faixa vira linha do tempo vertical e compacta (miniatura ao lado do texto) */
     @media (max-width: 35.99rem) {
@@ -186,7 +194,7 @@
     <header>
       <p class="eyebrow">Portfólio em evolução — um projeto novo por dia</p>
       <h1>Portfolio Sites</h1>
-      <p class="lead">Seis projetos em HTML, CSS e JavaScript puros, um por dia: cinco sites e um mini game jogável. Cada um tem identidade visual própria e é melhor que o anterior.</p>
+      <p class="lead">Sete projetos em HTML, CSS e JavaScript puros, um por dia: cinco sites e dois mini games jogáveis. Cada um tem identidade visual própria e é melhor que o anterior.</p>
       <div class="about">
         <h2>Sobre mim</h2>
         <p>Sou o Henrique, de Cuiabá-MT. Estudo Tecnologia da Informação e construo sites, ferramentas e sistemas com agentes de IA. Aqui você pode abrir, testar e jogar cada projeto, do primeiro ao mais novo.</p>
@@ -201,15 +209,31 @@
            Textos de Taproom e Foto de Bolso: idênticos aos da vitrine original.
            Textos de Quanto Sai e Mudou: os mesmos da rodada anterior (reconstruídos; conferir com a versão publicada). -->
       <section class="sites" id="sites" aria-labelledby="sites-titulo">
-        <h2 id="sites-titulo" class="h2">Os seis projetos</h2>
+        <h2 id="sites-titulo" class="h2">Os sete projetos</h2>
 
         <div class="grid">
-          <a class="card card--feature" href="mini-game-corrida-neon/index.html" style="--site:#2de2c5" aria-labelledby="t-corrida" aria-describedby="b-corrida d-corrida">
-            <div class="card__media"><img src="mini-game-corrida-neon/preview.png" alt="Prévia do Corrida Neon: um carro neon numa pista de três faixas com barreiras listradas vindo na direção dele, diante de um sol e de uma cidade ao fundo" width="1440" height="900" fetchpriority="high" decoding="async"></div>
+          <a class="card card--feature" href="mini-game-arena-lendas/index.html" style="--site:#ffc43d" aria-labelledby="t-arena" aria-describedby="b-arena d-arena">
+            <div class="card__media"><img src="mini-game-arena-lendas/preview.png" alt="Prévia da Arena das Lendas: dois lutadores em duelo numa arena de arcos e tochas, barras de vida e energia no topo e o relógio da rodada no centro" width="1440" height="810" style="object-fit:contain;object-position:center;background:#05040a" fetchpriority="high" decoding="async"></div>
+            <div class="card__body">
+              <div class="card__top">
+                <h3 id="t-arena">Arena das Lendas</h3>
+                <span class="badge" id="b-arena">Novo</span>
+                <span class="badge badge--alt">Mini game</span>
+              </div>
+              <p id="d-arena">Luta 1x1 contra a CPU: escolha entre oito lutadores originais, vença em melhor de três rounds e use especiais e super com a barra de energia. Teclado no computador, botões na tela no celular deitado.</p>
+              <ul class="facts" aria-label="Destaques">
+                <li>8 lutadores</li><li>CPU justa</li><li>Tela cheia</li>
+              </ul>
+              <span class="dots" aria-hidden="true"><i style="--c:#0b0914"></i><i style="--c:#ffc43d"></i><i style="--c:#e8283c"></i></span>
+              <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
+            </div>
+          </a>
+
+          <a class="card" href="mini-game-corrida-neon/index.html" style="--site:#2de2c5" aria-labelledby="t-corrida" aria-describedby="d-corrida">
+            <div class="card__media"><img src="mini-game-corrida-neon/preview.png" alt="Prévia do Corrida Neon: um carro neon numa pista de três faixas com barreiras listradas vindo na direção dele, diante de um sol e de uma cidade ao fundo" width="1440" height="900" loading="lazy" decoding="async"></div>
             <div class="card__body">
               <div class="card__top">
                 <h3 id="t-corrida">Corrida Neon</h3>
-                <span class="badge" id="b-corrida">Novo</span>
                 <span class="badge badge--alt">Mini game</span>
               </div>
               <p id="d-corrida">Mini game de corrida em pista neon: troque de faixa, desvie das barreiras e dos carros, junte losangos e use o nitro. Dá pra jogar no teclado, no toque e no mouse.</p>
@@ -323,8 +347,16 @@
             <span class="evo__n" aria-hidden="true">6</span>
             <div class="evo__thumb"><img src="mini-game-corrida-neon/preview.png" alt="" width="1440" height="900" loading="lazy" decoding="async"></div>
             <div class="evo__txt">
-              <h3>Corrida Neon <span class="evo__tag">Mais novo</span></h3>
+              <h3>Corrida Neon</h3>
               <p>Primeiro mini game: pista pseudo-3D em canvas, recorde salvo e controles por teclado e toque.</p>
+            </div>
+          </li>
+          <li class="evo__step">
+            <span class="evo__n" aria-hidden="true">7</span>
+            <div class="evo__thumb"><img src="mini-game-arena-lendas/preview.png" alt="" width="1440" height="810" loading="lazy" decoding="async"></div>
+            <div class="evo__txt">
+              <h3>Arena das Lendas <span class="evo__tag">Mais novo</span></h3>
+              <p>Segundo mini game e o mais completo: luta com CPU, rounds, especiais, lutadores animados em canvas e toque dentro da tela.</p>
             </div>
           </li>
         </ol>

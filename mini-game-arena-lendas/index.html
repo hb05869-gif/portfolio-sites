@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arena das Lendas — mini game de luta</title>
+  <meta name="description" content="Mini game de luta 1x1 no navegador: 8 lutadores originais, melhor de 3 rounds contra a CPU, especiais e super com barra de energia, tudo desenhado em canvas. Teclado, toque e tela cheia. HTML, CSS e JavaScript puros.">
+  <meta name="theme-color" content="#0b0914">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0914'/%3E%3Cpath d='M8 24l8-16 8 16M11.5 18h9' fill='none' stroke='%23ffc43d' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#jogo">Pular para o jogo</a>
+
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
+      <h1>Arena das Lendas</h1>
+      <p class="lead">Luta 1x1 contra a CPU: oito lutadores originais, melhor de três rounds, especiais e super com barra de energia.</p>
+    </header>
+
+    <main id="jogo" tabindex="-1">
+      <h2 class="sr">Jogo</h2>
+
+      <div class="stage" id="palco">
+        <div class="field" id="campo">
+          <canvas id="tela" width="960" height="540" role="img" aria-label="Área da luta Arena das Lendas. Teclado: setas ou A e D andam, seta para cima ou W pula, seta para baixo ou S agacha, J soco leve, K chute forte, L especial, I super, U ou Shift defendem. P ou Esc pausam. F liga a tela cheia."></canvas>
+
+          <section class="overlay overlay--sel" id="ov-sel" aria-labelledby="sel-t">
+            <div class="sel__head">
+              <h2 id="sel-t">Escolha seu lutador</h2>
+              <div class="slots" role="group" aria-label="Quem você está escolhendo">
+                <button type="button" class="slot" id="btn-slot1" aria-pressed="true">Você: <b id="slot1">—</b></button>
+                <button type="button" class="slot slot--cpu" id="btn-slot2" aria-pressed="false">CPU: <b id="slot2">Aleatório</b></button>
+              </div>
+            </div>
+            <div class="sel">
+              <div class="grid" id="grade" role="radiogroup" aria-label="Lutadores"></div>
+              <aside class="info" aria-live="off">
+                <canvas id="prev" width="300" height="340" aria-hidden="true"></canvas>
+                <div class="info__txt">
+                  <h3 id="i-nome">—</h3>
+                  <p class="info__arq" id="i-arq"></p>
+                  <div id="i-bars" class="bars"></div>
+                  <p><b>Especial:</b> <span id="i-esp"></span></p>
+                  <p><b>Super:</b> <span id="i-sup"></span></p>
+                  <p class="info__extra" id="i-extra"></p>
+                  <p class="info__quote" id="i-frase"></p>
+                </div>
+              </aside>
+            </div>
+            <div class="sel__foot">
+              <div class="chips" role="radiogroup" aria-label="Dificuldade da CPU">
+                <button type="button" class="chip" role="radio" id="lv-facil" aria-checked="false">Fácil</button>
+                <button type="button" class="chip" role="radio" id="lv-normal" aria-checked="true">Normal</button>
+                <button type="button" class="chip" role="radio" id="lv-dificil" aria-checked="false">Difícil</button>
+              </div>
+              <button type="button" class="chip" id="btn-rand" aria-pressed="true">Oponente aleatório</button>
+              <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos</button>
+              <button type="button" class="btn btn--main" id="btn-lutar" data-first>Lutar!</button>
+            </div>
+            <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+          </section>
+
+          <section class="overlay overlay--small" id="ov-pausa" aria-labelledby="pausa-t" hidden>
+            <h2 id="pausa-t">Luta pausada</h2>
+            <p class="overlay__warn" id="pausa-motivo" hidden></p>
+            <button type="button" class="btn btn--main" id="btn-continuar" data-first>Continuar</button>
+            <div class="chips">
+              <button type="button" class="chip" id="opt-som2" aria-pressed="true">Som</button>
+              <button type="button" class="chip" id="opt-fx2" aria-pressed="false">Efeitos reduzidos</button>
+            </div>
+            <div class="btnrow">
+              <button type="button" class="btn" id="btn-reiniciar">Reiniciar a luta</button>
+              <button type="button" class="btn" id="btn-sel1">Voltar à seleção</button>
+            </div>
+            <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+          </section>
+
+          <section class="overlay overlay--small" id="ov-fim" aria-labelledby="fim-titulo" hidden>
+            <h2 id="fim-titulo">Fim da luta</h2>
+            <p class="overlay__big" id="fim-detalhe"></p>
+            <p class="overlay__quote" id="fim-frase"></p>
+            <p class="overlay__small" id="fim-rodadas"></p>
+            <div class="btnrow">
+              <button type="button" class="btn btn--main" id="btn-revanche" data-first>Revanche</button>
+              <button type="button" class="btn" id="btn-sel2">Voltar à seleção</button>
+            </div>
+            <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+          </section>
+        </div>
+
+        <div class="controls" role="group" aria-label="Controles na tela">
+          <div class="pad pad--move">
+            <button type="button" class="ctl ctl--u" data-k="u" aria-label="Pular"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="ctl ctl--l" data-k="l" aria-label="Andar para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="ctl ctl--d" data-k="d" aria-label="Agachar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="ctl ctl--r" data-k="r" aria-label="Andar para a direita"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="pad pad--act">
+            <button type="button" class="ctl ctl--sp" data-k="sp" id="btn-sp" aria-label="Especial"><span>Especial</span></button>
+            <button type="button" class="ctl ctl--su" data-k="su" id="btn-su" aria-label="Super"><span>Super</span></button>
+            <button type="button" class="ctl ctl--bl" data-k="bl" aria-label="Defender"><span>Defesa</span></button>
+            <button type="button" class="ctl ctl--lp" data-k="lp" aria-label="Soco leve"><span>Soco</span></button>
+            <button type="button" class="ctl ctl--hp" data-k="hp" aria-label="Chute forte"><span>Chute</span></button>
+          </div>
+        </div>
+
+        <div class="sysbtns">
+          <button type="button" class="icon-btn" id="btn-mudo" aria-pressed="false" aria-label="Silenciar o som">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-on" d="M4 9v6h4l5 4V5L8 9H4zM16 9.5a4 4 0 010 5M18.5 7a7.5 7.5 0 010 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="ic-off" d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-pausa" aria-label="Pausar" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-pause" d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path class="ic-play" d="M8 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-tela" aria-pressed="false" aria-label="Tela cheia" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="ic-exit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <p class="sr" id="anuncio" role="status" aria-live="polite"></p>
+    </main>
+
+    <section class="how" aria-labelledby="how-t">
+      <h2 id="how-t">Como jogar</h2>
+      <div class="how__cols">
+        <div>
+          <h3>Teclado</h3>
+          <ul class="how__list">
+            <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd>: andar. Toque duas vezes para um avanço rápido (o Ninja teleporta).</li>
+            <li><kbd>&uarr;</kbd> ou <kbd>W</kbd>: pular. <kbd>&darr;</kbd> ou <kbd>S</kbd>: agachar e fugir de golpes e raios altos.</li>
+            <li><kbd>J</kbd> soco leve · <kbd>K</kbd> chute forte · <kbd>L</kbd> especial · <kbd>I</kbd> super.</li>
+            <li><kbd>U</kbd> ou <kbd>Shift</kbd>: defender (de frente, em pé ou agachado).</li>
+            <li><kbd>P</kbd> ou <kbd>Esc</kbd>: pausa · <kbd>F</kbd>: tela cheia · <kbd>M</kbd>: som.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>No celular</h3>
+          <ul class="how__list">
+            <li>Deite o aparelho: setas à esquerda, golpes à direita, tudo dentro da tela. Em pé, aparece o aviso para virar.</li>
+            <li>Duplo toque nas setas esquerda ou direita faz o avanço rápido.</li>
+            <li>O botão de tela cheia fica embaixo, no meio.</li>
+          </ul>
+          <h3>Regras</h3>
+          <ul class="how__list">
+            <li><strong>Melhor de 3 rounds</strong>, 60 segundos cada. No tempo, vence quem tem mais vida.</li>
+            <li><strong>Energia:</strong> enche ao bater e ao apanhar. O especial gasta a quantidade marcada na barra; o super pede a barra cheia.</li>
+            <li><strong>Defesa:</strong> reduz o dano a uma fração, mas a onda da Feiticeira e a explosão dela quebram a guarda.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="elenco-t">
+      <h2 id="elenco-t">Os oito lutadores</h2>
+      <ul class="cast" id="elenco"></ul>
+    </section>
+
+    <section class="how" aria-labelledby="cpu-t">
+      <h2 id="cpu-t">CPU justa</h2>
+      <ul class="how__list how__list--wide">
+        <li>A CPU aperta os mesmos botões que você e <strong>não lê as suas teclas</strong>: só enxerga o que aparece na tela (posição, fase do golpe, projéteis), com atraso de reação (fácil 26, normal 17, difícil 10 passos, a 60 por segundo).</li>
+        <li>Sem bônus escondido: mesma vida, mesmo dano e mesma energia que o lutador seria com você.</li>
+        <li>Sequências de golpes perdem dano a cada acerto, e quem levanta de uma queda fica protegido por um instante.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Mini game de portfólio. Os oito lutadores são personagens originais, inspirados só em arquétipos de filme e HQ (herói de teia, soldado de capa, gângster de terno, ninja, guerreira da selva, máquina de guerra, maga e vigilante de adagas), sem nome, rosto, uniforme ou arte de personagem protegido. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca. Só a fonte Russo One vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado. A estrutura da luta (rodadas, barras, especiais) segue o gênero das lutas de arcade.</p>
+    </footer>
+  </div>
+
+  <div class="gate" id="gate" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gate-t" hidden>
+    <div class="gate__card">
+      <div class="gate__phone" aria-hidden="true">
+        <svg viewBox="0 0 120 120" focusable="false">
+          <g class="gate__spin">
+            <rect x="38" y="14" width="44" height="92" rx="9" fill="#0b0914" stroke="#ffc43d" stroke-width="4"/>
+            <path d="M52 40h16M52 56h16M52 72h16" fill="none" stroke="#ffc43d" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <svg class="gate__arrow" viewBox="0 0 120 40" focusable="false"><path d="M16 30c20-26 68-26 88 0M96 18l10 12-14 4" fill="none" stroke="#e8283c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 id="gate-t">Vire o celular</h2>
+      <p>A Arena das Lendas se joga deitado: direção à esquerda, golpes à direita. A luta está pausada.</p>
+      <button type="button" class="btn" id="btn-gate-retrato">Jogar em pé mesmo assim</button>
+      <p class="gate__tip">Se a tela não gira, desligue o bloqueio de rotação do aparelho.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
