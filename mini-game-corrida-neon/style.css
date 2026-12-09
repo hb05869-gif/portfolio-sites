@@ -1,4 +1,4 @@
-/* Corrida Neon — asfalto azul-noite, menta para o jogador, coral só para perigo, âmbar só para bônus */
+/* Fuga Futurista (ex-Corrida Neon) — asfalto azul-noite, menta para o jogador, coral só para perigo, âmbar só para bônus, vermelho e azul só da polícia */
 :root {
   --bg: #050a14;
   --panel: #0c1526;
@@ -71,7 +71,7 @@ html.app .stage { --u: clamp(16px, 2.1vmin, 30px); }
 .hud__phase { color: var(--mint); font-weight: 600; }
 .hud__phase.is-wet { color: #8fc8ff; }
 
-.speedo { position: absolute; left: 50%; bottom: calc(.7em + var(--safe-b)); transform: translateX(-50%); z-index: 2; margin: 0; padding: .05em .8em; border-radius: 999px; background: var(--hud-bg); border: 1px solid var(--line); font-size: .8em; color: var(--muted); pointer-events: none; white-space: nowrap; }
+.speedo { position: absolute; right: max(.8em, var(--safe-r)); bottom: calc(var(--nsz) + max(.8em, var(--safe-b)) + .5em); z-index: 2; margin: 0; padding: .05em .8em; border-radius: 999px; background: var(--hud-bg); border: 1px solid var(--line); font-size: .8em; color: var(--muted); pointer-events: none; white-space: nowrap; }
 .speedo b { font: 700 1.15em var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* ---------- botões pequenos no canto: som, pausa, tela cheia ---------- */
@@ -109,7 +109,7 @@ html.touch .steer { display: flex; }
 .stage.has-overlay .controls, .stage.has-overlay .speedo { visibility: hidden; }
 
 /* ---------- telas sobre o jogo ---------- */
-.overlay { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .85em; padding: 1.25em 1.25em 5em; font-size: 1.0625em; text-align: center; background: rgba(5, 10, 20, .86); overflow-y: auto; }
+.overlay { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .85em; padding: 1.25em 1.25em 5.4em; font-size: 1.0625em; text-align: center; background: rgba(5, 10, 20, .86); overflow-y: auto; }
 .overlay[hidden] { display: none; }
 .stage.has-overlay .hud { visibility: hidden; }
 .overlay h2 { font: 700 clamp(1.5em, 5vw, 2.4em)/1.1 var(--display); }
@@ -143,6 +143,8 @@ html.app .overlay__back { display: inline-block; }
 
 .opts { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: none; flex-wrap: wrap; justify-content: center; gap: .5em; padding: .6em max(.6em, var(--safe-r)) max(.6em, var(--safe-b)) max(.6em, var(--safe-l)); }
 .stage.has-overlay .opts { display: flex; }
+.opts__status { flex: 1 0 100%; text-align: center; font-size: .86em; line-height: 1.3; color: var(--amber); margin: 0; }
+.opts__status.is-quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .chip { font: 600 .95em/1 var(--sans); min-height: max(44px, 2.9em); padding: 0 1em; color: var(--ink); background: var(--panel); border: 2px solid var(--line); border-radius: 999px; cursor: pointer; touch-action: manipulation; }
 .chip:hover { border-color: var(--mint); }
 .chip[aria-pressed="true"] { border-color: var(--mint); background: rgba(61, 255, 212, .14); }
@@ -210,9 +212,6 @@ html.gated, html.gated body { overflow: hidden; }
   .hud__label { font-size: .72em; }
 }
 /* celular em pé: o velocímetro sobe para ficar acima dos botões, não atrás deles */
-@media (orientation: portrait) {
-  html.touch .speedo { bottom: calc(var(--sz) + max(.8em, var(--safe-b)) + .8em); }
-}
 @media (max-width: 23rem) {
   .hud__chip { font-size: .74em; padding: .05em .45em; }
   .hud__chip b { font-size: .86em; }

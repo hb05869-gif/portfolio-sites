@@ -1,423 +1,207 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portfolio Sites</title>
-  <meta name="description" content="Oito projetos em HTML, CSS e JavaScript puros, um por dia: Torre Alta (mini game de empilhar andares), Mira: Defesa da Cidade (mini game de tiro), Corrida Neon (mini game), Pomo, Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
+  <title>Henrique Magalhães · Desenvolvedor e designer</title>
+  <meta name="description" content="Portfólio de Henrique Magalhães, de Cuiabá-MT: oito projetos em HTML, CSS e JavaScript puros, em três dimensões. Três jogos (Torre Alta, Mira: Defesa da Cidade e Fuga Futurista), três ferramentas (Pomo, Quanto Sai e Mudou) e dois sites (Taproom Pedra Azul e Foto de Bolso).">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0a0a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M9 23V9h6a4 4 0 010 8H9M17 17l6 6' fill='none' stroke='%23ff3b30' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#06060c">
+  <!-- ícone: a letra H, inicial do Henrique (desenhada em traços, não depende de fonte) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306060c'/%3E%3Cpath d='M9 8v16M23 8v16M9 16h14' fill='none' stroke='%23f1c76b' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    /* ===== Paleta: preto e vermelho (pedida pelo Henrique em 06/12/2026). ===== */
-    :root {
-      --bg: #0a0a0a;
-      --card: #161616;
-      --ink: #f5f5f5;
-      --muted: #c9c9c9;
-      --accent: #ff3b30;
-      --accent-on: #ffffff;
-      --soft: #222222;
-      --line: rgba(245, 245, 245, .16);
-      --notice-bg: #2a1414;
-      --notice-bar: #ff3b30;
-      --shadow-1: 0 1px 2px rgba(0, 0, 0, .6), 0 4px 12px rgba(0, 0, 0, .5);
-      --shadow-2: 0 2px 4px rgba(0, 0, 0, .7), 0 14px 30px rgba(255, 59, 48, .18);
-      color-scheme: dark;
-
-      --display: "Young Serif", Georgia, "Times New Roman", serif;
-      --sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-
-      --r-lg: 22px;
-      --r-md: 14px;
-      --r-sm: 8px;
-      --gap: clamp(1rem, 2.4vw, 1.5rem);
-      --pad: clamp(1.1rem, 4vw, 2.5rem);
-      --ease: cubic-bezier(.2, .7, .2, 1);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 1rem; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
-    h1, h2, h3, p, ul, ol, figure { margin: 0; }
-    ul, ol { padding: 0; list-style: none; }
-    img { display: block; max-width: 100%; }
-    a { color: inherit; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: var(--r-sm); }
-
-    .skip { position: absolute; left: 1rem; top: -4rem; z-index: 10; background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: var(--r-sm); font-weight: 600; }
-    .skip:focus { top: 1rem; }
-    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .wrap { max-width: 76rem; margin: 0 auto; padding: 0 var(--pad); }
-
-    /* ---------- topo: enxuto, para os cards aparecerem logo ---------- */
-    header { padding: clamp(1.75rem, 5vw, 3.25rem) 0 clamp(1rem, 2.5vw, 1.5rem); }
-    h1 { font: 400 clamp(2.4rem, 6.2vw, 4.4rem)/1 var(--display); letter-spacing: -.02em; text-wrap: balance; }
-    .lead { margin-top: .75rem; max-width: 40rem; font-size: clamp(1.02rem, 1.8vw, 1.2rem); color: var(--muted); }
-    .jump { margin-top: .5rem; }
-    .jump a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
-    .notice { margin-top: 1rem; padding: .7rem 1rem; background: var(--notice-bg); border-radius: var(--r-md); max-width: 46rem; font-size: .93rem; line-height: 1.5; box-shadow: inset 4px 0 0 var(--notice-bar); }
-    .notice a { font-weight: 600; text-underline-offset: 3px; }
-
-    .h2 { font: 400 clamp(1.5rem, 3.2vw, 2.1rem)/1.1 var(--display); letter-spacing: -.01em; margin-bottom: .35rem; }
-
-    /* ---------- cards ---------- */
-    .sites { padding: clamp(.75rem, 2vw, 1.25rem) 0 clamp(2.25rem, 5vw, 3.5rem); }
-    .grid { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); margin-top: 1rem; }
-    .card {
-      --site: var(--accent);
-      position: relative; display: flex; flex-direction: column; min-width: 0;
-      background: var(--card); color: inherit; text-decoration: none;
-      border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden;
-      box-shadow: var(--shadow-1);
-      transition: transform .2s var(--ease), box-shadow .2s ease, border-color .2s ease;
-    }
-    .card__media { overflow: hidden; background: var(--soft); border-bottom: 1px solid var(--line); aspect-ratio: 16 / 10; }
-    .card__media img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .45s var(--ease); }
-    .card__body { padding: 1.1rem 1.3rem 1.3rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; min-width: 0; }
-    .card__top { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .7rem; }
-    .card h4 { font: 400 1.6rem/1.1 var(--display); letter-spacing: -.01em; }
-    .card p { color: var(--muted); }
-    .eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .82rem; color: var(--accent); margin-bottom: .6rem; }
-    .about { margin-top: 1.25rem; padding: 1.1rem 1.3rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); max-width: 46rem; }
-    .about h2 { font: 400 1.35rem/1.15 var(--display); margin-bottom: .4rem; }
-    .about p { color: var(--muted); }
-    .badge--alt { background: var(--soft); color: var(--ink); border: 1.5px solid var(--accent); }
-    .badge { display: inline-block; background: #c8102e; color: var(--accent-on); font-weight: 700; font-size: .85rem; line-height: 1; padding: .35rem .7rem; border-radius: 999px; }
-    .dots { display: flex; gap: .3rem; margin-top: .15rem; }
-    .dots i { width: .85rem; height: .85rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
-
-    /* o botão "Abrir site": o card inteiro é o link, então ele é só visual (span) */
-    .go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .55rem 1.2rem; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 700; transition: background-color .2s ease, color .2s ease; }
-    .go span { display: inline-block; transition: transform .2s var(--ease); }
-
-    /* hover e foco: um gesto só (o botão enche), com elevação leve. O hover só vale onde existe mouse. */
-    @media (hover: hover) {
-      .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--site); }
-      .card:hover .card__media img { transform: scale(1.02); }
-      .card:hover .go { background: #c8102e; color: var(--accent-on); }
-      .card:hover .go span { transform: translateX(3px); }
-    }
-    .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--r-lg); transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--site); }
-    .card:focus-visible .go { background: #c8102e; color: var(--accent-on); }
-    .card:active { transform: translateY(0); box-shadow: var(--shadow-1); transition-duration: .08s; }
-
-    /* o mais novo: largura toda, e o botão já vem cheio */
-    .card--feature .go { background: #c8102e; color: var(--accent-on); padding: .75rem 1.6rem; font-size: 1.08rem; min-height: 3.1rem; }
-    .card--feature h4 { font-size: clamp(2rem, 4.6vw, 3.3rem); }
-    .card--feature p { font-size: 1.12rem; max-width: 26rem; }
-    .card--feature .card__body { gap: .7rem; }
-    @media (hover: hover) { .card--feature:hover .go { filter: brightness(1.08); } }
-
-
-    /* ---------- categorias: Jogos, Ferramentas, Sites ---------- */
-    .cat { margin-top: clamp(1.75rem, 4vw, 2.5rem); }
-    .cat:first-of-type { margin-top: 1.25rem; }
-    .cat__t { display: flex; align-items: center; gap: .7rem; font: 400 clamp(1.35rem, 2.8vw, 1.8rem)/1.1 var(--display); letter-spacing: -.01em; padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
-    .cat__n { display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding: 0 .45rem; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); font: 700 .85rem/1 var(--sans); }
-    .cat .grid { margin-top: 1.1rem; }
-
-    /* ---------- faixa de evolução ---------- */
-    .evo { padding: clamp(1.75rem, 4vw, 2.75rem) 0 clamp(2.5rem, 6vw, 4rem); border-top: 1px solid var(--line); }
-    .evo__sub { color: var(--muted); max-width: 40rem; margin-bottom: 1.5rem; }
-    .evo__track { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap); }
-    .evo__step { position: relative; display: grid; gap: .55rem; align-content: start; padding-top: 2.4rem; min-width: 0; }
-    .evo__step::before { content: ""; position: absolute; top: 1.05rem; left: 0; right: calc(-1 * var(--gap)); height: 2px; background: var(--line); }
-    .evo__step:last-child::before { right: 0; background: linear-gradient(90deg, var(--line), var(--accent)); }
-    .evo__n { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); font-weight: 700; font-size: .95rem; }
-    .evo__step:last-child .evo__n { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
-    .evo__thumb { border-radius: var(--r-md); overflow: hidden; box-shadow: var(--shadow-1); aspect-ratio: 16 / 10; background: var(--soft); }
-    .evo__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-    .evo__txt { display: grid; gap: .3rem; min-width: 0; }
-    .evo__txt h3 { font: 700 1.05rem/1.25 var(--sans); display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
-    .evo__txt p { color: var(--muted); font-size: .95rem; line-height: 1.5; }
-    .facts { display: flex; flex-wrap: wrap; gap: .4rem; }
-    .facts li { font-size: .85rem; font-weight: 600; padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--soft); }
-    .evo__tag { font-size: .78rem; font-weight: 700; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 999px; padding: .1rem .5rem; line-height: 1.3; }
-
-    /* ---------- rodapé ---------- */
-    footer { border-top: 1px solid var(--line); padding: 1.75rem 0 3rem; font-size: .95rem; color: var(--muted); }
-    footer p { max-width: 52rem; }
-    footer a { color: var(--ink); text-underline-offset: 3px; }
-
-    /* ---------- responsivo ---------- */
-    /* tablet e acima: 3 cards pequenos em linha, sem sobrar um sozinho */
-    @media (min-width: 52rem) {
-      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .card--wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-      .card--wide .card__media { aspect-ratio: auto; min-height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
-      .card--wide .card__media img { aspect-ratio: 16 / 10; }
-      .card--wide .card__body { padding: clamp(1.2rem, 3vw, 2rem); justify-content: center; }
-      .card--wide h4 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
-      .card--wide .go { margin-top: .5rem; }
-      .card--feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-      .card--feature .card__media { aspect-ratio: auto; min-height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
-      .card--feature .card__media img { aspect-ratio: 16 / 10; }
-      .card--feature .card__body { padding: clamp(1.4rem, 3.4vw, 2.6rem); justify-content: center; }
-      .card--feature .go { margin-top: .6rem; }
-    }
-    /* tablet (de 44 a 52 rem): cards pequenos viram linhas, imagem à esquerda e texto à direita.
-       Abaixo disso o texto quebra em muitas linhas e o corte da imagem estraga o título, então ficam empilhados. */
-    @media (min-width: 44rem) and (max-width: 51.99rem) {
-      .card:not(.card--feature) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-      .card:not(.card--feature) .card__media { aspect-ratio: auto; min-height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
-      /* se sobrar corte, ele vem pela direita: o título do site fica à esquerda na prévia */
-      .card:not(.card--feature) .card__media img { aspect-ratio: 16 / 10; object-position: left top; }
-    }
-    /* de 52 a 76 rem a faixa de 7 passos quebra em 4 + 3 */
-    @media (min-width: 52rem) and (max-width: 75.99rem) {
-      .evo__track { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 2rem; }
-      .evo__step:nth-child(4)::before { right: 0; }
-    }
-    @media (max-width: 51.99rem) {
-      /* a imagem do destaque fica mais baixa, para o botão "Abrir site" caber na primeira tela do celular */
-      .card--feature .card__media { aspect-ratio: 16 / 9; }
-      .evo__track { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
-      .evo__step:nth-child(2)::before, .evo__step:nth-child(4)::before, .evo__step:nth-child(6)::before { right: 0; }
-    }
-    /* celular: a faixa vira linha do tempo vertical e compacta (miniatura ao lado do texto) */
-    @media (max-width: 35.99rem) {
-      .evo__track { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-      .evo__step { grid-template-columns: 6.25rem minmax(0, 1fr); gap: 0 .9rem; align-items: start; padding: 0 0 1.4rem 3.05rem; }
-      .evo__step::before, .evo__step:nth-child(2)::before { top: 2.1rem; bottom: 0; left: 1.02rem; right: auto; width: 2px; height: auto; }
-      .evo__step:last-child { padding-bottom: 0; }
-      .evo__step:last-child::before { display: none; }
-      .evo__n { top: 0; }
-      .evo__thumb { border-radius: var(--r-sm); box-shadow: none; border: 1px solid var(--line); }
-      .evo__txt { gap: .2rem; }
-    }
-    @media (max-width: 22rem) {
-      .evo__step { grid-template-columns: 4.75rem minmax(0, 1fr); padding-left: 2.8rem; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition: none !important; animation: none !important; }
-      .card:hover, .card:focus-visible, .card:active { transform: none; }
-      .card:hover .card__media img, .card:hover .go span { transform: none; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vitrine.css">
+  <script>document.documentElement.className = 'js';</script>
 </head>
 <body>
-  <a class="skip" href="#sites">Pular para os sites</a>
+  <a class="skip" href="#projetos">Pular para os projetos</a>
 
-  <div class="wrap">
-    <header>
-      <p class="eyebrow">Portfólio em evolução — um projeto novo por dia</p>
-      <h1>Portfolio Sites</h1>
-      <p class="lead">Oito projetos em HTML, CSS e JavaScript puros, um por dia: cinco sites e três mini games jogáveis. Cada um tem identidade visual própria e é melhor que o anterior.</p>
-      <div class="about">
-        <h2>Sobre mim</h2>
-        <p>Sou o Henrique, de Cuiabá-MT. Estudo Tecnologia da Informação e construo sites, ferramentas e sistemas com agentes de IA. Aqui você pode abrir, testar e jogar cada projeto, do primeiro ao mais novo.</p>
+  <!-- o corredor: desenhado em canvas, atrás de tudo -->
+  <canvas id="corredor" aria-hidden="true"></canvas>
+
+  <header class="hero" id="topo">
+    <nav class="bar" aria-label="Principal">
+      <a class="mark" href="#topo" aria-label="Henrique Magalhães, início da página"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M9 8v16M23 8v16M9 16h14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></a>
+      <ul class="bar__list">
+        <li><a href="#jogos" data-dim="0"><span class="bar__n" aria-hidden="true">I</span><span class="bar__t">Jogos</span></a></li>
+        <li><a href="#ferramentas" data-dim="1"><span class="bar__n" aria-hidden="true">II</span><span class="bar__t">Ferramentas</span></a></li>
+        <li><a href="#sites" data-dim="2"><span class="bar__n" aria-hidden="true">III</span><span class="bar__t">Sites</span></a></li>
+        <li><a href="#tempo" data-dim="3"><span class="bar__n" aria-hidden="true">IV</span><span class="bar__t">Tempo</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="hero__body wrap">
+      <p class="eyebrow">Henrique Magalhães · Cuiabá, MT</p>
+      <h1 class="hero__name"><span class="ln ln--1">Henrique</span> <span class="ln ln--2"><em>Magalhães</em></span></h1>
+      <p class="hero__role ln ln--3">Desenvolvedor <span class="amp" aria-hidden="true">&amp;</span><span class="sr"> e </span> designer</p>
+      <p class="hero__lead ln ln--4">Estudante de Ciência da Computação. Construo sites, ferramentas, jogos e automações com agentes de IA, com design limpo e produto que dá pra testar de verdade.</p>
+      <div class="hero__cta ln ln--5">
+        <a class="btn btn--primary" href="#projetos">Entrar no corredor</a>
+        <a class="btn" href="mini-game-corrida-neon/index.html">Jogar Fuga Futurista</a>
       </div>
-      <p class="jump"><a href="#evolucao">Ver como a série evoluiu</a></p>
+      <p class="hero__count ln ln--6">Oito projetos. Três dimensões. Todos abertos ao mesmo tempo.</p>
+    </div>
+    <p class="hero__hint" aria-hidden="true">Role: o corredor anda com você</p>
+  </header>
 
-      <p class="notice" role="note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos não existem. As fotos são do <a href="https://unsplash.com">Unsplash</a>, com crédito no rodapé de cada site e abaixo.</p>
-    </header>
+  <main id="projetos">
+    <div class="wrap">
+      <p class="notice" role="note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos dos sites não existem. As fotos são do <a href="https://unsplash.com">Unsplash</a>, com crédito no rodapé e em cada site. As capas abaixo foram desenhadas por código para este portfólio.</p>
 
-    <main>
-      <!-- ===== OS SITES: o mais novo primeiro =====
-           Textos de Taproom e Foto de Bolso: idênticos aos da vitrine original.
-           Textos de Quanto Sai e Mudou: os mesmos da rodada anterior (reconstruídos; conferir com a versão publicada). -->
-      <section class="sites" id="sites" aria-labelledby="sites-titulo">
-        <h2 id="sites-titulo" class="h2">Os oito projetos</h2>
-
-        <div class="cat" id="cat-jogos" role="group" aria-labelledby="cat-jogos-t">
-          <h3 class="cat__t" id="cat-jogos-t">Jogos <span class="cat__n" aria-label="3 projetos">3</span></h3>
-          <div class="grid grid--jogos">
-          <a class="card card--feature" href="mini-game-torre-alta/index.html" style="--site:#b84a24" aria-labelledby="t-torre" aria-describedby="b-torre d-torre">
-            <div class="card__media"><img src="mini-game-torre-alta/preview.png" alt="Prévia do Torre Alta: um prédio de andares coloridos com janelas acesas sendo erguido ao entardecer, um guindaste laranja segurando o próximo andar, o sol baixo atrás e o placar com andares, pontos e recorde no canto" width="1440" height="810" fetchpriority="high" decoding="async"></div>
+      <!-- ============ I · JOGOS ============ -->
+      <section class="room" id="jogos" aria-labelledby="jogos-t" data-dim="0">
+        <header class="room__head reveal">
+          <p class="room__num" aria-hidden="true">I</p>
+          <div>
+            <h2 id="jogos-t">Jogos <span class="count" aria-label="3 projetos">3</span></h2>
+            <p class="room__verb">Para jogar.</p>
+          </div>
+        </header>
+        <div class="grid grid--jogos">
+          <a class="card card--feature reveal" href="mini-game-torre-alta/index.html" aria-labelledby="t-torre" aria-describedby="d-torre" style="--c1:#f2b35e;--c2:#b84a24">
+            <div class="card__media"><img src="capas/torre-alta.svg" alt="Capa do Torre Alta: uma torre de andares claros e laranja com janelas acesas, um guindaste segurando o próximo andar e o sol baixo ao entardecer" width="1600" height="1000" fetchpriority="high" decoding="async"></div>
             <div class="card__body">
-              <div class="card__top">
-                <h4 id="t-torre">Torre Alta</h4>
-                <span class="badge" id="b-torre">Novo</span>
-                <span class="badge badge--alt">Mini game</span>
-              </div>
+              <div class="card__top"><h3 id="t-torre">Torre Alta</h3><span class="badge badge--new">Novo</span><span class="badge">Mini game</span></div>
               <p id="d-torre">Empilhe andares pendurados num guindaste: solte na hora certa, o que sobra cai e a torre afina. Alinhamento perfeito dá bônus e devolve largura, o sol se põe conforme você sobe. Funciona em pé no celular.</p>
-              <ul class="facts" aria-label="Destaques">
-                <li>Perfeito com bônus</li><li>Janelas que acendem</li><li>Celular em pé</li><li>Modo calmo</li>
-              </ul>
-              <span class="dots" aria-hidden="true"><i style="--c:#f4eadc"></i><i style="--c:#b84a24"></i><i style="--c:#f2b35e"></i></span>
+              <ul class="facts" aria-label="Destaques"><li>Perfeito com bônus</li><li>Janelas que acendem</li><li>Celular em pé</li><li>Modo calmo</li></ul>
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
 
-          <a class="card card--wide" href="mini-game-mira-defesa-da-cidade/index.html" style="--site:#ffb347" aria-labelledby="t-mira" aria-describedby="d-mira">
-            <div class="card__media"><img src="mini-game-mira-defesa-da-cidade/preview.png" alt="Prévia do Mira: Defesa da Cidade: uma cidade em tons de grafite ao entardecer, com o sol baixo atrás dos prédios, drones de metal descendo do céu, uma mira clara e o placar com pontos, onda e vida da cidade no canto" width="1440" height="810" loading="lazy" decoding="async"></div>
+          <a class="card reveal" href="mini-game-mira-defesa-da-cidade/index.html" aria-labelledby="t-mira" aria-describedby="d-mira" style="--c1:#ffb347;--c2:#e0643a">
+            <div class="card__media"><img src="capas/mira-defesa-da-cidade.svg" alt="Capa do Mira: Defesa da Cidade: drones de metal descendo sobre uma cidade em silhueta, com uma mira laranja no centro" width="1600" height="1000" loading="lazy" decoding="async"></div>
             <div class="card__body">
-              <div class="card__top">
-                <h4 id="t-mira">Mira: Defesa da Cidade</h4>
-                <span class="badge badge--alt">Mini game</span>
-              </div>
+              <div class="card__top"><h3 id="t-mira">Mira: Defesa da Cidade</h3><span class="badge">Mini game</span></div>
               <p id="d-mira">Defesa da cidade ao entardecer contra drones de metal: mire e atire com um clique ou toque, encadeie acertos no combo de precisão, use o EMP para limpar a tela e derrube um chefão a cada 5 ondas.</p>
-              <ul class="facts" aria-label="Destaques">
-                <li>Combo de precisão</li><li>EMP</li><li>Chefão a cada 5 ondas</li><li>Tela cheia</li>
-              </ul>
-              <span class="dots" aria-hidden="true"><i style="--c:#141116"></i><i style="--c:#ffb347"></i><i style="--c:#e0643a"></i></span>
+              <ul class="facts" aria-label="Destaques"><li>Combo de precisão</li><li>EMP</li><li>Chefão a cada 5 ondas</li></ul>
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
 
-          <a class="card card--wide" href="mini-game-corrida-neon/index.html" style="--site:#2de2c5" aria-labelledby="t-corrida" aria-describedby="d-corrida">
-            <div class="card__media"><img src="mini-game-corrida-neon/preview.png" alt="Prévia do Corrida Neon: um carro neon numa pista de três faixas com barreiras listradas vindo na direção dele, diante de um sol e de uma cidade ao fundo" width="1440" height="900" loading="lazy" decoding="async"></div>
+          <a class="card reveal" href="mini-game-corrida-neon/index.html" aria-labelledby="t-fuga" aria-describedby="d-fuga" style="--c1:#3dffd4;--c2:#ff3d7f">
+            <div class="card__media"><img src="capas/fuga-futurista.svg" alt="Capa da Fuga Futurista: uma pista de cinco faixas com bordas neon fugindo para um sol listrado, um carro verde com uma viatura de luzes vermelha e azul atrás, sob um arco violeta de portal e três selos de carro, barco e jato" width="1600" height="1000" loading="lazy" decoding="async"></div>
             <div class="card__body">
-              <div class="card__top">
-                <h4 id="t-corrida">Corrida Neon</h4>
-                <span class="badge badge--alt">Mini game</span>
-              </div>
-              <p id="d-corrida">Mini game de corrida em pista neon: troque de faixa, desvie das barreiras e dos carros, junte losangos e use o nitro. Dá pra jogar no teclado, no toque e no mouse.</p>
-              <span class="dots" aria-hidden="true"><i style="--c:#07101f"></i><i style="--c:#2de2c5"></i><i style="--c:#ff5a7a"></i></span>
+              <div class="card__top"><h3 id="t-fuga">Fuga Futurista</h3><span class="badge badge--upd">Reformulado</span><span class="badge">Mini game</span></div>
+              <p id="d-fuga">Fuja da polícia em cinco faixas: bateu, é capturado. Um portal troca seu carro por barco e jato, e o mapa muda junto, da cidade à baía e ao céu, com curvas, subidas, pontes, rampas e túneis debaixo d'água.</p>
+              <ul class="facts" aria-label="Destaques"><li>Polícia na cola</li><li>Carro, barco e jato</li><li>Túnel debaixo d'água</li><li>Celular deitado</li></ul>
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
-          </div>
-        </div>
-
-        <div class="cat" id="cat-ferramentas" role="group" aria-labelledby="cat-ferramentas-t">
-          <h3 class="cat__t" id="cat-ferramentas-t">Ferramentas <span class="cat__n" aria-label="3 projetos">3</span></h3>
-          <div class="grid">
-          <a class="card" href="pomodoro-foco/index.html" style="--site:#bf3a22" aria-labelledby="t-pomo" aria-describedby="d-pomo">
-            <div class="card__media"><img src="pomodoro-foco/preview.png" alt="Prévia do Pomo: timer Pomodoro de foco com o tempo gigante no centro e o anel de progresso em vermelho-tomate" width="1440" height="900" fetchpriority="high" decoding="async"></div>
-            <div class="card__body">
-              <div class="card__top">
-                <h4 id="t-pomo">Pomo</h4>
-              </div>
-              <p id="d-pomo">Timer Pomodoro de foco com ciclos, pausas, tarefas e histórico do dia.</p>
-              <span class="dots" aria-hidden="true"><i style="--c:#eceff1"></i><i style="--c:#bf3a22"></i><i style="--c:#1c2226"></i></span>
-              <span class="go" aria-hidden="true">Abrir site <span>&rarr;</span></span>
-            </div>
-          </a>
-
-          <a class="card" href="calculadora-parcelamento/index.html" style="--site:#0a5c3a" aria-labelledby="t-quanto" aria-describedby="d-quanto">
-            <div class="card__media"><img src="calculadora-parcelamento/preview.png" alt="Prévia do Quanto Sai: calculadora de parcelamento com a parcela mensal em destaque e a rosca de principal e juros" width="1440" height="1080" loading="lazy" decoding="async"></div>
-            <div class="card__body">
-              <div class="card__top">
-                <h4 id="t-quanto">Quanto Sai</h4>
-              </div>
-              <p id="d-quanto">Calculadora de parcelamento com cálculo instantâneo, juros embutidos, comparação Price x SAC e gráfico principal x juros.</p>
-              <span class="dots" aria-hidden="true"><i style="--c:#0d1411"></i><i style="--c:#0a5c3a"></i><i style="--c:#c4260b"></i></span>
-              <span class="go" aria-hidden="true">Abrir site <span>&rarr;</span></span>
-            </div>
-          </a>
-
-          <a class="card" href="qr-code-dinamico/index.html" style="--site:#2de2e6" aria-labelledby="t-mudou" aria-describedby="d-mudou">
-            <div class="card__media"><img src="qr-code-dinamico/preview.png" alt="Prévia do Mudou: título Imprima uma vez, mude o destino depois e um QR Code ao lado" width="1440" height="900" loading="lazy" decoding="async"></div>
-            <div class="card__body">
-              <h4 id="t-mudou">Mudou</h4>
-              <p id="d-mudou">Gerador de QR que você pode mudar depois de imprimir, com edição de destino, personalização e download em PNG.</p>
-              <span class="dots" aria-hidden="true"><i style="--c:#0a1022"></i><i style="--c:#2de2e6"></i><i style="--c:#eef2ff"></i></span>
-              <span class="go" aria-hidden="true">Abrir site <span>&rarr;</span></span>
-            </div>
-          </a>
-          </div>
-        </div>
-
-        <div class="cat" id="cat-sites" role="group" aria-labelledby="cat-sites-t">
-          <h3 class="cat__t" id="cat-sites-t">Sites <span class="cat__n" aria-label="2 projetos">2</span></h3>
-          <div class="grid grid--2">
-          <a class="card" href="taproom-pedra-azul/index.html" style="--site:#f0a22e" aria-labelledby="t-taproom" aria-describedby="d-taproom">
-            <div class="card__media"><img src="taproom-pedra-azul/preview.png" alt="Prévia do Taproom Pedra Azul: copo de cerveja em tons de azul e o título Pedra Azul" width="1440" height="900" loading="lazy" decoding="async"></div>
-            <div class="card__body">
-              <h4 id="t-taproom">Taproom Pedra Azul</h4>
-              <p id="d-taproom">Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p>
-              <span class="dots" aria-hidden="true"><i style="--c:#0b2a33"></i><i style="--c:#f1e9d6"></i><i style="--c:#f0a22e"></i></span>
-              <span class="go" aria-hidden="true">Abrir site <span>&rarr;</span></span>
-            </div>
-          </a>
-
-          <a class="card" href="foto-de-bolso/index.html" style="--site:#1f3bff" aria-labelledby="t-foto" aria-describedby="d-foto">
-            <div class="card__media"><img src="foto-de-bolso/preview.png" alt="Prévia do Foto de Bolso: título em azul e amarelo e fotos tiradas com celular" width="1440" height="900" loading="lazy" decoding="async"></div>
-            <div class="card__body">
-              <h4 id="t-foto">Foto de Bolso</h4>
-              <p id="d-foto">Curso online de fotografia com celular, com quiz e antes/depois.</p>
-              <span class="dots" aria-hidden="true"><i style="--c:#1f3bff"></i><i style="--c:#e4ff3a"></i><i style="--c:#12131a"></i></span>
-              <span class="go" aria-hidden="true">Abrir site <span>&rarr;</span></span>
-            </div>
-          </a>
-          </div>
         </div>
       </section>
 
-      <!-- ===== FAIXA DE EVOLUÇÃO: do primeiro ao mais novo ===== -->
-      <section class="evo" id="evolucao" aria-labelledby="evo-titulo">
-        <h2 id="evo-titulo" class="h2">Como a série evoluiu</h2>
-        <p class="evo__sub">Do primeiro ao mais novo, em ordem. Cada passo traz algo que o anterior não tinha.</p>
-        <ol class="evo__track">
-          <li class="evo__step">
-            <span class="evo__n" aria-hidden="true">1</span>
-            <div class="evo__thumb"><img src="taproom-pedra-azul/preview.png" alt="" width="1440" height="900" loading="lazy" decoding="async"></div>
-            <div class="evo__txt">
-              <h3>Taproom Pedra Azul</h3>
-              <p>A base: uma landing com cardápio filtrável e reserva por WhatsApp.</p>
+      <!-- ============ II · FERRAMENTAS ============ -->
+      <section class="room" id="ferramentas" aria-labelledby="ferr-t" data-dim="1">
+        <header class="room__head reveal">
+          <p class="room__num" aria-hidden="true">II</p>
+          <div>
+            <h2 id="ferr-t">Ferramentas <span class="count" aria-label="3 projetos">3</span></h2>
+            <p class="room__verb">Para usar.</p>
+          </div>
+        </header>
+        <div class="grid grid--3">
+          <a class="card reveal" href="pomodoro-foco/index.html" aria-labelledby="t-pomo" aria-describedby="d-pomo" style="--c1:#ff7a5a;--c2:#bf3a22">
+            <div class="card__media"><img src="capas/pomo.svg" alt="Capa do Pomo: um anel de progresso vermelho-tomate em volta do tempo 25:00" width="1600" height="1000" loading="lazy" decoding="async"></div>
+            <div class="card__body">
+              <div class="card__top"><h3 id="t-pomo">Pomo</h3></div>
+              <p id="d-pomo">Timer Pomodoro de foco com ciclos, pausas, tarefas e histórico do dia.</p>
+              <span class="go" aria-hidden="true">Abrir <span>&rarr;</span></span>
             </div>
-          </li>
-          <li class="evo__step">
-            <span class="evo__n" aria-hidden="true">2</span>
-            <div class="evo__thumb"><img src="foto-de-bolso/preview.png" alt="" width="1440" height="900" loading="lazy" decoding="async"></div>
-            <div class="evo__txt">
-              <h3>Foto de Bolso</h3>
-              <p>Mais interação: quiz que indica o módulo e comparação antes e depois.</p>
+          </a>
+          <a class="card reveal" href="calculadora-parcelamento/index.html" aria-labelledby="t-quanto" aria-describedby="d-quanto" style="--c1:#3fd38b;--c2:#0a5c3a">
+            <div class="card__media"><img src="capas/quanto-sai.svg" alt="Capa do Quanto Sai: uma rosca de principal e juros ao lado de degraus de parcelas que crescem" width="1600" height="1000" loading="lazy" decoding="async"></div>
+            <div class="card__body">
+              <div class="card__top"><h3 id="t-quanto">Quanto Sai</h3></div>
+              <p id="d-quanto">Calculadora de parcelamento com cálculo instantâneo, juros embutidos, comparação Price x SAC e gráfico principal x juros.</p>
+              <span class="go" aria-hidden="true">Abrir <span>&rarr;</span></span>
             </div>
-          </li>
-          <li class="evo__step">
-            <span class="evo__n" aria-hidden="true">3</span>
-            <div class="evo__thumb"><img src="qr-code-dinamico/preview.png" alt="" width="1440" height="900" loading="lazy" decoding="async"></div>
-            <div class="evo__txt">
-              <h3>Mudou</h3>
-              <p>Vira ferramenta: gerador, histórico salvo no navegador e download em PNG.</p>
+          </a>
+          <a class="card reveal" href="qr-code-dinamico/index.html" aria-labelledby="t-mudou" aria-describedby="d-mudou" style="--c1:#2de2e6;--c2:#4a63ff">
+            <div class="card__media"><img src="capas/mudou.svg" alt="Capa do Mudou: um QR Code claro sobre fundo azul-noite, com duas setas que trocam o destino" width="1600" height="1000" loading="lazy" decoding="async"></div>
+            <div class="card__body">
+              <div class="card__top"><h3 id="t-mudou">Mudou</h3></div>
+              <p id="d-mudou">Gerador de QR que você pode mudar depois de imprimir, com edição de destino, personalização e download em PNG.</p>
+              <span class="go" aria-hidden="true">Abrir <span>&rarr;</span></span>
             </div>
-          </li>
-          <li class="evo__step">
-            <span class="evo__n" aria-hidden="true">4</span>
-            <div class="evo__thumb"><img src="calculadora-parcelamento/preview.png" alt="" width="1440" height="1080" loading="lazy" decoding="async"></div>
-            <div class="evo__txt">
-              <h3>Quanto Sai</h3>
-              <p>Conta na hora, dois modos de cálculo e contas conferidas por teste automático.</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- ============ III · SITES ============ -->
+      <section class="room" id="sites" aria-labelledby="sites-t" data-dim="2">
+        <header class="room__head reveal">
+          <p class="room__num" aria-hidden="true">III</p>
+          <div>
+            <h2 id="sites-t">Sites <span class="count" aria-label="2 projetos">2</span></h2>
+            <p class="room__verb">Para visitar.</p>
+          </div>
+        </header>
+        <div class="grid grid--2">
+          <a class="card reveal" href="taproom-pedra-azul/index.html" aria-labelledby="t-taproom" aria-describedby="d-taproom" style="--c1:#f0a22e;--c2:#12485a">
+            <div class="card__media"><img src="capas/taproom-pedra-azul.svg" alt="Capa do Taproom Pedra Azul: um copo de cerveja com espuma na frente de montanhas em azul-pedra" width="1600" height="1000" loading="lazy" decoding="async"></div>
+            <div class="card__body">
+              <div class="card__top"><h3 id="t-taproom">Taproom Pedra Azul</h3></div>
+              <p id="d-taproom">Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p>
+              <span class="go" aria-hidden="true">Visitar <span>&rarr;</span></span>
             </div>
-          </li>
-          <li class="evo__step">
-            <span class="evo__n" aria-hidden="true">5</span>
-            <div class="evo__thumb"><img src="pomodoro-foco/preview.png" alt="" width="1440" height="900" loading="lazy" decoding="async"></div>
-            <div class="evo__txt">
-              <h3>Pomo</h3>
-              <p>Timer de foco com ciclos, pausas e tarefas, tudo salvo no navegador.</p>
+          </a>
+          <a class="card reveal" href="foto-de-bolso/index.html" aria-labelledby="t-foto" aria-describedby="d-foto" style="--c1:#e4ff3a;--c2:#1f3bff">
+            <div class="card__media"><img src="capas/foto-de-bolso.svg" alt="Capa do Foto de Bolso: um celular azul com enquadramento de foto amarelo e fotos instantâneas ao redor" width="1600" height="1000" loading="lazy" decoding="async"></div>
+            <div class="card__body">
+              <div class="card__top"><h3 id="t-foto">Foto de Bolso</h3></div>
+              <p id="d-foto">Curso online de fotografia com celular, com quiz e antes/depois.</p>
+              <span class="go" aria-hidden="true">Visitar <span>&rarr;</span></span>
             </div>
-          </li>
-          <li class="evo__step">
-            <span class="evo__n" aria-hidden="true">6</span>
-            <div class="evo__thumb"><img src="mini-game-corrida-neon/preview.png" alt="" width="1440" height="900" loading="lazy" decoding="async"></div>
-            <div class="evo__txt">
-              <h3>Corrida Neon</h3>
-              <p>Primeiro mini game: pista pseudo-3D em canvas, recorde salvo e controles por teclado e toque.</p>
-            </div>
-          </li>
-          <li class="evo__step">
-            <span class="evo__n" aria-hidden="true">7</span>
-            <div class="evo__thumb"><img src="mini-game-mira-defesa-da-cidade/preview.png" alt="" width="1440" height="810" loading="lazy" decoding="async"></div>
-            <div class="evo__txt">
-              <h3>Mira: Defesa da Cidade</h3>
-              <p>Segundo mini game: tiro por clique ou toque, combo de precisão, EMP, chefão a cada 5 ondas e controles de celular dentro da tela.</p>
-            </div>
-          </li>
-          <li class="evo__step">
-            <span class="evo__n" aria-hidden="true">8</span>
-            <div class="evo__thumb"><img src="mini-game-torre-alta/preview.png" alt="" width="1440" height="810" loading="lazy" decoding="async"></div>
-            <div class="evo__txt">
-              <h3>Torre Alta <span class="evo__tag">Mais novo</span></h3>
-              <p>Terceiro mini game: empilhar andares ao entardecer, com perfeito, janelas que acendem, modo calmo e o primeiro jogo pensado para o celular em pé.</p>
-            </div>
-          </li>
+          </a>
+        </div>
+      </section>
+
+      <!-- ============ IV · TEMPO (a quarta dimensão: a evolução da série) ============ -->
+      <section class="room room--time" id="tempo" aria-labelledby="tempo-t" data-dim="3">
+        <header class="room__head reveal">
+          <p class="room__num" aria-hidden="true">IV</p>
+          <div>
+            <h2 id="tempo-t">Tempo</h2>
+            <p class="room__verb">A quarta dimensão: cada projeto é melhor que o anterior. Arraste pelo tempo.</p>
+          </div>
+        </header>
+
+        <div class="tl reveal" id="tl">
+          <div class="tl__stage" aria-hidden="true"><ol class="tl__stack" id="tl-stack"></ol></div>
+          <div class="tl__panel">
+            <label class="tl__label" for="tl-range"><span>Passo</span> <output id="tl-out" for="tl-range" aria-live="polite">8 de 8: Torre Alta</output></label>
+            <input class="tl__range" id="tl-range" type="range" min="1" max="8" step="1" value="8" aria-valuetext="Passo 8 de 8: Torre Alta">
+            <div class="tl__ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+            <p class="tl__text" id="tl-text"></p>
+            <a class="btn tl__open" id="tl-open" href="mini-game-torre-alta/index.html">Abrir Torre Alta</a>
+          </div>
+        </div>
+
+        <!-- a mesma linha do tempo em lista: é o que aparece sem JavaScript, e o que o leitor de tela encontra -->
+        <ol class="tl__list" id="tl-list">
+          <li data-img="taproom-pedra-azul/preview.png" data-w="1440" data-h="900" data-href="taproom-pedra-azul/index.html"><strong>Taproom Pedra Azul.</strong> A base: uma landing com cardápio filtrável e reserva por WhatsApp.</li>
+          <li data-img="foto-de-bolso/preview.png" data-w="1440" data-h="900" data-href="foto-de-bolso/index.html"><strong>Foto de Bolso.</strong> Mais interação: quiz que indica o módulo e comparação antes e depois.</li>
+          <li data-img="qr-code-dinamico/preview.png" data-w="1440" data-h="900" data-href="qr-code-dinamico/index.html"><strong>Mudou.</strong> Vira ferramenta: gerador, histórico salvo no navegador e download em PNG.</li>
+          <li data-img="calculadora-parcelamento/preview.png" data-w="1440" data-h="1080" data-href="calculadora-parcelamento/index.html"><strong>Quanto Sai.</strong> Conta na hora, dois modos de cálculo e contas conferidas por teste automático.</li>
+          <li data-img="pomodoro-foco/preview.png" data-w="1440" data-h="1000" data-href="pomodoro-foco/index.html"><strong>Pomo.</strong> Timer de foco com ciclos, pausas e tarefas, tudo salvo no navegador.</li>
+          <li data-img="mini-game-corrida-neon/preview.png" data-w="1440" data-h="900" data-href="mini-game-corrida-neon/index.html"><strong>Fuga Futurista.</strong> Primeiro mini game, agora com polícia na cola, veículos que trocam por portais e mapa que muda: cidade, baía e céu.</li>
+          <li data-img="mini-game-mira-defesa-da-cidade/preview.png" data-w="1440" data-h="810" data-href="mini-game-mira-defesa-da-cidade/index.html"><strong>Mira: Defesa da Cidade.</strong> Tiro por clique ou toque, combo de precisão, EMP, chefão a cada 5 ondas e controles de celular dentro da tela.</li>
+          <li data-img="mini-game-torre-alta/preview.png" data-w="1440" data-h="810" data-href="mini-game-torre-alta/index.html"><strong>Torre Alta.</strong> Empilhar andares ao entardecer, com perfeito, janelas que acendem, modo calmo e o primeiro jogo pensado para o celular em pé.</li>
         </ol>
       </section>
-    </main>
+    </div>
+  </main>
 
-    <footer>
-      <p>Fotos via Unsplash: Katja Rooke e Dan Gold (Taproom Pedra Azul); Sibel Kusdemir, Jimmy Woo, Simone Hutsch e outros autores (Foto de Bolso). Links completos nos <a href="README.md">READMEs</a> e no rodapé de cada site.</p>
-    </footer>
-  </div>
+  <footer class="foot">
+    <div class="wrap">
+      <p class="foot__line">Você está dentro do corredor. A saída é a porta que você abrir.</p>
+      <p>Fotos via Unsplash: Katja Rooke e Dan Gold (Taproom Pedra Azul); Sibel Kusdemir, Jimmy Woo, Simone Hutsch e outros autores (Foto de Bolso). Links completos nos <a href="README.md">READMEs</a> e no rodapé de cada site. Inspirações de linguagem, nunca de imagem: corredores simétricos, universos paralelos e o tempo como dimensão.</p>
+      <p><a href="#topo">Voltar ao início</a></p>
+    </div>
+  </footer>
+
+  <script src="vitrine.js"></script>
 </body>
 </html>

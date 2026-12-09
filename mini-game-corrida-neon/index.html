@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Corrida Neon — mini game</title>
-  <meta name="description" content="Mini game de navegador: cinco faixas, carros no tráfego, nitro que enche com losangos e ultrapassagens, e uma corrida que vai do dia à noite e à chuva. Teclado, toque e tela cheia. HTML, CSS e JavaScript puros.">
+  <title>Fuga Futurista — mini game</title>
+  <meta name="description" content="Mini game de navegador: fuja da polícia em cinco faixas, por cidade, baía e céu. Desvie do tráfego, pegue rampas, atravesse pontes e túneis debaixo d'água e cruze portais que trocam seu carro por barco e jato. Teclado, toque e tela cheia. HTML, CSS e JavaScript puros.">
   <meta name="theme-color" content="#050a14">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050a14'/%3E%3Cpath d='M9 24l5-16h4l5 16' fill='none' stroke='%233dffd4' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,15 +18,15 @@
   <div class="wrap">
     <header class="top">
       <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
-      <h1>Corrida Neon</h1>
-      <p class="lead">Cinco faixas, tráfego, curvas, nitro e ultrapassagens. A corrida começa de dia, escurece, pega chuva e não acaba: o nível sobe e a velocidade também.</p>
+      <h1>Fuga Futurista</h1>
+      <p class="lead">A polícia está atrás de você. Cinco faixas, curvas, subidas, pontes e túneis debaixo d'água. A cada três níveis um portal troca seu carro por barco e jato, e o mapa muda junto.</p>
     </header>
 
     <main id="jogo" tabindex="-1">
       <h2 class="sr">Jogo</h2>
 
       <div class="stage" id="palco">
-        <canvas id="tela" role="img" aria-label="Área do jogo Corrida Neon: uma pista de cinco faixas com barreiras e carros vindo na sua direção. Controles: setas esquerda e direita, ou A e D, trocam de faixa. Shift, seta para cima ou W usam o nitro. Espaço começa e pausa. F liga a tela cheia."></canvas>
+        <canvas id="tela" role="img" aria-label="Área do jogo Fuga Futurista: uma pista de cinco faixas com barreiras e outros veículos vindo na sua direção e uma viatura da polícia atrás de você. Controles: setas esquerda e direita, ou A e D, trocam de faixa. Shift, seta para cima ou W usam o nitro. Espaço começa e pausa. F liga a tela cheia."></canvas>
 
         <div class="hud" role="group" aria-label="Placar">
           <div class="hud__main">
@@ -36,6 +36,7 @@
           </div>
           <div class="hud__chips">
             <span class="hud__chip"><span class="hud__label">Nível</span> <b id="nivel">1</b> <span class="hud__phase" id="fase">Dia</span></span>
+            <span class="hud__chip"><span class="hud__label">Losangos</span> <b id="gemas">0</b></span>
             <span class="hud__chip hud__chip--rec"><span class="hud__label">Recorde</span> <b id="recorde">0</b></span>
           </div>
         </div>
@@ -73,13 +74,13 @@
         <p class="sr" id="nitro-ajuda">Segure o botão com o mouse ou o dedo para acelerar e dobrar os pontos. Com o teclado, Enter ou Espaço neste botão liga e desliga o nitro; Shift, seta para cima ou W seguram o nitro de qualquer lugar.</p>
 
         <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
-          <h2 id="ov-inicio-t">Pronto para correr?</h2>
-          <p class="overlay__lead">Cinco faixas, uma sempre livre. Passe pelos carros, junte losangos e use o nitro. A corrida escurece e pega chuva.</p>
+          <h2 id="ov-inicio-t">Pronto para fugir?</h2>
+          <p class="overlay__lead">A polícia está atrás de você: bateu, é capturado. Cinco faixas, uma sempre livre. Passe pelos outros veículos, junte losangos e use o nitro. Os portais trocam seu carro por barco e jato.</p>
           <p class="overlay__keys overlay__keys--kb">Teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> seguram o nitro, <kbd>Espaço</kbd> começa e pausa, <kbd>F</kbd> tela cheia.</p>
           <p class="overlay__keys overlay__keys--touch">No toque: botões de direção à esquerda, nitro à direita (segure). Também dá para deslizar.</p>
           <p class="overlay__record" id="inicio-recorde" hidden></p>
           <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores, clarões e rastros de velocidade.</p>
-          <button type="button" class="btn btn--main" id="btn-iniciar">Começar corrida</button>
+          <button type="button" class="btn btn--main" id="btn-iniciar">Começar a fuga</button>
           <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
         </section>
 
@@ -93,17 +94,19 @@
         </section>
 
         <section class="overlay" id="ov-fim" aria-labelledby="ov-fim-t" hidden>
-          <h2 id="ov-fim-t">Fim da corrida</h2>
+          <h2 id="ov-fim-t">Capturado pela polícia</h2>
           <p class="overlay__score">Você fez <strong id="fim-pontos">0</strong> pontos</p>
           <p class="overlay__record" id="fim-recorde"></p>
           <p class="overlay__detail" id="fim-detalhes"></p>
-          <button type="button" class="btn btn--main" id="btn-reiniciar">Correr de novo</button>
+          <button type="button" class="btn btn--main" id="btn-reiniciar">Fugir de novo</button>
           <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
         </section>
 
         <div class="opts" id="opts" role="group" aria-label="Opções">
+          <p class="opts__status" id="som-status" role="status"></p>
           <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
           <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
+          <button type="button" class="chip" id="opt-teste">Testar som</button>
           <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
         </div>
       </div>
@@ -114,24 +117,27 @@
     <section class="info" aria-labelledby="info-t">
       <h2 id="info-t">Como funciona</h2>
       <ul class="info__list">
-        <li><strong>Cinco faixas:</strong> toda fileira deixa pelo menos uma faixa livre, e ela fica a no máximo uma faixa da livre da fileira anterior.</li>
-        <li><strong>Barreira coral listrada:</strong> bateu, acabou.</li>
-        <li><strong>Outros carros (táxi, SUV, esportivo e hatch):</strong> andam na pista um pouco mais devagar que você. Também acabam a corrida se baterem.</li>
-        <li><strong>Carros que trocam de faixa:</strong> de vez em quando um carro pisca a seta (lanterna e uma seta âmbar ao lado) por cerca de um segundo e então passa para a faixa vizinha. Enquanto a seta pisca, trate as duas faixas como ocupadas. O jogo só deixa o carro trocar se sobrar tempo e se a fileira continuar com saída; em velocidade muito alta quase nenhum carro troca. Com efeitos reduzidos a seta fica acesa, sem piscar.</li>
-        <li><strong>Ultrapassagem:</strong> passou colado num carro (a até uma faixa de distância) logo depois de trocar de faixa? Vale 30 pontos, encadeia até x4 em 5 segundos e enche 10% do nitro. Ficar parado ao lado do tráfego não paga.</li>
-        <li><strong>Losango âmbar:</strong> vale 50 pontos, multiplica em sequência (até x5) e enche 40% do nitro.</li>
+        <li><strong>A polícia:</strong> uma viatura vem atrás de você o tempo todo. Bateu, ela fecha a frente, dois reforços entram pelos lados e a fuga acaba em "capturado". Com o nitro você ganha distância.</li>
+        <li><strong>Cinco faixas:</strong> toda fileira deixa pelo menos uma faixa livre, e ela fica a no máximo uma faixa da livre da fileira anterior. Trechos de "funil" (duas faixas abertas) e "zigue-zague" (a saída anda de lado) seguem a mesma regra.</li>
+        <li><strong>Barreira coral:</strong> bateu, acabou. Na Baía ela vira uma fila de boias; no Céu, um painel de energia.</li>
+        <li><strong>Outros veículos:</strong> carros, barcos e jatos andam um pouco mais devagar que você, também acabam a fuga se baterem e, de vez em quando, dão seta e trocam de faixa (até duas vezes). Enquanto a seta pisca, trate as duas faixas como ocupadas. O jogo só deixa o veículo trocar se sobrar tempo e se a fileira continuar com saída. Com efeitos reduzidos a seta fica acesa, sem piscar.</li>
+        <li><strong>Portais e veículos:</strong> a cada três níveis o portal violeta troca seu veículo e o mapa: carro na Cidade (níveis 1 a 3), barco na Baía (4 a 6), jato no Céu (7 a 9), e volta ao carro. A polícia troca junto.</li>
+        <li><strong>O mapa:</strong> a pista tem curvas, subidas e descidas (só visuais: a lógica continua em faixas). Prédios em 3D leve dos dois lados, pontes sobre a água, arcos e anéis de luz, e túneis debaixo d'água.</li>
+        <li><strong>Rampa:</strong> a cunha amarela numa faixa livre dá um salto de quase um segundo, 40 pontos e um pouco de nitro. Não é obstáculo, e as batidas continuam valendo no ar.</li>
+        <li><strong>Ultrapassagem:</strong> passou colado num veículo (a até uma faixa de distância) logo depois de trocar de faixa? Vale 30 pontos, encadeia até x4 em 5 segundos e enche 10% do nitro. Ficar parado ao lado do tráfego não paga.</li>
+        <li><strong>Losango âmbar:</strong> vale 50 pontos, multiplica em sequência (até x5) e enche 40% do nitro. Os avisos de pontos aparecem numa coluna pequena à esquerda, nunca no meio da pista.</li>
         <li><strong>Raspão:</strong> escapar de uma barreira no último instante vale 25 pontos e um pouco de nitro.</li>
         <li><strong>Nitro:</strong> acelera e dobra os pontos da distância enquanto durar. Barra cheia dura cerca de 3 segundos.</li>
-        <li><strong>Dia, noite e chuva:</strong> a cada nível a luz muda (dia, entardecer, noite, amanhecer). À noite os faróis acendem e o feixe de luz acompanha a pista, inclusive nas curvas (que são só visuais: a pista continua sendo cinco faixas). Na chuva a pista fica molhada e o carro derrapa mais; um aviso na tela chega antes, e as fileiras ganham mais espaço.</li>
-        <li><strong>Checkpoint:</strong> o portal de cada nível dá 20% de nitro.</li>
-        <li><strong>Nível:</strong> sobe a cada 1.500 pontos. A pista fica mais rápida e as fileiras mais apertadas, sempre com uma faixa livre.</li>
-        <li><strong>Modo calmo:</strong> velocidade menor, no máximo três faixas bloqueadas por fileira e mais espaço entre elas. Já vem ligado se o seu aparelho pede menos movimento.</li>
-        <li><strong>Recorde:</strong> fica salvo só neste navegador. Nada é enviado a servidor.</li>
+        <li><strong>Dia, noite e chuva:</strong> a cada nível a luz muda (dia, entardecer, noite, amanhecer). À noite os faróis acendem e o feixe acompanha a pista. Na chuva a pista fica molhada e o veículo derrapa mais; um aviso chega antes, e as fileiras ganham mais espaço.</li>
+        <li><strong>Checkpoint e nível:</strong> o portal de cada nível dá 20% de nitro. O nível sobe a cada 2.100 pontos (eram 1.500): a pista fica mais rápida e as fileiras mais apertadas, sempre com uma faixa livre.</li>
+        <li><strong>Modo calmo:</strong> velocidade menor, no máximo três faixas bloqueadas por fileira, sem funil nem zigue-zague e subidas mais suaves. Já vem ligado se o seu aparelho pede menos movimento.</li>
+        <li><strong>Som:</strong> gerado por código. No celular, se não sair som, aperte "Testar som" e confira se o aparelho não está no modo silencioso (no iPhone, o interruptor lateral cala o jogo).</li>
+        <li><strong>Recorde:</strong> fica salvo só neste navegador (o mesmo do Corrida Neon). Nada é enviado a servidor.</li>
       </ul>
     </section>
 
     <footer>
-      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. A ideia de dia que escurece e chuva vem do gênero das corridas arcade, sem copiar arte nem música de nenhum jogo. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado.</p>
+      <p>Mini game de portfólio (antes chamado Corrida Neon). Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. A ideia de fuga, dia que escurece e chuva vem do gênero das corridas arcade, sem copiar arte nem música de nenhum jogo. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado.</p>
     </footer>
   </div>
 
@@ -149,7 +155,7 @@
         <svg class="gate__arrow" viewBox="0 0 120 40" focusable="false"><path d="M16 30c20-26 68-26 88 0M96 18l10 12-14 4" fill="none" stroke="#ffc933" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <h2 id="gate-t">Vire o celular</h2>
-      <p>O Corrida Neon se joga deitado: direção à esquerda, nitro à direita. A corrida está pausada.</p>
+      <p>A Fuga Futurista se joga deitado: direção à esquerda, nitro à direita. A fuga está pausada.</p>
       <button type="button" class="btn" id="btn-gate-retrato">Jogar em pé mesmo assim</button>
       <p class="gate__tip">Se a tela não gira, desligue o bloqueio de rotação do aparelho.</p>
     </div>
