@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portfolio Sites</title>
-  <meta name="description" content="Sete projetos em HTML, CSS e JavaScript puros, um por dia: Mira Neon (mini game de tiro), Corrida Neon (mini game), Pomo, Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
+  <meta name="description" content="Oito projetos em HTML, CSS e JavaScript puros, um por dia: Torre Alta (mini game de empilhar andares), Mira: Defesa da Cidade (mini game de tiro), Corrida Neon (mini game), Pomo, Quanto Sai, Mudou, Taproom Pedra Azul e Foto de Bolso.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M9 23V9h6a4 4 0 010 8H9M17 17l6 6' fill='none' stroke='%23ff3b30' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -209,7 +209,7 @@
     <header>
       <p class="eyebrow">Portfólio em evolução — um projeto novo por dia</p>
       <h1>Portfolio Sites</h1>
-      <p class="lead">Sete projetos em HTML, CSS e JavaScript puros, um por dia: cinco sites e dois mini games jogáveis. Cada um tem identidade visual própria e é melhor que o anterior.</p>
+      <p class="lead">Oito projetos em HTML, CSS e JavaScript puros, um por dia: cinco sites e três mini games jogáveis. Cada um tem identidade visual própria e é melhor que o anterior.</p>
       <div class="about">
         <h2>Sobre mim</h2>
         <p>Sou o Henrique, de Cuiabá-MT. Estudo Tecnologia da Informação e construo sites, ferramentas e sistemas com agentes de IA. Aqui você pode abrir, testar e jogar cada projeto, do primeiro ao mais novo.</p>
@@ -224,24 +224,40 @@
            Textos de Taproom e Foto de Bolso: idênticos aos da vitrine original.
            Textos de Quanto Sai e Mudou: os mesmos da rodada anterior (reconstruídos; conferir com a versão publicada). -->
       <section class="sites" id="sites" aria-labelledby="sites-titulo">
-        <h2 id="sites-titulo" class="h2">Os sete projetos</h2>
+        <h2 id="sites-titulo" class="h2">Os oito projetos</h2>
 
         <div class="cat" id="cat-jogos" role="group" aria-labelledby="cat-jogos-t">
-          <h3 class="cat__t" id="cat-jogos-t">Jogos <span class="cat__n" aria-label="2 projetos">2</span></h3>
+          <h3 class="cat__t" id="cat-jogos-t">Jogos <span class="cat__n" aria-label="3 projetos">3</span></h3>
           <div class="grid grid--jogos">
-          <a class="card card--feature" href="mini-game-mira-neon/index.html" style="--site:#19f0ff" aria-labelledby="t-mira" aria-describedby="b-mira d-mira">
-            <div class="card__media"><img src="mini-game-mira-neon/preview.png" alt="Prévia do Mira Neon: uma cidade neon à noite com um sol listrado ao fundo, drones magenta descendo do céu, uma mira ciano e o placar com pontos, onda e vida da cidade no canto" width="1440" height="810" fetchpriority="high" decoding="async"></div>
+          <a class="card card--feature" href="mini-game-torre-alta/index.html" style="--site:#b84a24" aria-labelledby="t-torre" aria-describedby="b-torre d-torre">
+            <div class="card__media"><img src="mini-game-torre-alta/preview.png" alt="Prévia do Torre Alta: um prédio de andares coloridos com janelas acesas sendo erguido ao entardecer, um guindaste laranja segurando o próximo andar, o sol baixo atrás e o placar com andares, pontos e recorde no canto" width="1440" height="810" fetchpriority="high" decoding="async"></div>
             <div class="card__body">
               <div class="card__top">
-                <h4 id="t-mira">Mira Neon</h4>
-                <span class="badge" id="b-mira">Novo</span>
+                <h4 id="t-torre">Torre Alta</h4>
+                <span class="badge" id="b-torre">Novo</span>
                 <span class="badge badge--alt">Mini game</span>
               </div>
-              <p id="d-mira">Defesa da cidade contra drones neon: mire e atire com um clique ou toque, encadeie acertos no combo de precisão, use o EMP para limpar a tela e derrube um chefão a cada 5 ondas.</p>
+              <p id="d-torre">Empilhe andares pendurados num guindaste: solte na hora certa, o que sobra cai e a torre afina. Alinhamento perfeito dá bônus e devolve largura, o sol se põe conforme você sobe. Funciona em pé no celular.</p>
+              <ul class="facts" aria-label="Destaques">
+                <li>Perfeito com bônus</li><li>Janelas que acendem</li><li>Celular em pé</li><li>Modo calmo</li>
+              </ul>
+              <span class="dots" aria-hidden="true"><i style="--c:#f4eadc"></i><i style="--c:#b84a24"></i><i style="--c:#f2b35e"></i></span>
+              <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
+            </div>
+          </a>
+
+          <a class="card card--wide" href="mini-game-mira-defesa-da-cidade/index.html" style="--site:#ffb347" aria-labelledby="t-mira" aria-describedby="d-mira">
+            <div class="card__media"><img src="mini-game-mira-defesa-da-cidade/preview.png" alt="Prévia do Mira: Defesa da Cidade: uma cidade em tons de grafite ao entardecer, com o sol baixo atrás dos prédios, drones de metal descendo do céu, uma mira clara e o placar com pontos, onda e vida da cidade no canto" width="1440" height="810" loading="lazy" decoding="async"></div>
+            <div class="card__body">
+              <div class="card__top">
+                <h4 id="t-mira">Mira: Defesa da Cidade</h4>
+                <span class="badge badge--alt">Mini game</span>
+              </div>
+              <p id="d-mira">Defesa da cidade ao entardecer contra drones de metal: mire e atire com um clique ou toque, encadeie acertos no combo de precisão, use o EMP para limpar a tela e derrube um chefão a cada 5 ondas.</p>
               <ul class="facts" aria-label="Destaques">
                 <li>Combo de precisão</li><li>EMP</li><li>Chefão a cada 5 ondas</li><li>Tela cheia</li>
               </ul>
-              <span class="dots" aria-hidden="true"><i style="--c:#07040f"></i><i style="--c:#19f0ff"></i><i style="--c:#ff2bd6"></i></span>
+              <span class="dots" aria-hidden="true"><i style="--c:#141116"></i><i style="--c:#ffb347"></i><i style="--c:#e0643a"></i></span>
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
@@ -381,10 +397,18 @@
           </li>
           <li class="evo__step">
             <span class="evo__n" aria-hidden="true">7</span>
-            <div class="evo__thumb"><img src="mini-game-mira-neon/preview.png" alt="" width="1440" height="810" loading="lazy" decoding="async"></div>
+            <div class="evo__thumb"><img src="mini-game-mira-defesa-da-cidade/preview.png" alt="" width="1440" height="810" loading="lazy" decoding="async"></div>
             <div class="evo__txt">
-              <h3>Mira Neon <span class="evo__tag">Mais novo</span></h3>
+              <h3>Mira: Defesa da Cidade</h3>
               <p>Segundo mini game: tiro por clique ou toque, combo de precisão, EMP, chefão a cada 5 ondas e controles de celular dentro da tela.</p>
+            </div>
+          </li>
+          <li class="evo__step">
+            <span class="evo__n" aria-hidden="true">8</span>
+            <div class="evo__thumb"><img src="mini-game-torre-alta/preview.png" alt="" width="1440" height="810" loading="lazy" decoding="async"></div>
+            <div class="evo__txt">
+              <h3>Torre Alta <span class="evo__tag">Mais novo</span></h3>
+              <p>Terceiro mini game: empilhar andares ao entardecer, com perfeito, janelas que acendem, modo calmo e o primeiro jogo pensado para o celular em pé.</p>
             </div>
           </li>
         </ol>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Torre Alta — mini game de empilhar andares</title>
+  <meta name="description" content="Mini game de empilhar andares no navegador: solte cada bloco sobre o anterior, o que sobra cai e a torre afina. Alinhamento perfeito dá bônus e devolve largura. Entardecer, janelas que acendem, recorde salvo, mobile em pé. HTML, CSS e JavaScript puros.">
+  <meta name="theme-color" content="#2a1f33">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a1f33'/%3E%3Crect x='10' y='20' width='12' height='6' fill='%23d98b64'/%3E%3Crect x='11' y='14' width='10' height='6' fill='%23e3c29a'/%3E%3Crect x='12' y='8' width='8' height='6' fill='%23c4552d'/%3E%3Crect x='14' y='16' width='2' height='2' fill='%23ffd28a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#jogo">Pular para o jogo</a>
+
+  <div class="wrap">
+    <header class="top">
+      <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
+      <h1>Torre Alta</h1>
+      <p class="lead">Solte cada andar bem em cima do anterior e suba a torre até o céu escurecer. O que sobra cai, e a torre fica mais fina.</p>
+    </header>
+
+    <main id="jogo" tabindex="-1">
+      <h2 class="sr">Jogo</h2>
+
+      <div class="stage" id="palco">
+        <canvas id="tela" role="img" aria-label="Área do jogo Torre Alta: um prédio em construção ao entardecer, com um guindaste no alto balançando o próximo andar de um lado para o outro. Clique, toque na tela ou aperte Espaço para soltar o andar sobre a torre. P ou Esc pausam, F liga a tela cheia."></canvas>
+
+        <div class="hud" role="group" aria-label="Placar">
+          <div class="hud__main">
+            <span class="hud__label">Andares</span>
+            <span class="hud__score" id="andares">0</span>
+          </div>
+          <div class="hud__chips">
+            <span class="hud__chip"><span class="hud__label">Pontos</span> <b id="pontos">0</b></span>
+            <span class="hud__chip hud__chip--rec"><span class="hud__label">Recorde</span> <b id="recorde">0</b></span>
+            <span class="hud__chip hud__chip--seq" id="seq-chip" hidden><span class="hud__label">Sequência</span> <b id="seq">0</b></span>
+          </div>
+        </div>
+
+        <div class="topbtns">
+          <button type="button" class="icon-btn" id="btn-mudo" aria-pressed="false" aria-label="Silenciar o som">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-on" d="M4 9v6h4l5 4V5L8 9H4zM16 9.5a4 4 0 010 5M18.5 7a7.5 7.5 0 010 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="ic-off" d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-pausa" aria-label="Pausar" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-pause" d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path class="ic-play" d="M8 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-tela" aria-pressed="false" aria-label="Tela cheia" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ic-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="ic-exit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <p class="hint" id="dica" aria-hidden="true"><span class="hint__touch">Toque na tela para soltar</span><span class="hint__kb">Clique ou aperte Espaço para soltar</span></p>
+
+        <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
+          <h2 id="ov-inicio-t">Suba a torre</h2>
+          <p class="overlay__lead">O guindaste balança um andar de um lado para o outro. Solte na hora certa: o que passar da borda cai, e o próximo andar nasce mais estreito. Acerte em cheio para ganhar bônus e recuperar largura.</p>
+          <p class="overlay__keys overlay__keys--kb">Clique na tela ou aperte <kbd>Espaço</kbd> para soltar. <kbd>P</kbd> pausa, <kbd>F</kbd> liga a tela cheia, <kbd>M</kbd> silencia.</p>
+          <p class="overlay__keys overlay__keys--touch">Toque em qualquer ponto da tela para soltar o andar.</p>
+          <p class="overlay__record" id="inicio-recorde" hidden></p>
+          <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores e partículas.</p>
+          <button type="button" class="btn btn--main" id="btn-iniciar">Começar a construir</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+        </section>
+
+        <section class="overlay" id="ov-pausa" aria-labelledby="ov-pausa-t" hidden>
+          <h2 id="ov-pausa-t">Obra pausada</h2>
+          <p id="pausa-motivo" hidden></p>
+          <p class="overlay__score" id="pausa-detalhes"></p>
+          <p class="overlay__lead">Sua torre está guardada. Ao continuar, uma contagem de 3 segundos dá tempo de se preparar.</p>
+          <button type="button" class="btn btn--main" id="btn-continuar">Continuar</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+        </section>
+
+        <section class="overlay" id="ov-fim" aria-labelledby="ov-fim-t" hidden>
+          <h2 id="ov-fim-t">A torre parou</h2>
+          <p class="overlay__score">Você chegou a <strong id="fim-andares">0</strong> andares</p>
+          <p class="overlay__record" id="fim-recorde"></p>
+          <dl class="stats" id="fim-stats">
+            <div><dt>Pontos</dt><dd id="fim-pontos">0</dd></div>
+            <div><dt>Perfeitos</dt><dd id="fim-perfeitos">0</dd></div>
+            <div><dt>Maior sequência</dt><dd id="fim-seq">0</dd></div>
+          </dl>
+          <button type="button" class="btn btn--main" id="btn-reiniciar">Jogar de novo</button>
+          <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
+        </section>
+
+        <div class="opts" id="opts" role="group" aria-label="Opções">
+          <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
+          <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
+          <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
+        </div>
+      </div>
+
+      <p class="sr" id="anuncio" role="status" aria-live="polite"></p>
+    </main>
+
+    <section class="info" aria-labelledby="info-t">
+      <h2 id="info-t">Como funciona</h2>
+      <ul class="info__list">
+        <li><strong>Soltar:</strong> o andar desliza de um lado a outro pendurado no guindaste. Clique, toque na tela ou aperte Espaço para soltar. As linhas pontilhadas mostram onde estão as bordas do andar de baixo.</li>
+        <li><strong>O que sobra cai:</strong> só a parte que apoia no andar de baixo fica. O pedaço que passou da borda despenca e o próximo andar nasce com a largura que sobrou.</li>
+        <li><strong>Perfeito:</strong> soltou quase exatamente em cima? O andar encaixa, vale bônus que cresce a cada perfeito seguido e recupera um pouco de largura (até a largura inicial).</li>
+        <li><strong>Fim:</strong> se o andar não encostar no de baixo, ele cai inteiro e a obra termina. Seu melhor resultado fica salvo só neste navegador.</li>
+        <li><strong>Velocidade:</strong> quanto mais alto, mais rápido o guindaste balança, até um limite. O céu escurece conforme você sobe e o sol se põe.</li>
+        <li><strong>Pontos:</strong> 10 por andar, mais o bônus de cada perfeito (25 vezes a sequência, até 5 vezes).</li>
+        <li><strong>Modo calmo:</strong> guindaste mais lento, perfeito mais fácil de acertar e mais largura recuperada. Já vem ligado se o seu aparelho pede menos movimento.</li>
+        <li><strong>Efeitos reduzidos:</strong> sem tremor, sem peças girando, menos poeira e nuvens paradas. Também ligam sozinhos com a preferência de movimento reduzido do sistema.</li>
+        <li><strong>Celular:</strong> funciona em pé, com o toque em qualquer ponto da tela. Pausa sozinho se você trocar de aba ou sair da tela cheia.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca, sem fonte externa e sem direitos de terceiros. O som é gerado por código (Web Audio) e pode ser desligado. O recorde fica só neste navegador; nada é enviado a servidor.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -3,13 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mira Neon — mini game de tiro</title>
-  <meta name="description" content="Mini game de tiro no navegador: drones neon invadem a cidade à noite e você defende com um clique ou toque. Combo de precisão, EMP que limpa a tela, chefão a cada 5 ondas e recorde salvo. HTML, CSS e JavaScript puros.">
-  <meta name="theme-color" content="#07040f">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307040f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2319f0ff' stroke-width='3'/%3E%3Cpath d='M16 3v7M16 22v7M3 16h7M22 16h7' stroke='%23ff2bd6' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <title>Mira: Defesa da Cidade — mini game de tiro</title>
+  <meta name="description" content="Mini game de tiro no navegador: drones de metal invadem a cidade ao entardecer e você defende com um clique ou toque. Combo de precisão, EMP que limpa a tela, chefão a cada 5 ondas e recorde salvo. HTML, CSS e JavaScript puros.">
+  <meta name="theme-color" content="#141116">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141116'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffb347' stroke-width='3'/%3E%3Cpath d='M16 3v7M16 22v7M3 16h7M22 16h7' stroke='%23ff7a45' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,15 +15,15 @@
   <div class="wrap">
     <header class="top">
       <a class="back" href="../index.html">&larr; Voltar à vitrine</a>
-      <h1>Mira Neon</h1>
-      <p class="lead">Drones neon invadem a cidade à noite. Mire, toque e defenda: cada acerto seguido vale mais, e a cada 5 ondas chega um chefão.</p>
+      <h1>Mira: Defesa da Cidade</h1>
+      <p class="lead">Drones de metal invadem a cidade ao entardecer. Mire, toque e defenda: cada acerto seguido vale mais, e a cada 5 ondas chega um chefão.</p>
     </header>
 
     <main id="jogo" tabindex="-1">
       <h2 class="sr">Jogo</h2>
 
       <div class="stage" id="palco">
-        <canvas id="tela" role="img" aria-label="Área do jogo Mira Neon: a silhueta de uma cidade à noite e drones neon descendo do céu. Clique ou toque num drone para atirar. Com o teclado, as setas ou W A S D movem a mira, Z ou Enter atiram, Espaço dispara o EMP, R recarrega, P pausa e F liga a tela cheia."></canvas>
+        <canvas id="tela" role="img" aria-label="Área do jogo Mira: Defesa da Cidade: a silhueta de uma cidade ao entardecer e drones de metal descendo do céu. Clique ou toque num drone para atirar. Com o teclado, as setas ou W A S D movem a mira, Z ou Enter atiram, Espaço dispara o EMP, R recarrega, P pausa e F liga a tela cheia."></canvas>
 
         <div class="hud" role="group" aria-label="Placar">
           <div class="hud__main">
@@ -69,7 +66,7 @@
 
         <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
           <h2 id="ov-inicio-t">Defenda a cidade</h2>
-          <p class="overlay__lead">Drones neon descem do céu. Mire e atire antes que cruzem a linha de defesa. Acerto seguido multiplica os pontos; errar quebra o combo.</p>
+          <p class="overlay__lead">Drones de metal descem do céu. Mire e atire antes que cruzem a linha de defesa. Acerto seguido multiplica os pontos; errar quebra o combo.</p>
           <p class="overlay__keys overlay__keys--kb">Mouse: clique para atirar. Teclado: <kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> movem a mira, <kbd>Z</kbd> atira, <kbd>Espaço</kbd> EMP, <kbd>R</kbd> recarrega, <kbd>P</kbd> pausa, <kbd>F</kbd> tela cheia.</p>
           <p class="overlay__keys overlay__keys--touch">No toque: toque direto no drone para atirar. Botão de recarga à esquerda, EMP à direita quando a barra enche.</p>
           <p class="overlay__record" id="inicio-recorde" hidden></p>
@@ -116,10 +113,10 @@
       <h2 id="info-t">Como funciona</h2>
       <ul class="info__list">
         <li><strong>Mirar e atirar:</strong> a mira segue o mouse ou o dedo. Clique ou toque no drone. O tiro é instantâneo, sem gatilho preso.</li>
-        <li><strong>Drone comum (magenta):</strong> desce em linha reta e tira 10% da cidade se cruzar a linha de defesa.</li>
-        <li><strong>Drone rápido (laranja, pequeno):</strong> zigue-zague veloz, vale mais pontos e tira 8%. A partir da onda 2.</li>
-        <li><strong>Drone blindado (azul, hexágono):</strong> aguenta 3 tiros, o escudo racha a cada acerto e tira 20%. A partir da onda 3.</li>
-        <li><strong>Drone dourado:</strong> cruza a tela sem atacar. Vale 500 pontos, enche o EMP em 25% e conserta um pouco da cidade. Aparece uma vez por onda, a partir da 2.</li>
+        <li><strong>Drone comum (cinza-aço, luz laranja):</strong> desce em linha reta e tira 10% da cidade se cruzar a linha de defesa.</li>
+        <li><strong>Drone rápido (pequeno, em forma de seta):</strong> zigue-zague veloz, vale mais pontos e tira 8%. A partir da onda 2.</li>
+        <li><strong>Drone blindado (hexágono cinza-chumbo):</strong> aguenta 3 tiros, o escudo racha a cada acerto e tira 20%. A partir da onda 3.</li>
+        <li><strong>Drone dourado (latão):</strong> cruza a tela sem atacar. Vale 500 pontos, enche o EMP em 25% e conserta um pouco da cidade. Aparece uma vez por onda, a partir da 2.</li>
         <li><strong>Combo de precisão:</strong> a cada 4 acertos seguidos o multiplicador sobe (até x8). Errar um tiro zera o combo. No fim você vê sua precisão.</li>
         <li><strong>Munição:</strong> 12 tiros. Quando acaba, a recarga é automática (cerca de 1 segundo). Dá para recarregar antes com R ou o botão. Durante a recarga o tiro não sai, mas também não conta como erro.</li>
         <li><strong>EMP:</strong> a barra enche com acertos. Cheia, um toque no botão (ou Espaço) destrói todos os drones comuns da tela e tira 25% da vida do chefão.</li>
@@ -131,7 +128,7 @@
     </section>
 
     <footer>
-      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. Só a fonte Orbitron vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado. Sem violência contra pessoas: só máquinas que explodem em partículas neon.</p>
+      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. Sem fontes externas: o texto usa fontes que já vêm no aparelho. O som é gerado por código (Web Audio) e pode ser desligado. Sem violência contra pessoas: só máquinas que explodem em faíscas.</p>
     </footer>
   </div>
 
@@ -140,16 +137,16 @@
       <div class="gate__phone" aria-hidden="true">
         <svg viewBox="0 0 120 120" focusable="false">
           <g class="gate__spin">
-            <rect x="38" y="14" width="44" height="92" rx="9" fill="#0b0618" stroke="#19f0ff" stroke-width="4"/>
-            <circle cx="60" cy="52" r="12" fill="none" stroke="#ff2bd6" stroke-width="3"/>
-            <path d="M60 34v8M60 62v8M42 52h8M70 52h8" fill="none" stroke="#ff2bd6" stroke-width="3" stroke-linecap="round"/>
-            <path d="M46 94h28" fill="none" stroke="#ffd23d" stroke-width="3" stroke-linecap="round"/>
+            <rect x="38" y="14" width="44" height="92" rx="9" fill="#1f1a21" stroke="#ffb347" stroke-width="4"/>
+            <circle cx="60" cy="52" r="12" fill="none" stroke="#ff7a45" stroke-width="3"/>
+            <path d="M60 34v8M60 62v8M42 52h8M70 52h8" fill="none" stroke="#ff7a45" stroke-width="3" stroke-linecap="round"/>
+            <path d="M46 94h28" fill="none" stroke="#e8b64a" stroke-width="3" stroke-linecap="round"/>
           </g>
         </svg>
-        <svg class="gate__arrow" viewBox="0 0 120 40" focusable="false"><path d="M16 30c20-26 68-26 88 0M96 18l10 12-14 4" fill="none" stroke="#ffd23d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="gate__arrow" viewBox="0 0 120 40" focusable="false"><path d="M16 30c20-26 68-26 88 0M96 18l10 12-14 4" fill="none" stroke="#e8b64a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <h2 id="gate-t">Vire o celular</h2>
-      <p>O Mira Neon se joga deitado: mais céu para mirar, botões de recarga e EMP nos cantos. O jogo está pausado.</p>
+      <p>O Mira se joga deitado: mais céu para mirar, botões de recarga e EMP nos cantos. O jogo está pausado.</p>
       <button type="button" class="btn" id="btn-gate-retrato">Jogar em pé mesmo assim</button>
       <p class="gate__tip">Se a tela não gira, desligue o bloqueio de rotação do aparelho.</p>
     </div>

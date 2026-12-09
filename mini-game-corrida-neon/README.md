@@ -1,12 +1,21 @@
-# Corrida Neon: mini game do portfólio (rodada 3)
+# Corrida Neon: mini game do portfólio (rodada 4)
 
-![Prévia do mini game Corrida Neon: carro menta com faróis acesos numa pista molhada de cinco faixas, à noite e com chuva, com barreiras, carros do tráfego e losangos](preview.png)
+![Prévia do mini game Corrida Neon: carro esportivo menta com lanternas e aerofólio numa pista de cinco faixas que faz uma curva à direita, à noite, com o feixe do farol acompanhando a curva, barreiras, carros do tráfego e um losango](preview.png)
 
 > **Mini game de portfólio, sem marca nem dado real.** Tudo é desenhado por código no canvas: sem imagens, sem biblioteca, sem direitos de terceiros. Nada de arte, música ou nome de outro jogo foi copiado. A velocidade em km/h é só um número de exibição (velocidade interna x 22).
 
 ## O que é
 
 Um jogo de corrida para o navegador. Você troca entre **cinco faixas** de uma pista neon infinita, desvia de barreiras e dos carros do tráfego, passa colado neles para ganhar nitro, junta losangos e atravessa portais de checkpoint. A corrida **começa de dia, escurece, acende os faróis, pega chuva e amanhece**, um trecho por nível. HTML, CSS e JavaScript puros, sem build, funciona no GitHub Pages.
+
+## O que mudou na rodada 4
+
+1. **Farol alinhado com a pista, inclusive nas curvas.** A pista da rodada 3 era reta (não existia curva nenhuma), então não havia o que o farol acompanhar. Esta rodada **acrescentou curvas suaves, só visuais**: a lógica continua em cinco faixas, a colisão e a justiça não mudam (a faixa do meio é sempre a faixa 2; curva nenhuma muda quem bate em quem). O feixe do farol agora é um polígono feito de fatias de profundidade que usam **a mesma projeção da pista** (`xAt`, que inclui a curva), então ele é projetado sobre o asfalto e dobra junto. São dois cones: luz baixa (larga e curta) e luz alta (estreita e mais longa). Na chuva o feixe é mais forte (pista molhada). Em reta o feixe é reto.
+2. **Outros carros trocam de faixa, com seta antes.** De vez em quando um carro pisca a seta (lanterna âmbar do lado do destino mais uma seta ao lado do carro, a 2,5 piscadas por segundo, abaixo do limite de 3 por segundo) por 0,8 a 1,4 s e então passa para a faixa vizinha em 0,4 s. Regras de justiça: (a) só começa se o carro ainda levar pelo menos seta + 0,4 s + 0,25 s para chegar até você (em velocidade máxima quase nenhum carro troca); (b) durante a seta e a troca o carro conta como ocupando **as duas faixas**; (c) a troca só vale se a fileira continuar com pelo menos uma faixa livre e se a regra "de qualquer faixa aberta da fileira anterior dá para chegar a uma aberta da seguinte com 1 troca" continuar valendo nos dois lados, contando as duas faixas do carro que se mexe; (d) nunca pega a faixa de um losango da própria fileira; (e) se o carro se aproximar rápido demais durante a seta (nitro), ele desiste. Com movimento reduzido a seta fica **acesa, sem piscar**. No modo calmo a seta dura mais.
+3. **Carro com cara de carro de verdade.** O carro do jogador e os do tráfego foram redesenhados por trás: silhueta com para-choque, porta-malas, cabine com coluna C, vidro traseiro com reflexo e terceira luz de freio, retrovisores, lanternas, placa, escapamentos, pneus e sombra de contato. Quatro carrocerias para o tráfego (táxi âmbar, SUV azul, esportivo violeta e hatch prata); o carro do jogador é um esportivo menta com aerofólio e luz de borda neon. Ele **rola nas curvas** (pende para fora da curva) e inclina ao trocar de faixa; os carros do tráfego guinam um pouco ao trocar de faixa. As lanternas brilham à noite e na chuva, e as chamas do nitro saem dos dois escapamentos.
+4. **Mantido sem mudança de regra:** 5 faixas, nitro, losangos, clima, controles de toque, "vire o celular", tela cheia, recorde e acessibilidade. As 255 verificações de regressão da rodada 3 foram reexecutadas e passaram.
+
+Efeitos colaterais da pista nova (honestos): a pista agora converge a um ponto de fuga verdadeiro no horizonte (antes terminava com ~5% de largura); o custo por quadro variou de -0,2 a +0,4 ms conforme o cenário (medido, 8 cenários).
 
 ## O que mudou na rodada 3
 
@@ -103,6 +112,7 @@ Nada disso aparece na interface.
 - `?freeze=1`: o nível não sobe (o clima do estágio fica fixo).
 - `?nohit=1`: modo ensaio, nada bate (serve para testar toque e layout sem morrer).
 - `?lite=1`: liga o modo leve desde o começo.
+- `?curve=X` (de -1 a 1): fixa a curvatura da pista (sem isso a pista tem curvas próprias, que começam depois de ~40 de distância). `?beam=straight`: faz o farol apontar reto, como na rodada 3 (controle de teste: tem de falhar nas curvas). `?beam=off`: apaga o feixe (para isolar o feixe numa diferença de prints). `?npc=0`: desliga a troca de faixa dos carros. `window.__setBeam(m)` troca o modo do feixe e redesenha o mesmo quadro.
 - `window.render_game_to_text()`: estado em JSON (modo, pontos, nível, faixas, clima, layout, objetos com faixa, distância e velocidade, áudio).
 - `window.advanceTime(ms)`: avança o jogo em passos de 1/60 s e desenha; a partir da 1ª chamada o relógio do navegador deixa de mover o jogo.
 
@@ -121,9 +131,23 @@ mini-game-corrida-neon/
 
 ## Skills usadas
 
-**Nenhuma skill foi carregada nesta rodada.** O manual (`06-referencias/manual-skills-claude.md`) indica, para site que já existe, Impeccable + unslop + webapp-testing; essas não estão instaladas neste Mac. Fiz a revisão manual por print (desktop 1440 e 1920, celular deitado em 4 tamanhos, em pé, tablet) e testei com Playwright e o Google Chrome do Mac, que é o que a `webapp-testing` faria. As skills de jogo da rodada 2 (`improve-game`, `game-qa`, `game-feel`) **não foram reinstaladas nem relidas**; o método (piloto automático de teste, ganchos de leitura, prints) é o mesmo.
+**Nenhuma skill foi carregada, nem na rodada 3 nem na rodada 4.** O manual (`06-referencias/manual-skills-claude.md`) indica, para site que já existe, Impeccable + unslop + webapp-testing; essas não estão instaladas neste Mac. Fiz a revisão manual por print (desktop 1440 e 1920, celular deitado em 4 tamanhos, em pé, tablet) e testei com Playwright e o Google Chrome do Mac, que é o que a `webapp-testing` faria. As skills de jogo da rodada 2 (`improve-game`, `game-qa`, `game-feel`) **não foram reinstaladas nem relidas**; o método (piloto automático de teste, ganchos de leitura, prints) é o mesmo.
 
-## O que foi testado
+## O que foi testado na rodada 4
+
+| Teste | Resultado |
+|---|---|
+| **Farol alinhado**: mesmo quadro com e sem feixe, diferença isola o feixe, mede onde o centro do feixe cai entre as bordas da pista em cada linha (esperado = faixa do jogador) | 8 cenários (reta, curva direita/esquerda, chuva, jogador na faixa 0 e na 4, curva fraca): desvio no percentil 90 de **0,002 a 0,040** da largura da pista. **Controle** (`?beam=straight`) nas curvas: **0,12 a 0,22**, ou seja, o teste falha quando o farol está errado |
+| **Troca de faixa, piloto atento** (vê a seta, trata as duas faixas como ocupadas), 66 corridas (normal, nitro, calmo, movimento reduzido) | **66/66 vivos**, zero quadro sem saída; 1,6 a 8 trocas por minuto; nenhuma sem seta; seta mínima 0,80 s; tempo mínimo até chegar 1,41 s |
+| Controle: mesmas sementes **sem** troca (`npc=0`) | 16/16 e placar mediano parecido (44 310 contra 44 100 com trocas) |
+| Controle: piloto **distraído** (ignora a seta) | **10/16**: 6 mortes por carro que trocou de faixa (a seta importa) |
+| Controle: erro de tempo de ±200 ms (piloto cauteloso) | 0/10 na rodada 4 **e 0/10 no código da rodada 3** e 0/10 com `npc=0`: é o piloto que erra, não a troca de faixa. Com ±100 ms: 10/10 nos três |
+| Custo por quadro (1440x900, 1920x1080, dia, noite, chuva, leve) | rodada 3: 3,3 a 8,6 ms; rodada 4: 3,7 a 8,8 ms |
+| Regressão da rodada 3 (layout 156, toque 20, clima 13, jogabilidade 9, fluxos 32, áudio 25) | **255/255** |
+
+Logs e scripts em `relatorio/`. O que segue abaixo é o teste da rodada 3, mantido como referência (**não foi reexecutado por inteiro**, só as suítes acima).
+
+## O que foi testado (rodada 3)
 
 Tudo nos arquivos exatamente como estão nesta entrega (os três hashes estão em `relatorio/hashes-testados.txt`). Logs em `relatorio/`.
 
@@ -142,7 +166,14 @@ Tudo nos arquivos exatamente como estão nesta entrega (os três hashes estão e
 | Áudio (osciladores, contexto, pico, **chuva** ligando e parando, 7 corridas sem vazar fonte) | 25/25 |
 | Console e rede | zero erro de JavaScript e zero 404 em todos os testes |
 
-## O que NÃO foi verificado
+## O que NÃO foi verificado (rodada 4)
+
+- **Seta legível em celular real e em velocidade alta**: a seta é pequena a distância (mínimo de 8,5 px). Só vi em prints.
+- **Sensação de jogo das curvas e da troca de faixa por pessoas**: só medi com piloto automático. Curva visual pode enjoar alguém, por isso ela suaviza com movimento reduzido (35%) e modo calmo (60%), mas não testei com ninguém.
+- Frequência das trocas **por nível** (medi só o total por minuto).
+- Safari, Firefox e aparelho real; leitor de tela não anuncia as trocas de faixa dos carros.
+
+## O que NÃO foi verificado (rodada 3)
 
 - **Celular de verdade**, Safari e Firefox: só Google Chrome, com toque emulado. A tela cheia, a trava de orientação e o comportamento do botão "voltar" do navegador no celular **não foram vistos num aparelho**. No iPhone não existe API de tela cheia para páginas; o caminho "sem API" foi testado só simulando a falta dela. O menu de "Copiar/Pesquisar" do sistema ao segurar o dedo é comportamento do sistema e não pude reproduzir.
 - **Som ouvido.** Medi contagem de fontes, estado do contexto e pico; não sei se a chuva ou o motor agradam. O desbloqueio do iOS não foi testado em iPhone.

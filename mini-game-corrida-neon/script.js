@@ -37,6 +37,14 @@
   var freezeLevel = /[?&]freeze=1/.test(window.location.search); // teste: o nível não sobe, o clima do estágio fica fixo
   var forceLite = /[?&]lite=1/.test(window.location.search);   // teste: liga o modo leve (sem brilhos) desde o começo
   var noHit = /[?&]nohit=1/.test(window.location.search);       // teste: modo ensaio, nada bate (serve para testar toque e layout sem morrer)
+  // Rodada 4: ?curve=X fixa a curvatura da pista (-1 esquerda ... 1 direita; sem isso a pista tem curvas suaves próprias),
+  // ?beam=straight faz o farol apontar reto (controle de teste: é o comportamento da rodada 3), ?beam=off apaga o feixe (para isolá-lo em teste), ?npc=0 desliga a troca de faixa dos carros.
+  var curveMatch = /[?&]curve=(-?[0-9.]+)/.exec(window.location.search);
+  var curveFixed = curveMatch ? clamp(parseFloat(curveMatch[1]), -1, 1) : null;
+  var beamMode = (/[?&]beam=(straight|off)/.exec(window.location.search) || [])[1] || ''; // straight: feixe reto (controle); off: sem feixe (para isolar o feixe numa diferença de prints)
+  var testBeamStraight = beamMode === 'straight';
+  var noNpcChange = /[?&]npc=0/.test(window.location.search);
+  var rand2 = seedBase === null ? Math.random : mulberry32(seedBase * 7 + 13); // sorteio separado das decisões dos carros: não muda a sequência das fileiras
 
   var K_BEST = 'corrida-neon:recorde';
   var K_CALM = 'corrida-neon:calmo';
@@ -81,12 +89,14 @@
     mint: '#3dffd4', coral: '#ff3d7f', amber: '#ffc933',
     road: '#0a1222', road2: '#0e1a31', grid: '61,255,212'
   };
-  // Carros do tráfego: todos são obstáculos iguais, só a cor muda (âmbar, azul, violeta).
+  // Carros do tráfego: todos são obstáculos iguais (a carroceria muda, o risco não): táxi âmbar, SUV azul, esportivo violeta e hatch prata.
   var CAR_COLORS = [
-    { edge: '#ffc933', fill: '#3a2405' },
-    { edge: '#59b4ff', fill: '#0a2340' },
-    { edge: '#c08bff', fill: '#26103f' }
+    { kind: 'sedan', body: '#f0b429', hi: '#ffe08a', lo: '#9a6a05', edge: '#5e3f02', glow: '255,201,51', tail: 'rgba(255,40,70,' },
+    { kind: 'suv',   body: '#2f6fd6', hi: '#7fb0ff', lo: '#142f6b', edge: '#0b1d44', glow: '89,180,255', tail: 'rgba(255,40,70,' },
+    { kind: 'sport', body: '#8a55e8', hi: '#cdb0ff', lo: '#3f2290', edge: '#24104f', glow: '192,139,255', tail: 'rgba(255,40,70,' },
+    { kind: 'hatch', body: '#c9d2de', hi: '#f6f9ff', lo: '#6f7a8c', edge: '#3a4352', glow: '210,225,255', tail: 'rgba(255,40,70,' }
   ];
+  var CAR_ME = { kind: 'sport', body: '#12b497', hi: '#6dffe3', lo: '#06594b', edge: '#032e27', rim: '#3dffd4', spoiler: true };
 
   var MODES = {
     //          vel. inicial, vel. máx. do nível 1, subida por segundo, folga máx. do teto por nível, teto extra, tempo entre fileiras
@@ -442,7 +452,59 @@
   function laneW() { return roadHalf() * 2 / LANES; }
   function proj(d) { return 1 / d; }
   function yAt(d) { return HY + (H - HY) * proj(d); }
-  function xAt(lane, d) { return W / 2 + (lane - MID) * laneW() * proj(d); }
+  /* ---------- curvas ----------
+     A pista tem curvas suaves e só visuais: a lógica continua em faixas (a faixa 2 é sempre a do meio, a colisão usa a posição em faixas),
+     então curva nenhuma muda a justiça. cv(d) é o deslocamento lateral do centro da pista, em faixas, na profundidade d. Vem da dupla
+     integração da curvatura ao longo da pista (como nos jogos de corrida clássicos): zero e tangente reta no carro, e vai ficando mais
+     deslocado conforme a pista se afasta. Um quadro calcula a tabela uma vez; depois é só interpolar. */
+  var CV_N = 50, CV_H = 25 / CV_N, CV_S = 0.13;
+  var cvTab = new Float32Array(CV_N + 1), curveNow = 0;
+  function curvatureAt(s) {
+    if (curveFixed !== null) { return curveFixed; }
+    var ramp = clamp((s - 40) / 80, 0, 1); // começa reta
+    var c = 0.85 * Math.sin(s * 0.021 + 1.3) * (0.65 + 0.35 * Math.sin(s * 0.0073 + 0.6)) + 0.3 * Math.sin(s * 0.047 + 0.4);
+    return clamp(c, -1, 1) * ramp;
+  }
+  function curveScale() { return reduced ? 0.35 : calm ? 0.6 : 1; } // movimento reduzido e modo calmo: curvas mais suaves
+  function updateCurve() {
+    var amp = curveScale() * CV_S, slope = 0, x = 0;
+    cvTab[0] = 0;
+    for (var i = 0; i < CV_N; i++) {
+      var c = curvatureAt(dist + (i + 0.5) * CV_H) * amp;
+      x += slope * CV_H + 0.5 * c * CV_H * CV_H;
+      slope += c * CV_H;
+      cvTab[i + 1] = x;
+    }
+    curveNow = curvatureAt(dist) * curveScale();
+  }
+  function cv(d) {
+    var f = (d - 1) / CV_H;
+    if (f <= 0) { return 0; }
+    var i = Math.floor(f);
+    if (i >= CV_N) { return cvTab[CV_N]; }
+    return cvTab[i] + (cvTab[i + 1] - cvTab[i]) * (f - i);
+  }
+  function xAt(lane, d) { return W / 2 + (lane - MID + cv(d)) * laneW() * proj(d); }
+
+  // Fatias da pista do horizonte até o carro (mais densas perto do horizonte). roadPts(u, buf) escreve em buf os pontos (x, y) da linha
+  // que fica a u faixas do centro: o ponto 0 é o ponto de fuga, que continua a tangente das duas fatias mais distantes.
+  var RD_N = 28, RD_TMIN = 1 / 24, rdT = [], rdD = [];
+  (function () { for (var i = 0; i <= RD_N; i++) { var tau = RD_TMIN * Math.pow(1 / RD_TMIN, i / RD_N); rdT.push(tau); rdD.push(1 / tau); } }());
+  function roadPts(u, buf) {
+    var lw = laneW(), hh = H - HY, cx = W / 2;
+    for (var i = 0; i <= RD_N; i++) {
+      var tau = rdT[i];
+      buf[2 * (i + 1)] = cx + (u + cv(rdD[i])) * lw * tau;
+      buf[2 * (i + 1) + 1] = HY + hh * tau;
+    }
+    var cA = cx + cv(rdD[0]) * lw * rdT[0], cB = cx + cv(rdD[1]) * lw * rdT[1];
+    buf[0] = cA + (cA - cB) * (rdT[0] / (rdT[1] - rdT[0]));
+    buf[1] = HY;
+  }
+  function tracePts(buf, from, to) { // from/to: índices de ponto
+    var step = from <= to ? 1 : -1;
+    for (var i = from; ; i += step) { ctx.lineTo(buf[2 * i], buf[2 * i + 1]); if (i === to) { break; } }
+  }
 
   /* ========== lógica ========== */
   function mode() { return calm ? MODES.calm : MODES.normal; }
@@ -455,11 +517,11 @@
   function addNitro(n) { nitro = Math.min(NITRO.max, nitro + n); if (nitro > 0) { nitroEmptyShown = false; } }
 
   function resetGame() {
-    if (seedBase !== null) { rand = mulberry32(seedBase + runCount); }
+    if (seedBase !== null) { rand = mulberry32(seedBase + runCount); rand2 = mulberry32(seedBase * 7 + 13 + runCount); }
     runCount++;
-    t = 0; dist = 0; score = (startLevel - 1) * LEVEL_STEP; spawnTimer = 0.6;
+    t = 0; dist = 0; score = (startLevel - 1) * LEVEL_STEP; spawnTimer = 0.6; npcStarted = 0;
     px = MID; targetLane = MID; objs = []; parts = []; pops = [];
-    prevOpen = [MID]; trauma = 0; flash = 0; crashTimer = 0; hitStop = 0; countdown = 0;
+    prevOpen = [MID]; rows = []; trauma = 0; flash = 0; crashTimer = 0; hitStop = 0; countdown = 0;
     level = startLevel; combo = 0; comboTimer = 0; nitro = NITRO.start; boostAmt = 0; wasBoosting = false;
     nearMisses = 0; nearCool = 0; maxCombo = 0; gemsGot = 0; nitroEmptyShown = false;
     overtakes = 0; otChain = 0; otTimer = 0; maxChain = 0; lastSteer = -99; gatesPassed = 0;
@@ -488,6 +550,79 @@
     return true;
   }
 
+  /* ---------- carros que trocam de faixa ----------
+     Alguns carros dão seta (piscando) e depois passam para a faixa ao lado. Regras de justiça:
+     1) a seta pisca por 0,8 a 1,4 s e a troca leva 0,4 s; só começa se o carro ainda levar pelo menos isso mais 0,25 s para chegar até você
+        (em velocidade máxima quase nunca sobra tempo, e então o carro não troca);
+     2) enquanto a seta pisca e o carro troca, ele conta como se ocupasse as DUAS faixas (a que deixa e a que pega);
+     3) a troca só vale se a fileira continuar com pelo menos uma faixa livre (no máximo 4 bloqueadas, 3 no modo calmo) e se a regra de
+        "de qualquer faixa aberta da fileira anterior dá para chegar a uma aberta da seguinte com 1 troca" continuar valendo nos dois
+        lados (fileira anterior e seguinte), contando as duas faixas do carro que se mexe;
+     4) nunca pega a faixa de um losango da própria fileira;
+     5) se o carro se aproximar rápido demais durante a seta (nitro), ele desiste e não troca. */
+  var NPC = { sigMin: 0.8, sigMax: 1.4, move: 0.4, margin: 0.25, chance: 0.65, calmChance: 0.45, blink: 0.4 };
+  var rows = [], rowSeq = 0, npcStarted = 0, objSeq = 0;
+  function blockCap() { return calm ? 3 : LANES - 1; }
+  function rowOcc(row, skip, extra) {
+    var uni = [], stat = [];
+    row.objs.forEach(function (q) {
+      var moving = !!(q.chg && q.chg.state !== 'done'), lanes = moving ? [q.lane, q.chg.to] : [q.lane];
+      if (q === skip) { lanes = [q.lane, extra]; moving = true; }
+      lanes.forEach(function (l) { if (uni.indexOf(l) === -1) { uni.push(l); } });
+      if (!moving && stat.indexOf(q.lane) === -1) { stat.push(q.lane); }
+    });
+    return { uni: uni, stat: stat };
+  }
+  // a = ocupação da fileira mais perto de você, b = a da seguinte: de qualquer faixa que pode estar aberta em a, sobra vizinha aberta em b
+  function chainOK(a, b) {
+    for (var l = 0; l < LANES; l++) {
+      if (a.stat.indexOf(l) !== -1) { continue; }
+      var ok = false;
+      for (var d = -1; d <= 1; d++) { var n = l + d; if (n >= 0 && n < LANES && b.uni.indexOf(n) === -1) { ok = true; break; } }
+      if (!ok) { return false; }
+    }
+    return true;
+  }
+  function planOK(o, L) {
+    var row = o.rowRef, idx = rows.indexOf(row);
+    if (idx < 0) { return false; }
+    if (row.gem && !row.gem.got && row.gem.lane === L) { return false; }
+    var occ = rowOcc(row, o, L);
+    if (occ.uni.length > blockCap()) { return false; }
+    if (idx > 0 && !chainOK(rowOcc(rows[idx - 1]), occ)) { return false; }
+    if (idx < rows.length - 1 && !chainOK(occ, rowOcc(rows[idx + 1]))) { return false; }
+    return true;
+  }
+  function carAI(o, dt) {
+    var c = o.chg;
+    if (!c) {
+      if (!o.plan || noNpcChange) { return; }
+      o.coolT -= dt;
+      if (o.coolT > 0 || o.d > o.startD) { return; }
+      o.coolT = 0.1;
+      var avail = (o.d - PLAYER_D) / Math.max(v * o.k, 0.5);
+      var sig = Math.min(NPC.sigMax * (calm ? 1.25 : 1), avail - NPC.move - NPC.margin);
+      if (sig < NPC.sigMin) { o.plan = false; return; } // tempo curto demais para dar seta com folga: este carro não troca
+      var dirs = rand2() < 0.5 ? [-1, 1] : [1, -1];
+      for (var i = 0; i < 2; i++) {
+        var L = o.lane + dirs[i];
+        if (L < 0 || L >= LANES) { continue; }
+        if (planOK(o, L)) { o.chg = { state: 'signal', t: 0, age: 0, sig: sig, to: L, from: o.lane, dir: dirs[i] }; o.plan = false; npcStarted++; return; }
+      }
+      return;
+    }
+    c.t += dt; c.age += dt;
+    if (c.state === 'signal') {
+      if ((o.d - PLAYER_D) / Math.max(v * o.k, 0.5) < NPC.move + 0.1) { o.chg = null; o.x = o.lane; return; } // acelerou demais: desiste
+      if (c.t >= c.sig) { c.state = 'move'; c.t = 0; }
+    }
+    if (c.state === 'move') {
+      var k = clamp(c.t / NPC.move, 0, 1), e = k * k * (3 - 2 * k);
+      o.x = c.from + (c.to - c.from) * e;
+      if (k >= 1) { o.x = c.to; o.lane = c.to; c.state = 'done'; }
+    }
+  }
+
   function spawnRow() {
     var m = mode();
     var diff = clamp((vBase - m.vMin) / (m.vMax + m.capMax - m.vMin), 0, 1);
@@ -513,17 +648,23 @@
 
     var carChance = Math.min(0.42, 0.10 + Math.max(0, level - 1) * 0.06);
     var kMin = 1;
+    var rowInfo = { id: ++rowSeq, objs: [], gem: null };
+    rows.push(rowInfo);
+    if (rows.length > 16) { rows.shift(); }
     toBlock.forEach(function (l) {
       var isCar = rand() < carChance;
       var kk = isCar ? lerp(CAR_K[0], CAR_K[1], rand()) : 1;
       var col = isCar ? Math.floor(rand() * CAR_COLORS.length) : 0;
       if (isCar) { kMin = Math.min(kMin, kk); }
-      objs.push({ type: isCar ? 'car' : 'bar', lane: l, d: D_FAR, k: kk, col: col, minGap: 9, done: false, behind: false });
+      var ob = { id: ++objSeq, type: isCar ? 'car' : 'bar', lane: l, x: l, d: D_FAR, k: kk, col: col, minGap: 9, done: false, behind: false, rowRef: rowInfo, chg: null };
+      if (isCar) { ob.plan = rand2() < (calm ? NPC.calmChance : NPC.chance); ob.startD = 11 + rand2() * 8.5; ob.coolT = 0; }
+      objs.push(ob); rowInfo.objs.push(ob);
     });
 
     // losango numa faixa sem barreira nem carro
     if (rand() < 0.45) {
-      objs.push({ type: 'gem', lane: open[Math.floor(rand() * open.length)], d: D_FAR + 0.8, k: 1, got: false });
+      var gm = { id: ++objSeq, type: 'gem', lane: open[Math.floor(rand() * open.length)], x: 0, d: D_FAR + 0.8, k: 1, got: false };
+      gm.x = gm.lane; rowInfo.gem = gm; objs.push(gm);
     }
 
     var lag = (D_FAR - PLAYER_D) / Math.max(vBase, 1) * (1 / kMin - 1);
@@ -660,6 +801,7 @@
       for (var i = objs.length - 1; i >= 0; i--) {
         var o = objs[i];
         var prev = o.d;
+        if (o.type === 'car') { carAI(o, dt); }
         o.d -= v * o.k * dt;
         if (o.type === 'gem') {
           if (!o.got && prev > HIT_NEAR && o.d < HIT_FAR && Math.abs(o.lane - px) < HIT_W) { collectGem(o); }
@@ -669,9 +811,9 @@
             pop('Checkpoint +' + NITRO.gate + '% nitro', COLORS.mint); sfx('near');
           }
         } else {
-          if (o.type === 'car' && !o.behind && o.d < OVERTAKE.behindD && o.d > HIT_FAR + 0.5 && Math.abs(o.lane - px) < OVERTAKE.reach) { o.behind = true; }
+          if (o.type === 'car' && !o.behind && o.d < OVERTAKE.behindD && o.d > HIT_FAR + 0.5 && Math.abs(o.x - px) < OVERTAKE.reach) { o.behind = true; }
           if (prev > HIT_NEAR && o.d < HIT_FAR) { // colisão varrida: não atravessa em quadro lento
-            var gap = Math.abs(o.lane - px);
+            var gap = Math.abs(o.x - px);
             if (gap < o.minGap) { o.minGap = gap; }
             if (gap < HIT_W && !noHit) { crash(); break; }
           }
@@ -846,6 +988,7 @@
   function lamp() { return clamp((light - 0.4) / 0.5, 0, 1); } // faróis: apagados de dia, plenos à noite
 
   function draw() {
+    updateCurve();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
@@ -906,6 +1049,7 @@
     }
   }
 
+  var bufA = new Float32Array(2 * (RD_N + 2)), bufB = new Float32Array(2 * (RD_N + 2));
   function drawGrid() {
     // linhas horizontais do chão, correndo com a pista
     var off = dist % 1.6;
@@ -919,53 +1063,62 @@
       ctx.strokeStyle = 'rgba(' + COLORS.grid + ',' + a.toFixed(3) + ')';
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
-    // linhas que fogem para o ponto de fuga
+    // linhas que fogem para o ponto de fuga, acompanhando as curvas (um traço só, todas juntas)
     ctx.strokeStyle = 'rgba(' + COLORS.grid + ',' + (0.28 * ga).toFixed(3) + ')';
-    for (var k = -12; k <= 12; k++) {
-      ctx.beginPath(); ctx.moveTo(W / 2 + k * laneW() * proj(D_FAR), HY); ctx.lineTo(W / 2 + k * laneW(), H); ctx.stroke();
+    ctx.beginPath();
+    var kstep = lite ? 2 : 1;
+    for (var k = -12; k <= 12; k += kstep) {
+      roadPts(k, bufA);
+      ctx.moveTo(bufA[0], bufA[1]); tracePts(bufA, 1, RD_N + 1);
     }
+    ctx.stroke();
   }
 
   function quad(x1, y1, x2, y2, x3, y3, x4, y4) {
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4); ctx.closePath();
   }
 
+  function roadPath() { // contorno da pista: borda esquerda do horizonte até o carro, depois a direita de volta
+    roadPts(-LANES / 2, bufA); roadPts(LANES / 2, bufB);
+    ctx.beginPath(); ctx.moveTo(bufA[0], bufA[1]); tracePts(bufA, 1, RD_N + 1); tracePts(bufB, RD_N + 1, 1); ctx.lineTo(bufB[0], bufB[1]); ctx.closePath();
+  }
+
   function drawRoad() {
-    var lw = laneW(), cx = W / 2, half = lw * LANES / 2;
-    var nearHalf = half, farHalf = half * proj(D_FAR);
+    var lw = laneW();
     var g = ctx.createLinearGradient(0, HY, 0, H);
     g.addColorStop(0, pal('roadTop')); g.addColorStop(1, pal('roadBot'));
     ctx.fillStyle = g;
-    quad(cx - farHalf, HY, cx + farHalf, HY, cx + nearHalf, H, cx - nearHalf, H);
-    ctx.fill();
+    roadPath(); ctx.fill();
 
     // pista molhada: brilho de céu no asfalto, mais forte perto de quem dirige
     if (wet > 0.02) {
       var sg = ctx.createLinearGradient(0, HY, 0, H);
       sg.addColorStop(0, 'rgba(150,190,255,0)'); sg.addColorStop(1, 'rgba(150,190,255,' + (0.26 * wet).toFixed(3) + ')');
       ctx.fillStyle = sg;
-      quad(cx - farHalf, HY, cx + farHalf, HY, cx + nearHalf, H, cx - nearHalf, H);
-      ctx.fill();
+      roadPath(); ctx.fill();
     }
 
     // bordas neon (esquentam para âmbar com o nitro): traço largo e fraco por baixo do traço forte
     ctx.strokeStyle = boostAmt > 0.4 ? COLORS.amber : COLORS.mint;
+    roadPts(-LANES / 2, bufA); roadPts(LANES / 2, bufB);
     ctx.beginPath();
-    ctx.moveTo(cx - farHalf, HY); ctx.lineTo(cx - nearHalf, H); ctx.moveTo(cx + farHalf, HY); ctx.lineTo(cx + nearHalf, H);
+    ctx.moveTo(bufA[0], bufA[1]); tracePts(bufA, 1, RD_N + 1);
+    ctx.moveTo(bufB[0], bufB[1]); tracePts(bufB, 1, RD_N + 1);
     ctx.globalAlpha = 0.18 + 0.12 * lamp(); ctx.lineWidth = 11; ctx.stroke();
     ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.stroke();
 
-    // faixas tracejadas que correm (uma por divisória entre faixas)
+    // faixas tracejadas que correm (uma por divisória entre faixas), seguindo a curva
     var off = dist % 2;
     ctx.fillStyle = 'rgba(233,242,255,' + (0.85 + 0.15 * wet).toFixed(2) + ')';
     for (var s = 0; s < 14; s++) {
       var d1 = 1 + s * 2 - off, d2 = d1 + 0.9;
       if (d2 < 1 || d1 > D_FAR) continue;
       d1 = Math.max(d1, 1);
+      var c1 = cv(d1), c2 = cv(d2);
       for (var bi = 1; bi < LANES; bi++) {
         var b = bi - LANES / 2;
         var w1 = 0.035 * lw * proj(d1), w2 = 0.035 * lw * proj(d2);
-        var x1 = cx + b * lw * proj(d1), x2 = cx + b * lw * proj(d2);
+        var x1 = W / 2 + (b + c1) * lw * proj(d1), x2 = W / 2 + (b + c2) * lw * proj(d2);
         quad(x1 - w1, yAt(d1), x1 + w1, yAt(d1), x2 + w2, yAt(d2), x2 - w2, yAt(d2));
         ctx.fill();
       }
@@ -974,7 +1127,7 @@
 
   // postes dos dois lados: o que mais dá sensação de velocidade. À noite as lâmpadas acendem.
   function drawPoles() {
-    var lw = laneW(), cx = W / 2, side = (LANES / 2 + 0.45) * lw, spacing = 3.2;
+    var lw = laneW(), side = LANES / 2 + 0.45, spacing = 3.2;
     var off = dist % spacing, lp = lamp();
     var headColor = lp > 0.2 ? '255,224,150' : '120,150,190';
     for (var n = 0; n < 8; n++) {
@@ -983,7 +1136,7 @@
       var p = proj(d), yb = yAt(d), hp = lw * p * 1.35;
       var a = clamp((D_FAR - d) / 4, 0, 1);
       for (var sd = -1; sd <= 1; sd += 2) {
-        var x = cx + sd * side * p;
+        var x = W / 2 + (sd * side + cv(d)) * lw * p;
         ctx.globalAlpha = a;
         ctx.strokeStyle = 'rgb(' + Math.round(lerp(70, 28, light)) + ',' + Math.round(lerp(100, 46, light)) + ',' + Math.round(lerp(140, 78, light)) + ')';
         ctx.lineWidth = Math.max(1.5, 6 * p);
@@ -1025,7 +1178,7 @@
     var m = mode();
     var k = clamp((vBase - m.vMin) / (m.vMax - m.vMin), 0, 1) * 0.45 + boostAmt * 0.85;
     if (k < 0.12 || state === 'paused') return;
-    var R = Math.sqrt(W * W + (H - HY) * (H - HY));
+    var R = Math.sqrt(W * W + (H - HY) * (H - HY)), vx = xAt(MID, D_FAR);
     ctx.lineWidth = 1.6;
     for (var i = 0; i < (lite ? 10 : 18); i++) {
       var ang = Math.PI * (0.04 + 0.92 * seeded(i + 11));
@@ -1034,28 +1187,38 @@
       var r1 = r0 + (0.03 + 0.12 * k) * R * phase;
       ctx.strokeStyle = 'rgba(233,242,255,' + (0.35 * k * phase).toFixed(3) + ')';
       ctx.beginPath();
-      ctx.moveTo(W / 2 + Math.cos(ang) * r0, HY + Math.sin(ang) * r0);
-      ctx.lineTo(W / 2 + Math.cos(ang) * r1, HY + Math.sin(ang) * r1);
+      ctx.moveTo(vx + Math.cos(ang) * r0, HY + Math.sin(ang) * r0);
+      ctx.lineTo(vx + Math.cos(ang) * r1, HY + Math.sin(ang) * r1);
       ctx.stroke();
     }
   }
 
-  // farol: feixe quente à frente do carro, só de noite. Desenhado antes dos objetos, que ficam por cima.
+  // farol: feixe quente à frente do carro, só de noite. O feixe é um polígono feito de fatias de profundidade: cada fatia usa a mesma projeção
+  // da pista (xAt, que inclui a curva), então ele acompanha o asfalto em vez de apontar reto. Dois cones: a luz baixa (larga, curta) e a luz
+  // alta (estreita, mais longa). Desenhado antes dos objetos, que ficam por cima. ?beam=straight liga o feixe reto da rodada 3 (controle de teste).
+  function beamX(lane, d) { return testBeamStraight ? W / 2 + (lane - MID) * laneW() * proj(d) : xAt(lane, d); }
+  function beamCone(hw0, hw1, d0, d1, alpha, power) {
+    var N = 12, i, t, d, hw, yA = yAt(d0), yB = yAt(d1);
+    var g = ctx.createLinearGradient(0, yA, 0, yB);
+    g.addColorStop(0, 'rgba(255,246,205,' + alpha.toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,246,205,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    for (i = 0; i <= N; i++) { t = i / N; d = d0 * Math.pow(d1 / d0, t); hw = hw0 + (hw1 - hw0) * Math.pow(t, power); ctx[i ? 'lineTo' : 'moveTo'](beamX(px - hw, d), yAt(d)); }
+    for (i = N; i >= 0; i--) { t = i / N; d = d0 * Math.pow(d1 / d0, t); hw = hw0 + (hw1 - hw0) * Math.pow(t, power); ctx.lineTo(beamX(px + hw, d), yAt(d)); }
+    ctx.closePath(); ctx.fill();
+  }
   function drawHeadlight() {
     var lp = lamp();
-    if (lp < 0.03 || state === 'over') return;
-    var s = laneW() * proj(PLAYER_D), cx = xAt(px, PLAYER_D), y0 = yAt(PLAYER_D) - s * 0.3;
-    var dEnd = 8, y1 = yAt(dEnd), farHalf = laneW() * proj(dEnd) * 1.15, nearHalf = s * 0.3;
-    var g = ctx.createLinearGradient(0, y0, 0, y1);
-    var a = 0.4 * lp * (1 + 0.25 * wet);
-    g.addColorStop(0, 'rgba(255,246,205,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,246,205,0)');
-    ctx.fillStyle = g;
-    quad(cx - nearHalf, y0, cx + nearHalf, y0, cx + farHalf, y1, cx - farHalf, y1);
-    ctx.fill();
+    if (lp < 0.03 || state === 'over' || beamMode === 'off') return;
+    var s = laneW() * proj(PLAYER_D), d0 = PLAYER_D + 0.25, y0 = yAt(d0);
+    var a = 0.36 * lp * (1 + 0.25 * wet);
+    beamCone(0.3, 1.25, d0, 9, a, 0.8);          // luz baixa
+    beamCone(0.16, 0.5, d0, 17, a * 0.85, 0.9);  // luz alta
+    var cx = beamX(px, d0);
     var pg = ctx.createRadialGradient(cx, y0, 0, cx, y0, s * 0.9);
-    pg.addColorStop(0, 'rgba(255,246,205,' + (0.34 * lp).toFixed(3) + ')'); pg.addColorStop(1, 'rgba(255,246,205,0)');
+    pg.addColorStop(0, 'rgba(255,246,205,' + (0.22 * lp).toFixed(3) + ')'); pg.addColorStop(1, 'rgba(255,246,205,0)');
     ctx.fillStyle = pg;
-    ctx.beginPath(); ctx.ellipse(cx, y0, s * 0.9, s * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx, y0, s * 0.8, s * 0.22, 0, 0, Math.PI * 2); ctx.fill();
   }
 
   function drawRain() {
@@ -1106,23 +1269,104 @@
   }
   function gl(g, color, blur) { g.shadowColor = color; g.shadowBlur = blur; }
   function ngl(g) { g.shadowBlur = 0; g.shadowColor = 'transparent'; }
-  // carro visto por trás, com a base no ponto (0,0) do desenho
-  function carShape(g, cw, ch, edge, fill, glass, lw) {
-    gl(g, edge, 16);
-    g.fillStyle = fill; g.strokeStyle = edge; g.lineWidth = lw;
+  // Carro visto por trás, com o chão no ponto (0,0) do desenho. Medidas em "u" = 1% da largura do carro. Quatro carrocerias (sedan, SUV,
+  // esportivo, hatch) com sombra de contato, pneus, carroceria com degradê de pintura, cabine com coluna C, vidro com reflexo, terceira luz de
+  // freio, retrovisores, lanternas, placa, escapamentos e (no esportivo) aerofólio. Desenhado uma vez só, em um sprite.
+  var CAR_KINDS = {
+    sedan: { sh: 31, roof: 57, bw: 38, tw: 27 },
+    suv:   { sh: 34, roof: 70, bw: 41, tw: 36 },
+    sport: { sh: 29, roof: 50, bw: 41, tw: 25 },
+    hatch: { sh: 31, roof: 60, bw: 40, tw: 32 }
+  };
+  function rrect(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function carRear(g, cw, sp) {
+    var u = cw / 100, K = CAR_KINDS[sp.kind], sh = K.sh * u, roof = K.roof * u, bw = K.bw * u, tw = K.tw * u, PI2 = Math.PI * 2;
+    var glowRim = !!sp.rim;
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    // sombra de contato e pneus
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(0, -0.5 * u, 54 * u, 5.5 * u, 0, 0, PI2); g.fill();
+    [-1, 1].forEach(function (sd) {
+      g.fillStyle = '#06080b'; rrect(g, sd * 40.5 * u - 6.5 * u, -17 * u, 13 * u, 17 * u, 3.5 * u); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(sd * 40.5 * u - 5 * u, -15 * u, 1.6 * u, 12 * u);
+    });
+    // carroceria inferior (porta-malas e para-choque)
+    var bg = g.createLinearGradient(0, -sh, 0, -11 * u);
+    bg.addColorStop(0, sp.hi); bg.addColorStop(0.35, sp.body); bg.addColorStop(1, sp.lo);
+    g.fillStyle = bg; g.strokeStyle = sp.edge; g.lineWidth = 1.2 * u;
     g.beginPath();
-    g.moveTo(-cw / 2, 0); g.lineTo(-cw / 2 + cw * 0.05, -ch * 0.55);
-    g.lineTo(-cw * 0.34, -ch * 0.62); g.lineTo(-cw * 0.25, -ch * 1.12);
-    g.lineTo(cw * 0.25, -ch * 1.12); g.lineTo(cw * 0.34, -ch * 0.62);
-    g.lineTo(cw / 2 - cw * 0.05, -ch * 0.55); g.lineTo(cw / 2, 0);
-    g.closePath(); g.fill(); g.stroke(); ngl(g);
-    g.fillStyle = glass; g.fillRect(-cw * 0.21, -ch * 1.02, cw * 0.42, ch * 0.38);
-    gl(g, COLORS.coral, 12); g.fillStyle = COLORS.coral;
-    g.fillRect(-cw * 0.45, -ch * 0.4, cw * 0.24, ch * 0.17);
-    g.fillRect(cw * 0.21, -ch * 0.4, cw * 0.24, ch * 0.17); ngl(g);
-    g.fillStyle = '#02060c';
-    g.fillRect(-cw * 0.52, -ch * 0.2, cw * 0.1, ch * 0.26);
-    g.fillRect(cw * 0.42, -ch * 0.2, cw * 0.1, ch * 0.26);
+    g.moveTo(-46 * u, -11 * u); g.lineTo(-49 * u, -19 * u);
+    g.quadraticCurveTo(-50 * u, -sh + 4 * u, -44 * u, -sh); g.lineTo(44 * u, -sh);
+    g.quadraticCurveTo(50 * u, -sh + 4 * u, 49 * u, -19 * u); g.lineTo(46 * u, -11 * u);
+    g.closePath(); g.fill(); g.stroke();
+    // cabine
+    var cg = g.createLinearGradient(0, -roof, 0, -sh);
+    cg.addColorStop(0, sp.hi); cg.addColorStop(1, sp.body);
+    g.fillStyle = cg;
+    g.beginPath();
+    g.moveTo(-bw, -sh + 0.5 * u); g.lineTo(-tw, -roof + 5 * u); g.quadraticCurveTo(-tw + 1 * u, -roof, -tw + 7 * u, -roof);
+    g.lineTo(tw - 7 * u, -roof); g.quadraticCurveTo(tw - 1 * u, -roof, tw, -roof + 5 * u); g.lineTo(bw, -sh + 0.5 * u);
+    g.closePath(); g.fill(); g.stroke();
+    // vidro traseiro, com reflexo
+    var gi = 4.5 * u, gt = 4.2 * u;
+    var gg = g.createLinearGradient(0, -roof + gt, 0, -sh);
+    gg.addColorStop(0, '#2e4b70'); gg.addColorStop(1, '#09111d');
+    g.fillStyle = gg;
+    g.beginPath();
+    g.moveTo(-bw + gi, -sh - 1.2 * u); g.lineTo(-tw + gi * 0.9, -roof + gt + 1 * u);
+    g.quadraticCurveTo(-tw + gi * 1.2, -roof + gt, -tw + 8 * u, -roof + gt);
+    g.lineTo(tw - 8 * u, -roof + gt); g.quadraticCurveTo(tw - gi * 1.2, -roof + gt, tw - gi * 0.9, -roof + gt + 1 * u);
+    g.lineTo(bw - gi, -sh - 1.2 * u); g.closePath(); g.fill();
+    g.save(); g.clip();
+    g.fillStyle = 'rgba(255,255,255,.17)';
+    g.beginPath(); g.moveTo(-bw * 0.72, -sh); g.lineTo(-bw * 0.16, -sh); g.lineTo(bw * 0.18, -roof); g.lineTo(-bw * 0.42, -roof); g.closePath(); g.fill();
+    g.restore();
+    g.fillStyle = '#ff3b52'; rrect(g, -8 * u, -roof + gt + 1.1 * u, 16 * u, 1.8 * u, 0.8 * u); g.fill(); // terceira luz de freio
+    // brilho do teto e retrovisores
+    g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 0.9 * u;
+    g.beginPath(); g.moveTo(-tw + 8 * u, -roof + 0.7 * u); g.lineTo(tw - 8 * u, -roof + 0.7 * u); g.stroke();
+    [-1, 1].forEach(function (sd) {
+      g.fillStyle = sp.lo; g.strokeStyle = sp.edge; g.lineWidth = 0.9 * u;
+      g.beginPath(); g.ellipse(sd * (bw + 4.2 * u), -sh - 4.5 * u, 4.6 * u, 3 * u, 0, 0, PI2); g.fill(); g.stroke();
+    });
+    // aerofólio (esportivo)
+    if (sp.kind === 'sport') {
+      g.fillStyle = '#0a0e13'; g.strokeStyle = sp.rim || sp.edge; g.lineWidth = 0.8 * u;
+      rrect(g, -41 * u, -sh - 8 * u, 82 * u, 3.4 * u, 1.5 * u); g.fill(); g.stroke();
+      [-1, 1].forEach(function (sd) { g.fillStyle = sp.body; rrect(g, sd * 41 * u - 1.4 * u, -sh - 11 * u, 2.8 * u, 9 * u, 1 * u); g.fill(); });
+    }
+    // lanternas
+    [-1, 1].forEach(function (sd) {
+      var x0 = sd * 46.5 * u, x1 = sd * 24 * u;
+      g.fillStyle = '#2a070d';
+      g.beginPath(); g.moveTo(x0, -27 * u); g.lineTo(x1, -25.4 * u); g.lineTo(x1, -19.2 * u); g.lineTo(x0 - sd * 1.2 * u, -18.2 * u); g.closePath(); g.fill();
+      var lg = g.createLinearGradient(x0, 0, x1, 0);
+      lg.addColorStop(0, '#ff6a7c'); lg.addColorStop(1, '#c2001f');
+      g.fillStyle = lg;
+      g.beginPath(); g.moveTo(x0 - sd * 1.3 * u, -25.8 * u); g.lineTo(x1 + sd * 0.8 * u, -24.2 * u); g.lineTo(x1 + sd * 0.8 * u, -20.4 * u); g.lineTo(x0 - sd * 2 * u, -19.5 * u); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,225,230,.85)'; g.lineWidth = 0.9 * u;
+      g.beginPath(); g.moveTo(x0 - sd * 3 * u, -22.7 * u); g.lineTo(x1 + sd * 3 * u, -22.2 * u); g.stroke();
+    });
+    // placa, para-choque, difusor e escapamentos
+    g.fillStyle = '#e8edf3'; g.strokeStyle = '#161b22'; g.lineWidth = 0.8 * u; rrect(g, -11 * u, -24.6 * u, 22 * u, 8.6 * u, 1.4 * u); g.fill(); g.stroke();
+    g.fillStyle = '#26303f';
+    for (var q = 0; q < 5; q++) { g.fillRect((-8 + q * 3.5) * u, -22.2 * u, 2 * u, 3.6 * u); }
+    g.fillStyle = '#0b0f15'; rrect(g, -45 * u, -12.8 * u, 90 * u, 5.2 * u, 2 * u); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 0.7 * u;
+    for (var fn = -3; fn <= 3; fn++) { g.beginPath(); g.moveTo(fn * 6 * u, -12 * u); g.lineTo(fn * 6.6 * u, -8.2 * u); g.stroke(); }
+    [-1, 1].forEach(function (sd) {
+      var eg = g.createLinearGradient(0, -11.5 * u, 0, -6.5 * u); eg.addColorStop(0, '#e2e7ee'); eg.addColorStop(1, '#5c6470');
+      g.fillStyle = eg; g.beginPath(); g.ellipse(sd * 27 * u, -9 * u, 3.4 * u, 2.3 * u, 0, 0, PI2); g.fill();
+      g.fillStyle = '#06080b'; g.beginPath(); g.ellipse(sd * 27 * u, -9 * u, 2.2 * u, 1.3 * u, 0, 0, PI2); g.fill();
+    });
+    // luz de borda neon (só o carro do jogador)
+    if (glowRim) {
+      g.shadowColor = sp.rim; g.shadowBlur = 8 * u; g.strokeStyle = sp.rim; g.lineWidth = 1.3 * u;
+      g.beginPath(); g.moveTo(-44 * u, -sh); g.lineTo(44 * u, -sh); g.stroke();
+      g.beginPath(); g.moveTo(-tw + 7 * u, -roof); g.lineTo(tw - 7 * u, -roof); g.stroke();
+      g.shadowBlur = 0; g.shadowColor = 'transparent';
+    }
   }
   function buildSprites() {
     var S = SPR_S, P = SPR_PAD, cw = S * 0.62, ch = S * 0.3, w2 = cw * 1.12 + 2 * P, h2 = ch * 1.2 + 2 * P;
@@ -1137,10 +1381,11 @@
       g.strokeStyle = COLORS.coral; g.lineWidth = Math.max(2, S * 0.05); gl(g, COLORS.coral, 10);
       g.strokeRect(-bw / 2, -bh, bw, bh);
     });
+    var cw2 = cw * 1.1 + 2 * P, ch2 = cw * 0.72 + 2 * P;
     CAR_COLORS.forEach(function (cc) {
-      sprites.car.push(makeSprite(w2, h2, w2 / 2, P + ch * 1.12, function (g) { carShape(g, cw, ch, cc.edge, cc.fill, '#140d02', Math.max(2, S * 0.035)); }));
+      sprites.car.push(makeSprite(cw2, ch2, cw2 / 2, ch2 - P, function (g) { carRear(g, cw, cc); }));
     });
-    sprites.me = makeSprite(w2, h2, w2 / 2, P + ch * 1.12, function (g) { carShape(g, cw, ch, COLORS.mint, '#0c3b34', '#06121c', Math.max(2, S * 0.035)); });
+    sprites.me = makeSprite(cw2, ch2, cw2 / 2, ch2 - P, function (g) { carRear(g, cw, CAR_ME); });
     var r = S * 0.2;
     sprites.gem = makeSprite(2 * r + 2 * P, 2.5 * r + 2 * P, P + r, P + r * 1.25, function (g) {
       gl(g, COLORS.amber, 16); g.fillStyle = COLORS.amber;
@@ -1151,11 +1396,41 @@
   }
   function blit(spr, cx, y, k) { ctx.drawImage(spr.c, cx - spr.ox * k, y - spr.oy * k, spr.c.width * k, spr.c.height * k); }
 
+  // brilho das lanternas (aparece mais à noite e na chuva; um pouco sempre, porque lanterna é luz acesa)
+  function tailGlow(cx, y, s, a) {
+    if (a < 0.04 || lite) { return; }
+    for (var sd = -1; sd <= 1; sd += 2) {
+      var lx = cx + sd * s * 0.2232, ly = y - s * 0.1426, r = s * 0.17;
+      var g = ctx.createRadialGradient(lx, ly, 0, lx, ly, r);
+      g.addColorStop(0, 'rgba(255,50,80,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,50,80,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // seta do carro que vai trocar de faixa: lanterna âmbar do lado do destino e uma seta ao lado do carro, piscando (2,5 vezes por segundo,
+  // abaixo do limite de 3 clarões por segundo). Com movimento reduzido a seta fica acesa, sem piscar.
+  function drawSignal(o, cx, y, s) {
+    var c = o.chg, dir = c.dir;
+    var on = reduced || (Math.floor(c.age / (NPC.blink / 2)) % 2 === 0);
+    var lx = cx + dir * s * 0.255, ly = y - s * 0.15;
+    if (on) {
+      var hr = Math.max(9, s * 0.26), gr = ctx.createRadialGradient(lx, ly, 0, lx, ly, hr);
+      gr.addColorStop(0, 'rgba(255,176,0,.8)'); gr.addColorStop(1, 'rgba(255,176,0,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(lx, ly, hr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = on ? '#ffb300' : '#5a3b00';
+    ctx.beginPath(); ctx.ellipse(lx, ly, Math.max(2.2, s * 0.08), Math.max(1.4, s * 0.04), 0, 0, Math.PI * 2); ctx.fill();
+    var ar = Math.max(8.5, s * 0.2), ax = cx + dir * (s * 0.36 + ar * 1.5), ay = y - s * 0.22;
+    ctx.beginPath(); ctx.moveTo(ax + dir * ar, ay); ctx.lineTo(ax - dir * ar * 0.8, ay - ar); ctx.lineTo(ax - dir * ar * 0.8, ay + ar); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.5, ar * 0.35); ctx.strokeStyle = 'rgba(5,10,20,' + (on ? 0.9 : 0.5) + ')'; ctx.stroke();
+    ctx.fillStyle = on ? '#ffb300' : 'rgba(255,179,0,.3)'; ctx.fill();
+  }
+
   function drawObj(o) {
     if (o.d < 0.55) { return; }
     if (!sprites) { buildSprites(); }
     var p = proj(o.d), s = laneW() * p, k = s / SPR_S;
-    var cx = xAt(o.lane, o.d), y = yAt(o.d);
+    var cx = xAt(o.type === 'gem' || o.type === 'bar' ? o.lane : o.x, o.d), y = yAt(o.d);
     if (o.d > D_FAR - 1) { ctx.globalAlpha = clamp(D_FAR - o.d, 0, 1); }
     var lit = Math.max(lamp(), wet * 0.7);
 
@@ -1166,9 +1441,15 @@
       blit(sprites.bar, cx, y, k);
       if (wet > 0.1) { reflect(cx, y, s * 0.78 * 0.8, s * 0.5, 'rgba(255,61,127,'); }
     } else if (o.type === 'car') {
-      drawFloorLight(cx, y, s * 0.8, o.col === 1 ? 'rgba(89,180,255,A)' : o.col === 2 ? 'rgba(192,139,255,A)' : 'rgba(255,201,51,A)', lit);
-      blit(sprites.car[o.col || 0], cx, y, k);
+      var cc = CAR_COLORS[o.col || 0];
+      drawFloorLight(cx, y, s * 0.8, 'rgba(' + cc.glow + ',A)', lit);
+      var yaw = 0;
+      if (o.chg && o.chg.state === 'move') { yaw = o.chg.dir * 0.1 * Math.sin(Math.PI * clamp(o.chg.t / NPC.move, 0, 1)); }
+      if (yaw) { ctx.save(); ctx.translate(cx, y); ctx.rotate(yaw); blit(sprites.car[o.col || 0], 0, 0, k); ctx.restore(); }
+      else { blit(sprites.car[o.col || 0], cx, y, k); }
+      tailGlow(cx, y, s, 0.16 + 0.34 * lit);
       if (wet > 0.1) { reflect(cx, y, s * 0.62 * 0.7, s * 0.3, 'rgba(255,61,127,'); }
+      if (o.chg && o.chg.state !== 'done') { drawSignal(o, cx, y, s); }
     } else if (!o.got) {
       var bob = reduced ? 0 : Math.sin(t * 4 + o.lane) * s * 0.04;
       drawFloorLight(cx, y, s * 0.5, 'rgba(255,201,51,A)', lit);
@@ -1185,7 +1466,7 @@
 
   // portal de checkpoint: um arco de luz sobre a pista inteira, sem nada que bata
   function drawGate(o, s, y) {
-    var cx = W / 2, half = s * LANES / 2, hh = s * 1.15;
+    var cx = xAt(MID, o.d), half = s * LANES / 2, hh = s * 1.15;
     var col = stageOf(level).rain ? '#8fc8ff' : COLORS.mint;
     var base = ctx.globalAlpha;
     ctx.strokeStyle = col;
@@ -1203,41 +1484,38 @@
     if (!sprites) { buildSprites(); }
     var p = proj(PLAYER_D), s = laneW() * p, k = s / SPR_S;
     var cx = xAt(px, PLAYER_D), y = yAt(PLAYER_D);
-    var tilt = clamp((targetLane - px) * (0.16 + 0.08 * wet), -0.3, 0.3);
+    // inclinação: pende para o lado da troca de faixa e, nas curvas, a carroceria rola para fora da curva
+    var tilt = clamp((targetLane - px) * (0.16 + 0.08 * wet), -0.3, 0.3) - curveNow * 0.06;
     var hot = boostAmt > 0.4;
 
-    // brilho no asfalto
+    // sombra no asfalto e brilho neon por baixo
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath(); ctx.ellipse(cx - curveNow * s * 0.03, y, s * 0.36, s * 0.07, 0, 0, Math.PI * 2); ctx.fill();
     var g0 = ctx.createRadialGradient(cx, y, 0, cx, y, s * 0.7);
-    g0.addColorStop(0, hot ? 'rgba(255,201,51,.45)' : 'rgba(61,255,212,.4)');
+    g0.addColorStop(0, hot ? 'rgba(255,201,51,.38)' : 'rgba(61,255,212,.32)');
     g0.addColorStop(1, hot ? 'rgba(255,201,51,0)' : 'rgba(61,255,212,0)');
     ctx.fillStyle = g0;
     ctx.beginPath(); ctx.ellipse(cx, y, s * 0.7, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
 
     ctx.save();
-    ctx.translate(cx, y);
+    ctx.translate(cx - curveNow * s * 0.03, y);
     ctx.rotate(tilt);
     var w = s * 0.62, h = s * 0.3;
-    blit(sprites.me, 0, 0, k);
 
-    // faróis (só de noite): dois pontos claros na frente do carro, com halo
-    var lp = lamp();
-    if (lp > 0.1) {
-      ctx.fillStyle = 'rgba(255,246,205,' + (0.25 * lp).toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(-w * 0.24, -h * 1.01, h * 0.22, 0, Math.PI * 2); ctx.arc(w * 0.24, -h * 1.01, h * 0.22, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,246,205,' + lp.toFixed(2) + ')';
-      ctx.fillRect(-w * 0.3, -h * 1.06, w * 0.12, h * 0.1);
-      ctx.fillRect(w * 0.18, -h * 1.06, w * 0.12, h * 0.1);
-    }
-
-    // chama do nitro (um triângulo grande e fraco por baixo do forte: brilho sem sombra)
+    // chama do nitro por trás: duas, uma em cada escapamento (um triângulo grande e fraco por baixo do forte: brilho sem sombra)
     if (boostAmt > 0.15) {
       var fl = h * (0.5 + 0.9 * boostAmt) * (reduced ? 1 : 0.85 + 0.15 * Math.sin(shakeT * 3));
-      ctx.fillStyle = 'rgba(255,201,51,.3)';
-      ctx.beginPath(); ctx.moveTo(-w * 0.22, h * 0.02); ctx.lineTo(0, fl * 1.25); ctx.lineTo(w * 0.22, h * 0.02); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = COLORS.amber;
-      ctx.beginPath(); ctx.moveTo(-w * 0.14, h * 0.02); ctx.lineTo(0, fl); ctx.lineTo(w * 0.14, h * 0.02); ctx.closePath(); ctx.fill();
+      for (var sd = -1; sd <= 1; sd += 2) {
+        var fx = sd * w * 0.27, fy = -s * 0.055;
+        ctx.fillStyle = 'rgba(255,201,51,.3)';
+        ctx.beginPath(); ctx.moveTo(fx - w * 0.1, fy); ctx.lineTo(fx, fy + fl * 1.15); ctx.lineTo(fx + w * 0.1, fy); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = COLORS.amber;
+        ctx.beginPath(); ctx.moveTo(fx - w * 0.06, fy); ctx.lineTo(fx, fy + fl * 0.9); ctx.lineTo(fx + w * 0.06, fy); ctx.closePath(); ctx.fill();
+      }
     }
+    blit(sprites.me, 0, 0, k);
     ctx.restore();
+    tailGlow(cx - curveNow * s * 0.03, y, s, 0.2 + 0.4 * Math.max(lamp(), wet * 0.6) + 0.25 * boostAmt);
   }
 
   function drawParts() {
@@ -1565,7 +1843,13 @@
       weather: { stage: st.name, light: +light.toFixed(2), rain: +rainAmt.toFixed(2), wet: +wet.toFixed(2), headlights: +lamp().toFixed(2) },
       layout: { app: root.classList.contains('app'), touch: touchMode, gated: gated, fullscreen: fsActive(), lite: lite, dpr: +DPR.toFixed(2), w: W, h: H },
       fx: { trauma: +trauma.toFixed(2), flash: +flash.toFixed(2) },
-      objects: objs.map(function (o) { return { type: o.type, lane: o.lane, d: +o.d.toFixed(2), k: +(o.k || 1).toFixed(3) }; }),
+      road: { curve: +curveNow.toFixed(3), farShiftLanes: +cv(D_FAR).toFixed(2), npcChanges: npcStarted },
+      objects: objs.map(function (o) {
+        var r = { id: o.id || 0, type: o.type, lane: o.lane, d: +o.d.toFixed(2), k: +(o.k || 1).toFixed(3) };
+        if (o.type !== 'gate') { r.x = +o.x.toFixed(2); }
+        if (o.chg) { r.chg = o.chg.state; r.to = o.chg.to; r.t = +o.chg.t.toFixed(2); r.sig = +o.chg.sig.toFixed(2); }
+        return r;
+      }),
       audio: { ctx: actx ? actx.state : 'none', engine: !!engine, rain: !!rainSnd, oscCreated: audioStats.created, oscEnded: audioStats.ended }
     });
   };
@@ -1577,6 +1861,9 @@
     updateHud(true);
     return Promise.resolve();
   };
+
+  // teste: troca o modo do farol ('', 'straight' ou 'off') e redesenha o mesmo quadro (serve para isolar o feixe numa diferença de prints)
+  window.__setBeam = function (m) { beamMode = m || ''; testBeamStraight = beamMode === 'straight'; draw(); };
 
   /* ========== início ========== */
   if (osReduced) { $('aviso-reduzir').hidden = false; }
