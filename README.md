@@ -8,7 +8,7 @@ Oito projetos em HTML, CSS e JavaScript puros, um por dia: cinco sites de uma p�
 
 ## Projetos por categoria (a vitrine agrupa em Jogos, Ferramentas e Sites)
 
-- **Jogos:** Torre Alta, Mira: Defesa da Cidade, Fuga Futurista (antes Corrida Neon)
+- **Jogos:** Torre Alta, Mira: Defesa da Cidade, Corrida Futurista (antes Corrida Neon)
 - **Ferramentas:** Pomo, Quanto Sai, Mudou
 - **Sites:** Taproom Pedra Azul, Foto de Bolso
 
@@ -18,7 +18,7 @@ Do mais novo ao mais antigo:
 | --- | --- | --- |
 | **Torre Alta** (mini game) | Empilhe andares pendurados num guindaste ao entardecer: o que sobra cai, a torre afina, alinhamento perfeito dá bônus e devolve largura, e o sol se põe conforme você sobe. Mouse, teclado, toque (em pé no celular) e tela cheia. | [mini-game-torre-alta/](mini-game-torre-alta/index.html) · [README](mini-game-torre-alta/README.md) |
 | **Mira: Defesa da Cidade** (mini game) | Defesa da cidade ao entardecer contra drones de metal: mire e atire com clique ou toque, combo de precisão, EMP que limpa a tela e chefão a cada 5 ondas, tudo desenhado em canvas. Mouse, teclado, toque e tela cheia. | [mini-game-mira-defesa-da-cidade/](mini-game-mira-defesa-da-cidade/index.html) · [README](mini-game-mira-defesa-da-cidade/README.md) |
-| **Fuga Futurista** (mini game, antes Corrida Neon) | Fuja da polícia em cinco faixas: bateu, é capturado. Portais trocam seu carro por barco e jato e o mapa muda junto (cidade, baía e céu), com curvas, subidas, pontes, rampas e túneis debaixo d'água. Teclado, toque e tela cheia. | [mini-game-corrida-neon/](mini-game-corrida-neon/index.html) · [README](mini-game-corrida-neon/README.md) |
+| **Corrida Futurista** (mini game, antes Corrida Neon) | Corra em cinco faixas e desvie de tudo: bateu, a corrida acaba. Carro, barco e jato em 3D: o carro anda no asfalto, o barco na água e o jato voa sobre as nuvens, e os portais trocam veículo e cenário juntos. Curvas, subidas, pontes, túneis debaixo d'água e rampas que servem para saltar por cima de uma fileira de barreiras. Teclado, toque e tela cheia. | [mini-game-corrida-neon/](mini-game-corrida-neon/index.html) · [README](mini-game-corrida-neon/README.md) |
 | **Pomo** | Timer Pomodoro de foco: ciclos de 25 min, pausas, tarefas e histórico do dia. | [pomodoro-foco/](pomodoro-foco/index.html) · [README](pomodoro-foco/README.md) |
 | **Quanto Sai** | Calculadora de parcelamento: parcela, total pago e juros na hora, com Price, SAC e juros embutidos. | [calculadora-parcelamento/](calculadora-parcelamento/index.html) · [README](calculadora-parcelamento/README.md) |
 | **Mudou** | Gerador de QR Code dinâmico, com destino editável, histórico salvo no navegador e download em PNG. | [qr-code-dinamico/](qr-code-dinamico/index.html) · [README](qr-code-dinamico/README.md) |
@@ -38,7 +38,7 @@ Vitrine com os oito: abra [index.html](index.html) na raiz. Ela tem identidade n
 - Unsplash, como fonte das fotos
 
 **Skills**
-- `frontend-design`: usada na construção do Mudou, do Quanto Sai, do Pomo e do Corrida Neon (o Mira, o Torre Alta e a rodada da Fuga Futurista com a vitrine nova não carregaram nenhuma skill: veja o README deles). O README de cada site registra o que foi usado de fato (as demais skills do manual não estavam disponíveis e foram substituídas por revisão manual por print)
+- `frontend-design`: usada na construção do Mudou, do Quanto Sai, do Pomo e do Corrida Neon (o Mira, o Torre Alta e a rodada da Corrida Futurista com a vitrine nova não carregaram nenhuma skill: veja o README deles). O README de cada site registra o que foi usado de fato (as demais skills do manual não estavam disponíveis e foram substituídas por revisão manual por print)
 
 ## Créditos das fotos (Unsplash)
 
