@@ -70,6 +70,7 @@
   var btnLeft = $('btn-esq'), btnRight = $('btn-dir');
   var btnNitro = $('btn-nitro');
   var btnPause = $('btn-pausa'), btnMute = $('btn-mudo'), btnFs = $('btn-tela');
+  var fsNota = $('fs-nota'), dicaInstalar = $('dica-instalar'), btnInstalar = $('opt-instalar');
   var optCalm = $('opt-calmo'), optSound = $('opt-som'), optFx = $('opt-fx');
   var elBestStart = $('inicio-recorde');
   var elHud = document.querySelector('.hud'), elAnnounce = $('anuncio'), elPauseWhy = $('pausa-motivo'), elEndInfo = $('fim-detalhes');
@@ -127,16 +128,18 @@
 
   var MODES = {
     //          vel. inicial, vel. máx. do nível 1, subida por segundo, folga máx. do teto por nível, teto extra, tempo entre fileiras
-    normal: { vMin: 6.0, vMax: 12.5, rate: 0.085, capStep: 0.4, capMax: 2, gapMax: 1.15, gapMin: 0.85 },
-    calm:   { vMin: 4.6, vMax: 8.8,  rate: 0.048, capStep: 0.2, capMax: 1, gapMax: 1.35, gapMin: 1.0 }
+    // Rodada 8 (feedback jogando no celular: "o mapa troca rápido demais e a dificuldade sobe rápido demais"): a subida de velocidade por segundo
+    // caiu de 0,085 para 0,04 (normal) e de 0,048 para 0,025 (calmo). Antes o teto de velocidade vinha em ~76 s; agora em ~160 s.
+    normal: { vMin: 6.0, vMax: 12.5, rate: 0.04,  capStep: 0.4, capMax: 2, gapMax: 1.15, gapMin: 0.85 },
+    calm:   { vMin: 4.6, vMax: 8.8,  rate: 0.025, capStep: 0.2, capMax: 1, gapMax: 1.35, gapMin: 1.0 }
   };
-  var LEVEL_STEP = 2100;                       // pontos por nível (era 1.500 até a rodada 4: passar de fase demora cerca de 40% mais)
+  var LEVEL_STEP = 4800;                       // pontos por nível (1.500 até a rodada 4, 2.100 até a rodada 6). Rodada 8: com o teto de velocidade, cada nível dura ~35 s (antes ~14 s) e o portal que troca veículo e mapa chega depois de ~2,6 min (antes ~68 s)
   var NITRO = { boost: 0.45, drain: 34, start: 50, gem: 40, near: 6, max: 100, gate: 20 }; // +45% de velocidade, 34%/s, losango +40%
   var POINTS = { perDist: 10, gem: 50, near: 25 };
   var OVERTAKE = { pts: 30, nitro: 10, window: 5, maxChain: 4, behindD: 9, reach: 1.3, steerWin: 1.6 };
   var COMBO = { max: 5, window: 4 };           // até x5, zera após 4 s sem losango
   var CAR_K = [0.85, 0.93];                    // carros andam a 85–93% da velocidade da pista
-  var STEER = { dry: 20, wet: 12, hold: 0.26, repeat: 0.17 }; // resposta da direção (1/s) e repetição ao segurar
+  var STEER = { dry: 16, wet: 10, hold: 0.26, repeat: 0.17 }; // resposta da direção (1/s) e repetição ao segurar. Rodada 8: eram 20 e 12, para o carro ganhar peso. Sair da zona de batida (0,62 faixa) leva ~0,06 s no seco (antes ~0,05 s) e ~0,10 s na chuva (antes ~0,08 s): as fileiras chegam com 0,85 s ou mais entre si, então a justiça não muda
 
   // Clima e luz por nível: a luz (0 dia, 1 noite) e a chuva mudam aos poucos, nunca de uma vez.
   var STAGES = [
@@ -173,6 +176,13 @@
   var overs = 0, air = 0, jumps = 0, airWas = false, AIR_DUR = 0.9, CRASH_TOTAL = 0.9;
   var tunnelAmt = 0, bridgeAmt = 0, hcLane = 1.4;
   var skySets = [null, null, null], skyKind = 0, popBoxes = [];
+  /* ---------- física do carro (rodada 8) ----------
+     Antes a inclinação era uma conta instantânea (a diferença entre a faixa pedida e a posição) e o carro só trocava de imagem. Agora o veículo tem massa:
+     quatro molas amortecidas (rolagem, arfagem, balanço vertical e giro do nariz) que respondem ao movimento de verdade: velocidade lateral da troca de
+     faixa, curva (força centrífuga cresce com o quadrado da velocidade), relevo debaixo do carro, aceleração do nitro, pouso de salto e batida.
+     É só uma camada visual: a posição em faixas (px), a colisão e a justiça das fileiras não mudam. Rolagem negativa = carroceria inclina para a esquerda. */
+  var car = { roll: 0, rollV: 0, pitch: 0, pitchV: 0, heave: 0, heaveV: 0, yaw: 0, yawV: 0, latV: 0, vPrev: 0, pxPrev: MID, accel: 0, skidT: 0 };
+  var CAR_PH = { rollW: 10.5, rollZ: 0.42, pitchW: 8.5, pitchZ: 0.5, heaveW: 13, heaveZ: 0.36, yawW: 15, yawZ: 0.8 };
 
   /* ========== áudio ========== */
   // Um só contexto, com ganho geral e compressor para nada estourar. Criado e retomado dentro de gestos do jogador (necessário no iOS/Safari).
@@ -700,8 +710,11 @@
   // que fica a u faixas do centro: o ponto 0 é o ponto de fuga, que continua a tangente das duas fatias mais distantes.
   var RD_N = 28, RD_TMIN = 1 / 24, rdT = [], rdD = [];
   (function () { for (var i = 0; i <= RD_N; i++) { var tau = RD_TMIN * Math.pow(1 / RD_TMIN, i / RD_N); rdT.push(tau); rdD.push(1 / tau); } }());
-  var rdZ = new Float32Array(RD_N + 1), rdC = new Float32Array(RD_N + 1);
-  function refreshRoad() { for (var i = 0; i <= RD_N; i++) { rdC[i] = cv(rdD[i]); rdZ[i] = zAt(rdD[i]); } } // uma vez por quadro
+  var rdZ = new Float32Array(RD_N + 1), rdC = new Float32Array(RD_N + 1), rdY = new Float32Array(RD_N + 1);
+  function refreshRoad() { for (var i = 0; i <= RD_N; i++) { rdC[i] = cv(rdD[i]); rdZ[i] = zAt(rdD[i]); rdY[i] = HY + (H - HY) * rdT[i] * (1 - rdZ[i]); } } // uma vez por quadro
+  // Altura da crista: a linha mais alta da tela que o terreno MAIS PERTO que df alcança. Tudo que está depois de df e abaixo dessa linha está escondido atrás do morro
+  // (descida: a pista some atrás da crista e os prédios de lá só podem aparecer de cima da crista para cima).
+  function crestY(df) { var m = 1e9; for (var i = 0; i <= RD_N; i++) { if (rdD[i] < df && rdY[i] < m) { m = rdY[i]; } } return m; }
   function roadPts(u, buf) {
     var lw = laneW(), hh = H - HY, cx = W / 2;
     for (var i = 0; i <= RD_N; i++) {
@@ -748,6 +761,7 @@
     zigDir = 1; funA = 1; tunnelAmt = zoneEnv('tunnel', 4); bridgeAmt = zoneEnv('bridge', 4);
     releaseInputs();
     vBase = mode().vMin; v = vBase;
+    car.roll = car.rollV = car.pitch = car.pitchV = car.heave = car.heaveV = car.yaw = car.yawV = car.latV = car.accel = car.skidT = 0; car.pxPrev = px; car.vPrev = 0;
     updateHud(true);
   }
 
@@ -1002,6 +1016,7 @@
     airWas = false;
     sfx('land');
     addTrauma(0.1);
+    car.heaveV -= 2.4; car.pitchV += 1.1; // o pouso comprime a suspensão e balança o nariz
     burst(xAt(px, PLAYER_D), yAt(PLAYER_D), pVeh === 1 ? '#bfe4ff' : COLORS.amber, 10, 120);
   }
 
@@ -1039,6 +1054,50 @@
     pop('Ultrapassou +' + pts + (otChain > 1 ? ' x' + otChain : ''), COLORS.mint);
     sfx('pass');
     addTrauma(0.12);
+  }
+
+  // uma mola amortecida (integração semi-implícita; passos curtos para não perder estabilidade com quadro lento)
+  function springStep(key, vKey, target, w, z, dt) {
+    car[vKey] += (w * w * (target - car[key]) - 2 * z * w * car[vKey]) * dt;
+    car[key] += car[vKey] * dt;
+  }
+  function carPhysics(dt) {
+    if (dt <= 0) { return; }
+    dt = Math.min(dt, 1 / 30);
+    var k = reduced ? 0.4 : calm ? 0.7 : 1;                       // efeitos reduzidos e modo calmo: mesma direção, menos amplitude
+    var run = state === 'running' || state === 'crashing';
+    var vel = run ? v : 0;
+    // velocidade lateral de verdade (faixas por segundo), suavizada: é o que "empurra" a carroceria
+    var lat = (px - car.pxPrev) / dt; car.pxPrev = px;
+    car.latV += (lat - car.latV) * Math.min(1, dt * 28);
+    var sp = clamp(vel / 12, 0, 1.3), sp2 = sp * sp;
+    var vf = pVeh === 2 ? 1.7 : pVeh === 1 ? 1.25 : 1;           // barco e jato inclinam mais que o carro
+    // aceleração longitudinal (nitro empurra, soltar o nitro e bater freiam)
+    var a = run ? (vel - car.vPrev) / dt : 0; car.vPrev = vel;
+    car.accel += (a - car.accel) * Math.min(1, dt * 12);
+    // relevo debaixo do carro: inclinação da pista e curvatura vertical (crista alivia o peso, vale comprime)
+    var grade = clamp((zAt(2.4) - zAt(1.2)) * 2.6, -1, 1);
+    var crest = clamp(hillCurvAt(dist) / 1.4, -1, 1);
+    // alvos
+    var rollT = -clamp(car.latV * 0.024, -0.34, 0.34) * (1 + 0.15 * wet) * vf - curveNow * 0.22 * sp2 * vf;
+    var yawT = clamp(car.latV * 0.05, -0.3, 0.3) + curveNow * 0.06;
+    var pitchT = clamp(car.accel * 0.05, -1, 1) * 0.9 + grade * 1.2 * sp;
+    var heaveT = -crest * 0.55 * sp - (air > 0 ? 0.2 : 0);
+    if (!reduced && run && state === 'running') { heaveT += Math.sin(t * 43) * 0.045 * sp + Math.sin(t * 17.3) * 0.03 * sp; } // vibração do motor e da pista
+    var n = dt > 1 / 45 ? 2 : 1, h = dt / n;
+    for (var i = 0; i < n; i++) {
+      springStep('roll', 'rollV', rollT * k, CAR_PH.rollW, CAR_PH.rollZ, h);
+      springStep('yaw', 'yawV', yawT * k, CAR_PH.yawW, CAR_PH.yawZ, h);
+      springStep('pitch', 'pitchV', pitchT * k, CAR_PH.pitchW, CAR_PH.pitchZ, h);
+      springStep('heave', 'heaveV', heaveT * k, CAR_PH.heaveW, CAR_PH.heaveZ, h);
+    }
+    // marcas de borracha: fumaça atrás da roda de fora quando a troca de faixa é forte (só no carro, e não com efeitos reduzidos)
+    car.skidT = Math.max(0, car.skidT - dt);
+    if (!reduced && state === 'running' && pVeh === 0 && air <= 0 && Math.abs(car.latV) > 6.5 && car.skidT <= 0 && parts.length < 100) {
+      var sc = laneW() * proj(PLAYER_D), side = car.latV > 0 ? -1 : 1;
+      parts.push({ x: xAt(px, PLAYER_D) + side * sc * 0.27, y: yAt(PLAYER_D) - sc * 0.02, vx: -car.latV * sc * 0.05 + side * 14, vy: -26, life: 0.5, c: 'rgba(210,225,240,.5)', sz: 3 + sc * 0.05 });
+      car.skidT = 0.045;
+    }
   }
 
   function update(rdt) {
@@ -1164,6 +1223,7 @@
     trauma = Math.max(0, trauma - rdt * 1.4); // o tremor decai em tempo real, nunca congela fora do centro
     shakeT += rdt * 30;
     flash = Math.max(0, flash - rdt * 3.2);
+    carPhysics(rdt);
   }
 
   // respingo de água atrás das rodas na pista molhada (visual, usa o sorteio de efeitos, não o do jogo)
@@ -1182,6 +1242,7 @@
     releaseInputs(); boostAmt = 0; wasBoosting = false; air = 0; airWas = false;
     state = 'crashing';
     crashTimer = CRASH_TOTAL; crashT = 0;
+    car.pitchV -= 3.2; car.rollV += (car.latV >= 0 ? -1 : 1) * 2.2; // a batida joga o nariz para baixo e a carroceria de lado
     var x = xAt(px, PLAYER_D), y = yAt(PLAYER_D);
     burst(x, y - 20, COLORS.coral, 36, 260);
     burst(x, y - 20, COLORS.mint, 18, 200);
@@ -1327,11 +1388,13 @@
     drawGrid();
     drawBelow(worldW(2));
     // cenário dos dois lados (cidade em caixas, ilhas, nuvens); some dentro do túnel
+    // Rodada 8: a pista é pintada ANTES dos prédios. Antes era depois, e na curva a linha da pista (que está atrás) passava por cima da face de um prédio que está na frente.
+    // Os prédios saem de longe para perto, e o que está mais perto cobre o que está atrás, como deve ser. Nenhum prédio chega a cobrir a pista na mesma distância (começam a 3,5 faixas do centro).
     var sa = 1 - tunnelAmt;
-    if (worldMix < 1) { drawSide(worldPrev, (1 - worldMix) * sa); }
-    drawSide(worldCur, (worldMix < 1 ? worldMix : 1) * sa);
     drawTunnelBack();
     drawRoad();
+    if (worldMix < 1) { drawSide(worldPrev, (1 - worldMix) * sa); }
+    drawSide(worldCur, (worldMix < 1 ? worldMix : 1) * sa);
     drawBridge();
     drawFrames();
     drawPoles();
@@ -1606,8 +1669,12 @@
     var xi = sd * xin, xo = sd * (xin + wd);
     var x1 = sxAt(xi, df), x2 = sxAt(xo, df), xb = sxAt(xi, db), xob = sxAt(xo, db);
     var yf0 = yAt(df), yfT = syAt(h, df), yb0 = yAt(db), ybT = syAt(h, db);
-    ctx.fillStyle = cs; ctx.beginPath(); ctx.moveTo(x1, yf0); ctx.lineTo(x1, yfT); ctx.lineTo(xb, ybT); ctx.lineTo(xb, yb0); ctx.closePath(); ctx.fill();
-    if (h < hcLane) { ctx.fillStyle = cr; ctx.beginPath(); ctx.moveTo(x1, yfT); ctx.lineTo(x2, yfT); ctx.lineTo(xob, ybT); ctx.lineTo(xb, ybT); ctx.closePath(); ctx.fill(); }
+    // Rodada 8: só desenha a face que está DE FRENTE para a câmera. Na curva e no relevo a face da lateral podia ficar de costas e era pintada mesmo assim
+    // (dava para ver "por dentro" do prédio). A face lateral aparece quando sua área na tela (fórmula do cadarço) tem o sinal oposto ao lado do prédio;
+    // o telhado aparece quando a borda de trás está mais alta na tela que a da frente (câmera acima do telhado).
+    var area = (x1 * yfT - x1 * yf0) + (x1 * ybT - xb * yfT) + (xb * yb0 - xb * ybT) + (xb * yf0 - x1 * yb0);
+    if (sd * area < 0) { ctx.fillStyle = cs; ctx.beginPath(); ctx.moveTo(x1, yf0); ctx.lineTo(x1, yfT); ctx.lineTo(xb, ybT); ctx.lineTo(xb, yb0); ctx.closePath(); ctx.fill(); }
+    if (ybT < yfT - 0.5) { ctx.fillStyle = cr; ctx.beginPath(); ctx.moveTo(x1, yfT); ctx.lineTo(x2, yfT); ctx.lineTo(xob, ybT); ctx.lineTo(xb, ybT); ctx.closePath(); ctx.fill(); }
     ctx.fillStyle = cf; ctx.beginPath(); ctx.moveTo(x1, yf0); ctx.lineTo(x2, yf0); ctx.lineTo(x2, yfT); ctx.lineTo(x1, yfT); ctx.closePath(); ctx.fill();
     if (win && df > 2.4 && df < 8.5 && !lite) { // sem janelas nos prédios mais próximos (ficavam enormes)
       var lit = clamp((light - 0.25) / 0.5, 0, 1), frac = 0.16 + 0.5 * lit, r, c;
@@ -1658,30 +1725,35 @@
       var sj = j * SP, df = PLAYER_D + sj - dist;
       if (df > D_FAR + 0.5 || df < 0.8) { continue; }
       var env = 1 - Math.max(zoneEnv('bridge', sj), zoneEnv('tunnel', sj));
-      var a = alpha * env * clamp((D_FAR - df) / 4, 0, 1);
-      if (a < 0.03) { continue; }
-      ctx.globalAlpha = a;
+      // Rodada 8: nada de transparência. O fade por globalAlpha (no horizonte, nas pontes e túneis e na troca de mundo) deixava ver o fundo através dos
+      // prédios, do farol e das torres. Agora tudo é opaco e some "afundando no chão": o fator abaixo (0 a 1) multiplica a ALTURA.
+      var hs = alpha * env * clamp((D_FAR - df) / 4, 0, 1);
+      if (hs < 0.03) { continue; }
+      // morro à frente: o que está depois da crista e abaixo dela fica escondido (corte só quando há crista; em pista plana o corte nem existe)
+      var cut = crestY(df), clipped = cut < yAt(df) - 1;
+      if (clipped) { ctx.save(); ctx.beginPath(); ctx.rect(-40, -40, W + 80, cut + 40); ctx.clip(); }
       for (var sd = -1; sd <= 1; sd += 2) {
         var k0 = j * 2.31 + (sd + 1) * 5.17 + world * 13.7;
         var r1 = seeded(k0), r2 = seeded(k0 + 1.7), r3 = seeded(k0 + 3.3), r4 = seeded(k0 + 5.1);
         if (world === 0) {
           if (r1 < 0.1) { continue; }
-          box(sd, 3.5 + r4 * 2.0, 1.0 + r3 * 1.5, 1.1 + r2 * r2 * 5.2 + r3 * 0.8, df, df + SP * 0.72, cf, cs, cr, true, k0);
+          box(sd, 3.5 + r4 * 2.0, 1.0 + r3 * 1.5, (1.1 + r2 * r2 * 5.2 + r3 * 0.8) * hs, df, df + SP * 0.72, cf, cs, cr, true, k0);
         } else if (world === 1) {
           if (r1 < 0.4) { continue; }
           if (r1 > 0.9) { // farol: torre fina com a lâmpada acesa
-            box(sd, 4.4 + r2 * 2, 0.5, 4.2, df, df + 0.5, cs, cs, cr, false, k0);
-            var lx = sxAt(sd * (4.65 + r2 * 2), df), ly = syAt(4.3, df), lr = Math.max(2, 0.22 * laneW() * proj(df));
+            box(sd, 4.4 + r2 * 2, 0.5, 4.2 * hs, df, df + 0.5, cs, cs, cr, false, k0);
+            var lx = sxAt(sd * (4.65 + r2 * 2), df), ly = syAt(4.3 * hs, df), lr = Math.max(2, 0.22 * laneW() * proj(df)) * hs;
             ctx.fillStyle = 'rgb(255,226,150)'; ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
           } else {
-            mound(sd, 3.6 + r2 * 2.5, 2.4 + r3 * 2.6, 0.5 + r3 * 0.8, df, cf, cr);
+            mound(sd, 3.6 + r2 * 2.5, 2.4 + r3 * 2.6, (0.5 + r3 * 0.8) * hs, df, cf, cr);
           }
         } else if (r1 < 0.55) {
-          puff(sd, 3.4 + r2 * 5, -0.3 + r3 * 2.8, 1.1 + r4 * 1.4, df, cc);
+          puff(sd, 3.4 + r2 * 5, -0.3 + r3 * 2.8, (1.1 + r4 * 1.4) * hs, df, cc);
         } else if (r1 > 0.8) {
-          box(sd, 3.4 + r4 * 2, 0.9, 3 + r2 * 7, df, df + SP * 0.6, cf, cs, cr, true, k0);
+          box(sd, 3.4 + r4 * 2, 0.9, (3 + r2 * 7) * hs, df, df + SP * 0.6, cf, cs, cr, true, k0);
         }
       }
+      if (clipped) { ctx.restore(); }
     }
     ctx.globalAlpha = 1;
   }
@@ -2532,16 +2604,18 @@
     var cx = xAt(px, PLAYER_D), y = yAt(PLAYER_D), crashing = state === 'crashing';
     var hover = vi === 2 ? s * 0.2 + (reduced ? 0 : Math.sin(t * 3.1) * s * 0.012) : vi === 1 && !reduced ? Math.sin(t * 3.6) * s * 0.014 : 0; // jato paira no ar; barco balança na água
     var jump = air > 0 ? Math.sin(Math.PI * clamp(1 - air / AIR_DUR, 0, 1)) * s * 0.55 : 0;
-    var lift = hover + jump;
-    // inclinação: pende para o lado da troca de faixa (mais no barco e no jato) e, nas curvas, a carroceria rola para fora da curva
-    var tilt = clamp((targetLane - px) * (0.1 + 0.06 * wet) * (vi === 2 ? 1.8 : vi === 1 ? 1.25 : 1), -0.4, 0.4) - curveNow * 0.06;
+    // balanço vertical da suspensão (crista alivia, vale e pouso comprimem)
+    var lift = hover + jump + car.heave * s * 0.05;
+    // rodada 8: a inclinação vem das molas do carro (troca de faixa, curva, relevo, nitro), com peso e um pequeno ressalto ao voltar ao centro
+    var tilt = clamp(car.roll, -0.5, 0.5);
     if (crashing) { tilt += Math.sin(crashT * 11) * 0.1 * Math.max(0, 1 - crashT * 0.6); }
+    var sqY = 1 - 0.16 * clamp(car.pitch, -1.4, 1.4), sqDy = s * 0.08 * clamp(car.pitch, -1.4, 1.4); // arfagem: o nitro agacha a traseira, frear e bater afundam o nariz
     var hot = boostAmt > 0.4;
 
     // sombra no asfalto e brilho neon por baixo (a sombra do salto encolhe)
     var sk = 1 - 0.35 * clamp(lift / (s * 0.6), 0, 1);
     ctx.fillStyle = 'rgba(0,0,0,.35)';
-    ctx.beginPath(); ctx.ellipse(cx - curveNow * s * 0.03, y, s * 0.36 * sk, s * 0.07 * sk, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx - curveNow * s * 0.03 - car.roll * s * 0.3, y, s * (0.36 + 0.03 * clamp(-car.heave, 0, 1)) * sk, s * 0.07 * sk, 0, 0, Math.PI * 2); ctx.fill(); // a sombra escorrega para o lado da inclinação e alarga quando a suspensão comprime
     var g0 = ctx.createRadialGradient(cx, y, 0, cx, y, s * 0.7);
     g0.addColorStop(0, hot ? 'rgba(255,201,51,.38)' : 'rgba(61,255,212,.32)');
     g0.addColorStop(1, hot ? 'rgba(255,201,51,0)' : 'rgba(61,255,212,0)');
@@ -2561,8 +2635,9 @@
       for (var ws = -1; ws <= 1; ws += 2) { ctx.beginPath(); ctx.moveTo(ox0 + ws * s * 0.26, y - s * 0.02); ctx.lineTo(ox0 + ws * s * 0.62, y + s * 0.35); ctx.lineTo(ox0 + ws * s * 0.44, y + s * 0.35); ctx.lineTo(ox0 + ws * s * 0.14, y - s * 0.02); ctx.closePath(); ctx.fill(); }
     }
     ctx.save();
-    ctx.translate(cx - curveNow * s * 0.03, y - lift);
+    ctx.translate(cx - curveNow * s * 0.03, y - lift + sqDy);
     ctx.rotate(tilt);
+    ctx.scale(1, sqY);
     var w = s * 0.62, h = s * 0.3;
 
     // chama do nitro por trás: duas, uma em cada escape/motor/bocal (um triângulo grande e fraco por baixo do forte: brilho sem sombra)
@@ -2576,7 +2651,7 @@
         ctx.beginPath(); ctx.moveTo(fx - w * 0.06, fy); ctx.lineTo(fx, fy + fl * 0.9); ctx.lineTo(fx + w * 0.06, fy); ctx.closePath(); ctx.fill();
       }
     }
-    blit(sprites.me[vi][clamp(Math.round((targetLane - px) * 2) + 2, 0, 4)], 0, 0, k); // o veículo gira para o lado da troca de faixa
+    blit(sprites.me[vi][clamp(Math.round(car.yaw / 0.15) + 2, 0, 4)], 0, 0, k); // o nariz gira para onde o veículo está indo (mola do giro, não a diferença de faixa)
     ctx.restore();
     tailGlow(cx - curveNow * s * 0.03, y - lift, s, 0.2 + 0.4 * Math.max(lamp(), wet * 0.6) + 0.25 * boostAmt);
     if (morphT > 0) { // clarão da troca de veículo
@@ -2800,25 +2875,84 @@
     var d = root;
     return !!(d.requestFullscreen || d.webkitRequestFullscreen) && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
   }
+  /* Rodada 8 — limite real da tela cheia, sem erro silencioso. Onde existe a API (Android, computador, iPad), o pedido vem de um gesto e, se o navegador
+     recusar, aparece um aviso na tela. No iPhone o Safari NÃO tem tela cheia para páginas (só vídeo): o jogo não finge; mostra como instalar na Tela de
+     Início, onde o ícone abre o jogo sem a barra de endereço. Instalado (standalone/fullscreen) o palco já é a tela inteira. */
+  var UA = navigator.userAgent || '';
+  var isIPhone = /iPhone|iPod/.test(UA);
+  var isIOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  function isStandalone() {
+    try {
+      var mm = window.matchMedia ? window.matchMedia.bind(window) : null;
+      return !!((mm && (mm('(display-mode: standalone)').matches || mm('(display-mode: fullscreen)').matches || mm('(display-mode: minimal-ui)').matches)) || window.navigator.standalone);
+    } catch (e) { return false; }
+  }
+  var standalone = isStandalone();
+  var fsNotaTimer = 0;
+  function fsNote(msg) {
+    if (!fsNota) { return; }
+    fsNota.textContent = msg; fsNota.hidden = false;
+    announce(msg);
+    window.clearTimeout(fsNotaTimer);
+    fsNotaTimer = window.setTimeout(function () { fsNota.hidden = true; }, 9000);
+  }
+  function fsWhyNot(recusou) {
+    if (isIPhone) { return 'No iPhone o Safari não tem tela cheia para páginas. Toque em Compartilhar e em "Adicionar à Tela de Início": o ícone abre o jogo sem a barra de endereço.'; }
+    if (recusou) { return 'O navegador recusou a tela cheia agora. Toque no botão de tela cheia de novo; se persistir, instale o jogo pelo menu do navegador.'; }
+    return 'Este navegador não oferece tela cheia para esta página. Instale o jogo pelo menu do navegador para abrir sem a barra de endereço.';
+  }
   function enterFs() {
     var rq = root.requestFullscreen || root.webkitRequestFullscreen;
-    if (!rq) return;
+    if (!rq || document.fullscreenEnabled === false) { fsNote(fsWhyNot(false)); return; }
     try {
       var p = rq.call(root, { navigationUI: 'hide' });
       if (p && p.then) {
         p.then(function () {
           // Android: tenta travar deitado depois da tela cheia (iPhone ignora; por isso existe o aviso)
           try { if (touchMode && window.screen && screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(noop); } } catch (e1) { /* sem trava */ }
-        }).catch(noop);
+        }).catch(function () { fsNote(fsWhyNot(true)); });
+      } else {
+        window.setTimeout(function () { if (!fsActive()) { fsNote(fsWhyNot(true)); } }, 500); // versões antigas do webkit: sem promessa, confere depois
       }
-    } catch (e) { /* o navegador recusou: segue sem tela cheia */ }
+    } catch (e) { fsNote(fsWhyNot(true)); }
   }
   function exitFs() {
     var ex = document.exitFullscreen || document.webkitExitFullscreen;
     try { if (ex) { var p = ex.call(document); if (p && p.catch) { p.catch(noop); } } } catch (e) { /* já saiu */ }
     try { if (window.screen && screen.orientation && screen.orientation.unlock) { screen.orientation.unlock(); } } catch (e2) { /* sem trava */ }
   }
-  function toggleFs() { if (!fsSupported()) return; if (fsActive()) { exitFs(); } else { enterFs(); } }
+  function toggleFs() { if (fsActive()) { exitFs(); } else if (standalone) { fsNote('O jogo já está aberto como app, ocupando a tela toda.'); } else { enterFs(); } }
+
+  /* ---------- app instalável ---------- */
+  var deferredInstall = null;
+  function syncInstall() {
+    root.classList.toggle('standalone', standalone);
+    var txt = '';
+    if (!standalone) {
+      if (isIOS) { txt = 'Para jogar em tela cheia, instale: toque em Compartilhar e depois em "Adicionar à Tela de Início". O ícone abre o jogo sem a barra de endereço.'; }
+      else if (touchMode) { txt = 'Para jogar em tela cheia, instale: no menu do navegador, escolha "Instalar app" (ou "Adicionar à tela inicial"). O ícone abre o jogo sem a barra de endereço.'; }
+    }
+    if (dicaInstalar) { dicaInstalar.textContent = txt; dicaInstalar.hidden = !txt; }
+    if (btnInstalar) { btnInstalar.hidden = standalone || !deferredInstall; }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; syncInstall(); });
+  window.addEventListener('appinstalled', function () { deferredInstall = null; standalone = true; syncInstall(); syncLayout(); announce('Jogo instalado.'); });
+  if (btnInstalar) {
+    btnInstalar.addEventListener('click', function () {
+      if (!deferredInstall) { return; }
+      var ev = deferredInstall; deferredInstall = null; syncInstall();
+      try {
+        ev.prompt();
+        if (ev.userChoice && ev.userChoice.then) { ev.userChoice.then(function (c) { if (c && c.outcome !== 'accepted') { announce('Instalação cancelada. Dá para instalar depois pelo menu do navegador.'); } }); }
+      } catch (e) { fsNote('Não consegui abrir a instalação. Use o menu do navegador: Instalar app.'); }
+    });
+  }
+  // modo offline depois de instalado (rede primeiro; ver sw.js). Falha de registro só avisa no console, o jogo segue igual.
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (err) { if (window.console) { console.warn('Corrida Futurista: sem modo offline (' + (err && err.message) + ')'); } });
+    });
+  }
   btnFs.addEventListener('click', toggleFs);
 
   function syncLayout() {
@@ -2827,7 +2961,7 @@
     var wantGate = touchMode && portrait && small && !portraitOverride;
     if (!portrait) { portraitOverride = false; }
     // modo app: tela cheia de verdade, celular deitado, ou "jogar em pé"
-    var app = fsActive() || (touchMode && !portrait && ih <= 700) || (touchMode && portrait && small && portraitOverride);
+    var app = standalone || fsActive() || (touchMode && !portrait && ih <= 700) || (touchMode && portrait && small && portraitOverride);
     root.classList.toggle('touch', touchMode);
     root.classList.toggle('app', app);
     root.classList.toggle('gated', wantGate);
@@ -2844,7 +2978,8 @@
       if (state === 'paused') { try { btnResume.focus({ preventScroll: true }); } catch (e2) { /* sem foco */ } }
     }
     var fsOk = fsSupported();
-    btnFs.hidden = !fsOk;
+    btnFs.hidden = standalone || (!fsOk && !touchMode); // no toque o botão fica mesmo sem suporte: ao tocar, explica o limite (iPhone) em vez de sumir
+    syncInstall();
     btnFs.setAttribute('aria-pressed', String(fsActive())); // rótulo fixo "Tela cheia"; o estado vai em aria-pressed
   }
   btnGatePortrait.addEventListener('click', function () { portraitOverride = true; syncLayout(); });
@@ -2917,6 +3052,7 @@
       nitro: Math.round(nitro), boost: +boostAmt.toFixed(2), combo: combo,
       near: nearMisses, gates: gatesPassed, overtakes: overtakes, chain: otChain, calm: calm, sound: sound, reduced: reduced, t: +t.toFixed(2),
       player: { lane: targetLane, x: +px.toFixed(2) },
+      car: { roll: +car.roll.toFixed(4), pitch: +car.pitch.toFixed(3), heave: +car.heave.toFixed(3), yaw: +car.yaw.toFixed(3), latV: +car.latV.toFixed(2), accel: +car.accel.toFixed(2), spriteIdx: clamp(Math.round(car.yaw / 0.15) + 2, 0, 4) },
       weather: { stage: st.name, light: +light.toFixed(2), rain: +rainAmt.toFixed(2), wet: +wet.toFixed(2), headlights: +lamp().toFixed(2) },
       layout: { app: root.classList.contains('app'), touch: touchMode, gated: gated, fullscreen: fsActive(), lite: lite, dpr: +DPR.toFixed(2), w: W, h: H },
       fx: { trauma: +trauma.toFixed(2), flash: +flash.toFixed(2) },

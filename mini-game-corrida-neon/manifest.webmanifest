@@ -1,0 +1,41 @@
+{
+  "background_color": "#050a14",
+  "categories": [
+    "games"
+  ],
+  "description": "Mini game de corrida em cinco faixas: carro, barco e jato, da cidade à baía e ao céu.",
+  "dir": "ltr",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "./index.html",
+  "lang": "pt-BR",
+  "name": "Corrida Futurista",
+  "orientation": "landscape",
+  "scope": "./",
+  "short_name": "Corrida",
+  "start_url": "./index.html",
+  "theme_color": "#050a14"
+}

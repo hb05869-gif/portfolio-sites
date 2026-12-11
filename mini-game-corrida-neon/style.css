@@ -74,6 +74,10 @@ html.app .stage { --u: clamp(16px, 2.1vmin, 30px); }
 .speedo { position: absolute; right: max(.8em, var(--safe-r)); bottom: calc(var(--nsz) + max(.8em, var(--safe-b)) + .5em); z-index: 2; margin: 0; padding: .05em .8em; border-radius: 999px; background: var(--hud-bg); border: 1px solid var(--line); font-size: .8em; color: var(--muted); pointer-events: none; white-space: nowrap; }
 .speedo b { font: 700 1.15em var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
 
+/* aviso curto sobre a tela cheia (recusa do navegador, iPhone): no alto, centralizado, some sozinho */
+.fsnote { position: absolute; left: 50%; top: max(.6em, var(--safe-t)); transform: translateX(-50%); z-index: 7; margin: 0; max-width: min(34em, calc(100% - 15em)); padding: .45em .9em; font-size: .82em; line-height: 1.35; text-align: center; color: var(--ink); background: rgba(5, 10, 20, .97); border: 1px solid var(--amber); border-radius: var(--r-md); pointer-events: none; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
+.fsnote[hidden] { display: none; }
+
 /* ---------- botões pequenos no canto: som, pausa, tela cheia ---------- */
 .topbtns { position: absolute; right: max(.6em, var(--safe-r)); top: max(.6em, var(--safe-t)); z-index: 6; display: flex; gap: .4em; }
 .icon-btn { width: max(44px, 2.9em); height: max(44px, 2.9em); padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); background: var(--hud-bg); border: 2px solid var(--ctl-line); border-radius: .75em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -120,6 +124,8 @@ html.touch .steer { display: flex; }
 html.touch .overlay__keys--touch { display: block; }
 html.touch .overlay__keys--kb { display: none; }
 .overlay__calm { color: var(--amber); font-size: .98em; }
+.overlay__install { font-size: .84em; line-height: 1.4; color: var(--muted); max-width: 30em; padding: .55em .8em; border: 1px dashed var(--line); border-radius: var(--r-md); }
+.overlay__install[hidden] { display: none; }
 .overlay__score { color: var(--ink); font-size: 1.25em; }
 .overlay__score strong { font: 700 clamp(2em, 7vw, 3.2em)/1 var(--display); color: var(--mint); font-variant-numeric: tabular-nums; }
 .overlay__record { color: var(--ink); font-weight: 600; }
@@ -173,10 +179,14 @@ footer p { max-width: 46rem; }
 .gate__tip { font-size: .9rem; }
 
 /* ---------- modo app: tela cheia de verdade, celular deitado, ou "jogar em pé" ---------- */
-html.app, html.app body { overflow: hidden; overscroll-behavior: none; }
+/* Rodada 8: o palco fixo ocupa a janela visível de verdade (100dvh acompanha a barra do Safari/Chrome que aparece e some), e nada rola atrás:
+   o corpo vira fixo, sem rolagem nem "puxar para atualizar". 100vh fica como reserva para navegador sem dvh. */
+html.app, html.app body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+html.app body { position: fixed; inset: 0; width: 100%; }
 html.app .wrap { max-width: none; padding: 0; }
 html.app .wrap > :not(main) { display: none; }
-html.app .stage { position: fixed; inset: 0; z-index: 30; width: auto; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+html.app .stage { position: fixed; inset: 0; z-index: 30; width: 100vw; height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+html.standalone .overlay__back { display: none; }
 html.app .hud { padding: max(.5em, var(--safe-t)) .6em .5em max(.6em, var(--safe-l)); }
 html.app .hud__score { font-size: clamp(1.4em, 8vh, 2.3em); }
 html.app .hud__main { padding: .2em .65em .3em; }
@@ -184,6 +194,7 @@ html.gated, html.gated body { overflow: hidden; }
 
 /* ---------- celular em pé (sem modo app) e telas estreitas ---------- */
 @media (max-width: 40rem) {
+  .fsnote { max-width: calc(100% - 11em); }
   .top { padding-bottom: .5rem; }
   .lead { display: none; }
   h1 { margin-bottom: .25rem; }
@@ -206,6 +217,7 @@ html.gated, html.gated body { overflow: hidden; }
   .overlay h2 { font-size: 1.5em; }
   .overlay__lead, .overlay__keys--kb { display: none; }
   .overlay p { font-size: .9em; }
+  .overlay__install { font-size: .74em; padding: .3em .6em; }
   .btn--main { min-height: 52px; font-size: 1.1em; }
   .chip { min-height: 44px; font-size: .86em; padding: 0 .8em; }
   .hud__chip { font-size: .78em; }

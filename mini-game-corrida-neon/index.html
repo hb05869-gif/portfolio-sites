@@ -6,6 +6,13 @@
   <title>Corrida Futurista — mini game</title>
   <meta name="description" content="Mini game de navegador: corra em cinco faixas, por cidade, baía e céu. Desvie do tráfego, pegue rampas, atravesse pontes e túneis debaixo d'água e cruze portais que trocam seu carro por barco e jato. Teclado, toque e tela cheia. HTML, CSS e JavaScript puros.">
   <meta name="theme-color" content="#050a14">
+  <!-- app instalável (rodada 8): manifesto, ícones e os avisos do iPhone/Safari, que ainda não leem tudo do manifesto -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Corrida">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050a14'/%3E%3Cpath d='M9 24l5-16h4l5 16' fill='none' stroke='%233dffd4' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +33,7 @@
       <h2 class="sr">Jogo</h2>
 
       <div class="stage" id="palco">
+        <p class="fsnote" id="fs-nota" role="status" hidden></p>
         <canvas id="tela" role="img" aria-label="Área do jogo Corrida Futurista: uma pista de cinco faixas com barreiras e outros veículos vindo na sua direção. Controles: setas esquerda e direita, ou A e D, trocam de faixa. Shift, seta para cima ou W usam o nitro. Espaço começa e pausa. F liga a tela cheia."></canvas>
 
         <div class="hud" role="group" aria-label="Placar">
@@ -78,6 +86,7 @@
           <p class="overlay__lead">Bateu, a corrida acaba. Cinco faixas, uma sempre livre. Passe pelos outros veículos, junte losangos e use o nitro. Os portais trocam seu carro por barco e jato.</p>
           <p class="overlay__keys overlay__keys--kb">Teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> seguram o nitro, <kbd>Espaço</kbd> começa e pausa, <kbd>F</kbd> tela cheia.</p>
           <p class="overlay__keys overlay__keys--touch">No toque: botões de direção à esquerda, nitro à direita (segure). Também dá para deslizar.</p>
+          <p class="overlay__install" id="dica-instalar" hidden></p>
           <p class="overlay__record" id="inicio-recorde" hidden></p>
           <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores, clarões e rastros de velocidade.</p>
           <button type="button" class="btn btn--main" id="btn-iniciar">Começar a corrida</button>
@@ -107,6 +116,7 @@
           <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
           <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
           <button type="button" class="chip" id="opt-teste">Testar som</button>
+        <button type="button" class="chip" id="opt-instalar" hidden>Instalar app</button>
           <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
         </div>
       </div>
@@ -129,8 +139,10 @@
         <li><strong>Raspão:</strong> escapar de uma barreira no último instante vale 25 pontos e um pouco de nitro.</li>
         <li><strong>Nitro:</strong> acelera e dobra os pontos da distância enquanto durar. Barra cheia dura cerca de 3 segundos.</li>
         <li><strong>Dia, noite e chuva:</strong> a cada nível a luz muda (dia, entardecer, noite, amanhecer). À noite os faróis acendem e o feixe acompanha a pista. Na chuva a pista fica molhada e o veículo derrapa mais; um aviso chega antes, e as fileiras ganham mais espaço.</li>
-        <li><strong>Checkpoint e nível:</strong> o portal de cada nível dá 20% de nitro. O nível sobe a cada 2.100 pontos (eram 1.500): a pista fica mais rápida e as fileiras mais apertadas, sempre com uma faixa livre.</li>
+        <li><strong>Checkpoint e nível:</strong> o portal de cada nível dá 20% de nitro. O nível sobe a cada 4.800 pontos (eram 2.100) e a velocidade cresce bem mais devagar: o teto de velocidade vem depois de uns 4 minutos (antes, 2), e o primeiro portal, que troca veículo e mapa, chega depois de uns 2 minutos e meio de corrida (antes, pouco mais de 1 minuto). Quem junta losangos e raspões sobe de nível um pouco antes. A pista fica mais rápida e as fileiras mais apertadas, sempre com uma faixa livre.</li>
         <li><strong>Modo calmo:</strong> velocidade menor, no máximo três faixas bloqueadas por fileira, sem funil nem zigue-zague e subidas mais suaves. Já vem ligado se o seu aparelho pede menos movimento.</li>
+        <li><strong>Peso do veículo:</strong> a carroceria tem suspensão de verdade: inclina para fora ao trocar de faixa e nas curvas (mais forte quanto maior a velocidade), agacha com o nitro, afunda o nariz ao soltar o nitro ou bater, sobe e desce com cristas e vales e amortece o pouso das rampas. É só visual: a posição em faixas e a batida continuam as mesmas.</li>
+        <li><strong>Tela cheia e app:</strong> no Android e no computador o botão de tela cheia (ou a tecla F) ocupa a tela toda. No celular deitado o palco já preenche a janela. <strong>No iPhone o Safari não tem tela cheia para páginas:</strong> o jeito é instalar (Compartilhar, depois Adicionar à Tela de Início), e aí o ícone abre o jogo sem a barra de endereço. No Android, menu do navegador e Instalar app. Depois de instalado, o jogo também abre sem internet.</li>
         <li><strong>Som:</strong> gerado por código. No celular, se não sair som, aperte "Testar som" e confira se o aparelho não está no modo silencioso (no iPhone, o interruptor lateral cala o jogo).</li>
         <li><strong>Recorde:</strong> fica salvo só neste navegador (o mesmo do Corrida Neon). Nada é enviado a servidor.</li>
       </ul>

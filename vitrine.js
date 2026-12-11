@@ -122,8 +122,13 @@
     if (v !== S.cor) { S.cor = v; root.style.setProperty('--cor', String(v)); }
   }
 
+  // Movimento automático por mais de 5 s precisa poder parar (diretriz de acessibilidade): sem interação por 5 s o corredor congela no último quadro e
+  // acorda sozinho com rolagem, mouse, toque ou teclado. Com "reduzir movimento" ele já nasce parado.
+  var lastAct = window.performance && performance.now ? performance.now() : 0;
+  function wake() { lastAct = performance.now(); if (!reduced) { startLoop(); } }
   function frame(ts) {
     raf = window.requestAnimationFrame(frame);
+    if (S.intro >= 1 && performance.now() - lastAct > 5000) { stopLoop(); return; }
     if (!last) { last = ts; }
     var raw = (ts - last) / 1000, dt = Math.min(raw, 0.05);
     last = ts;
@@ -153,6 +158,7 @@
       S.mx = e.clientX / Math.max(W, 1) * 2 - 1; S.my = e.clientY / Math.max(H, 1) * 2 - 1; S.lastMove = S.t;
     }, { passive: true });
     if (reduced) { S.intro = 1; S.travel = 0.37; drawOnce(); setCor(); window.addEventListener('scroll', setCor, { passive: true }); } else { startLoop(); }
+    ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, wake, { passive: true }); });
     doc.addEventListener('visibilitychange', function () { if (doc.hidden) { stopLoop(); } else { startLoop(); } });
   }
 

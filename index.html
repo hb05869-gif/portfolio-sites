@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Henrique Magalhães · Desenvolvedor e designer</title>
-  <meta name="description" content="Portfólio de Henrique Magalhães, de Cuiabá-MT: oito projetos em HTML, CSS e JavaScript puros, em três dimensões. Três jogos (Torre Alta, Mira: Defesa da Cidade e Corrida Futurista), três ferramentas (Pomo, Quanto Sai e Mudou) e dois sites (Taproom Pedra Azul e Foto de Bolso).">
+  <title>Henrique Magalhães · Desenvolvedor de Software &amp; Designer</title>
+  <meta name="description" content="Henrique Magalhães, Desenvolvedor de Software &amp; Designer em Cuiabá-MT. Do design ao código: sites, landing pages, ferramentas web, mini games, identidade visual e redes sociais. Oito projetos em HTML, CSS e JavaScript puros: três jogos, três ferramentas e dois sites.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#06060c">
   <!-- ícone: a letra H, inicial do Henrique (desenhada em traços, não depende de fonte) -->
@@ -35,20 +35,70 @@
     <div class="hero__body wrap">
       <p class="eyebrow">Henrique Magalhães · Cuiabá, MT</p>
       <h1 class="hero__name"><span class="ln ln--1">Henrique</span> <span class="ln ln--2"><em>Magalhães</em></span></h1>
-      <p class="hero__role ln ln--3">Desenvolvedor <span class="amp" aria-hidden="true">&amp;</span><span class="sr"> e </span> designer</p>
-      <p class="hero__lead ln ln--4">Estudante de Ciência da Computação. Construo sites, ferramentas, jogos e automações com agentes de IA, com design limpo e produto que dá pra testar de verdade.</p>
+      <p class="hero__role ln ln--3">Desenvolvedor de <span class="nw">Software <span class="amp">&amp;</span> Designer</span></p>
+      <p class="hero__lead ln ln--4">Estudante de Ciência da Computação. Do design ao código, na mesma mão: desenho e construo sites, ferramentas, jogos e automações com agentes de IA, com produto que dá pra testar de verdade.</p>
       <div class="hero__cta ln ln--5">
         <a class="btn btn--primary" href="#projetos">Entrar no corredor</a>
         <a class="btn" href="mini-game-corrida-neon/index.html">Jogar Corrida Futurista</a>
       </div>
       <p class="hero__count ln ln--6">Oito projetos. Três dimensões. Todos abertos ao mesmo tempo.</p>
+      <ul class="hero__links ln ln--6" aria-label="Serviços e contato">
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="https://github.com/hb05869-gif" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/henrique-magalh%C3%A3es-017297319" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://www.behance.net/henriquemagal" rel="noopener">Behance</a></li>
+      </ul>
     </div>
     <p class="hero__hint" aria-hidden="true">Role: o corredor anda com você</p>
   </header>
 
+  <!-- ============ SERVIÇOS ============ -->
+  <section class="svc" id="servicos" aria-labelledby="svc-t">
+    <div class="wrap">
+      <header class="svc__head reveal">
+        <p class="eyebrow">Serviços</p>
+        <h2 id="svc-t">Do design ao código.</h2>
+        <p class="svc__sub">Uma pessoa só desenha e constrói: sem ponte entre designer e desenvolvedor.</p>
+      </header>
+
+      <div class="svc__cols">
+        <article class="svc__col reveal" aria-labelledby="svc-dev">
+          <h3 id="svc-dev">Desenvolvimento</h3>
+          <ul class="svc__top">
+            <li>Sites e landing pages</li>
+            <li>Portfólios</li>
+            <li>Ferramentas web</li>
+          </ul>
+          <p class="svc__also"><span>Também</span> mini games, automação e bots, manutenção de sites.</p>
+        </article>
+        <article class="svc__col reveal" aria-labelledby="svc-des">
+          <h3 id="svc-des">Design</h3>
+          <ul class="svc__top">
+            <li>Identidade e logo</li>
+            <li>Redes sociais</li>
+            <li>Banners</li>
+          </ul>
+          <p class="svc__also"><span>Também</span> apresentações e interface no Figma.</p>
+        </article>
+      </div>
+
+      <div class="svc__combo reveal">
+        <div>
+          <p class="svc__combo-k">Combo</p>
+          <h3>Site completo, do design ao código</h3>
+          <p>Identidade, interface e site feitos juntos, na mesma linguagem visual.</p>
+        </div>
+        <ul class="svc__links" aria-label="Contato">
+          <li><a class="btn btn--primary" href="https://www.linkedin.com/in/henrique-magalh%C3%A3es-017297319" rel="noopener">LinkedIn</a></li>
+          <li><a class="btn" href="https://github.com/hb05869-gif" rel="noopener">GitHub</a></li>
+          <li><a class="btn" href="https://www.behance.net/henriquemagal" rel="noopener">Behance</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <main id="projetos">
     <div class="wrap">
-      <p class="notice" role="note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos dos sites não existem. As fotos são do <a href="https://unsplash.com">Unsplash</a>, com crédito no rodapé e em cada site. As capas abaixo foram desenhadas por código para este portfólio.</p>
 
       <!-- ============ I · JOGOS ============ -->
       <section class="room" id="jogos" aria-labelledby="jogos-t" data-dim="0">
@@ -66,6 +116,7 @@
               <div class="card__top"><h3 id="t-torre">Torre Alta</h3><span class="badge badge--new">Novo</span><span class="badge">Mini game</span></div>
               <p id="d-torre">Empilhe andares pendurados num guindaste: solte na hora certa, o que sobra cai e a torre afina. Alinhamento perfeito dá bônus e devolve largura, o sol se põe conforme você sobe. Funciona em pé no celular.</p>
               <ul class="facts" aria-label="Destaques"><li>Perfeito com bônus</li><li>Janelas que acendem</li><li>Celular em pé</li><li>Modo calmo</li></ul>
+              <ul class="stack" aria-label="Tecnologias" translate="no"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas 2D</li><li>Web Audio</li></ul>
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
@@ -76,6 +127,7 @@
               <div class="card__top"><h3 id="t-mira">Mira: Defesa da Cidade</h3><span class="badge">Mini game</span></div>
               <p id="d-mira">Defesa da cidade ao entardecer contra drones de metal: mire e atire com um clique ou toque, encadeie acertos no combo de precisão, use o EMP para limpar a tela e derrube um chefão a cada 5 ondas.</p>
               <ul class="facts" aria-label="Destaques"><li>Combo de precisão</li><li>EMP</li><li>Chefão a cada 5 ondas</li></ul>
+              <ul class="stack" aria-label="Tecnologias" translate="no"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas 2D</li><li>Web Audio</li></ul>
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
@@ -83,9 +135,10 @@
           <a class="card reveal" href="mini-game-corrida-neon/index.html" aria-labelledby="t-corrida" aria-describedby="d-corrida" style="--c1:#3dffd4;--c2:#ff3d7f">
             <div class="card__media"><img src="capas/corrida-futurista.svg" alt="Capa da Corrida Futurista: uma pista de cinco faixas com bordas neon indo até um sol listrado, um carro verde na frente de dois carros rivais, sob um arco violeta de portal e três selos de carro, barco e jato" width="1600" height="1000" loading="lazy" decoding="async"></div>
             <div class="card__body">
-              <div class="card__top"><h3 id="t-corrida">Corrida Futurista</h3><span class="badge badge--upd">Reformulado</span><span class="badge">Mini game</span></div>
+              <div class="card__top"><h3 id="t-corrida">Corrida Futurista</h3><span class="badge">Mini game</span></div>
               <p id="d-corrida">Corra em cinco faixas e desvie de tudo: bateu, a corrida acaba. Um portal troca seu carro por barco e jato, e o mapa muda junto, da cidade à baía e ao céu, com curvas, subidas, pontes, rampas e túneis debaixo d'água.</p>
               <ul class="facts" aria-label="Destaques"><li>Cinco faixas</li><li>Carro, barco e jato em 3D</li><li>Túnel debaixo d'água</li><li>Celular deitado</li></ul>
+              <ul class="stack" aria-label="Tecnologias" translate="no"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas 2D</li><li>Web Audio</li></ul>
               <span class="go" aria-hidden="true">Jogar agora <span>&rarr;</span></span>
             </div>
           </a>
@@ -107,6 +160,7 @@
             <div class="card__body">
               <div class="card__top"><h3 id="t-pomo">Pomo</h3></div>
               <p id="d-pomo">Timer Pomodoro de foco com ciclos, pausas, tarefas e histórico do dia.</p>
+              <ul class="stack" aria-label="Tecnologias" translate="no"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Web Audio</li></ul>
               <span class="go" aria-hidden="true">Abrir <span>&rarr;</span></span>
             </div>
           </a>
@@ -115,6 +169,7 @@
             <div class="card__body">
               <div class="card__top"><h3 id="t-quanto">Quanto Sai</h3></div>
               <p id="d-quanto">Calculadora de parcelamento com cálculo instantâneo, juros embutidos, comparação Price x SAC e gráfico principal x juros.</p>
+              <ul class="stack" aria-label="Tecnologias" translate="no"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>SVG</li></ul>
               <span class="go" aria-hidden="true">Abrir <span>&rarr;</span></span>
             </div>
           </a>
@@ -123,6 +178,7 @@
             <div class="card__body">
               <div class="card__top"><h3 id="t-mudou">Mudou</h3></div>
               <p id="d-mudou">Gerador de QR que você pode mudar depois de imprimir, com edição de destino, personalização e download em PNG.</p>
+              <ul class="stack" aria-label="Tecnologias" translate="no"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas</li><li>qrcodejs</li></ul>
               <span class="go" aria-hidden="true">Abrir <span>&rarr;</span></span>
             </div>
           </a>
@@ -144,6 +200,7 @@
             <div class="card__body">
               <div class="card__top"><h3 id="t-taproom">Taproom Pedra Azul</h3></div>
               <p id="d-taproom">Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p>
+              <ul class="stack" aria-label="Tecnologias" translate="no"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
               <span class="go" aria-hidden="true">Visitar <span>&rarr;</span></span>
             </div>
           </a>
@@ -152,6 +209,7 @@
             <div class="card__body">
               <div class="card__top"><h3 id="t-foto">Foto de Bolso</h3></div>
               <p id="d-foto">Curso online de fotografia com celular, com quiz e antes/depois.</p>
+              <ul class="stack" aria-label="Tecnologias" translate="no"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
               <span class="go" aria-hidden="true">Visitar <span>&rarr;</span></span>
             </div>
           </a>
@@ -191,14 +249,28 @@
           <li data-img="mini-game-torre-alta/preview.png" data-w="1440" data-h="810" data-href="mini-game-torre-alta/index.html"><strong>Torre Alta.</strong> Empilhar andares ao entardecer, com perfeito, janelas que acendem, modo calmo e o primeiro jogo pensado para o celular em pé.</li>
         </ol>
       </section>
+
+      <!-- ============ SOBRE ============ -->
+      <section class="about reveal" id="sobre" aria-labelledby="sobre-t">
+        <h2 id="sobre-t">Sobre</h2>
+        <p>Henrique Magalhães, de Cuiabá, estudante de Ciência da Computação. Trabalho do desenho à publicação, usando agentes de IA como equipe e conferindo cada entrega por teste e por print.</p>
+        <ul class="stack stack--about" aria-label="Stack geral" translate="no">
+          <li>HTML</li><li>CSS</li><li>JavaScript</li><li>Figma</li><li>GitHub</li>
+        </ul>
+      </section>
     </div>
   </main>
 
   <footer class="foot">
     <div class="wrap">
       <p class="foot__line">Você está dentro do corredor. A saída é a porta que você abrir.</p>
-      <p>Fotos via Unsplash: Katja Rooke e Dan Gold (Taproom Pedra Azul); Sibel Kusdemir, Jimmy Woo, Simone Hutsch e outros autores (Foto de Bolso). Links completos nos <a href="README.md">READMEs</a> e no rodapé de cada site. Inspirações de linguagem, nunca de imagem: corredores simétricos, universos paralelos e o tempo como dimensão.</p>
-      <p><a href="#topo">Voltar ao início</a></p>
+      <ul class="foot__links" aria-label="Contato">
+        <li><a href="https://github.com/hb05869-gif" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/henrique-magalh%C3%A3es-017297319" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://www.behance.net/henriquemagal" rel="noopener">Behance</a></li>
+        <li><a href="#topo">Voltar ao início</a></li>
+      </ul>
+      <p class="foot__note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos dos sites não existem. As capas foram desenhadas por código; as fotos são do <a href="https://unsplash.com">Unsplash</a>: Katja Rooke e Dan Gold (Taproom Pedra Azul); Sibel Kusdemir, Jimmy Woo, Simone Hutsch e outros autores (Foto de Bolso). Links completos nos <a href="README.md">READMEs</a> e no rodapé de cada site.</p>
     </div>
   </footer>
 
