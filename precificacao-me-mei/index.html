@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Precificação para ME e MEI: calculadora de preço de venda</title>
+  <meta name="description" content="Calculadora de preço de venda para ME e MEI: informe custo, taxa do meio de pagamento, comissão de marketplace, frete e margem, e veja o preço sugerido e o lucro por venda. Roda no navegador e salva só neste aparelho.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1E1B5C">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E1B5C'/%3E%3Cpath d='M9 8h9l7 7-8 8-8-8z' fill='%23FFC21A'/%3E%3Ccircle cx='13' cy='12.2' r='1.8' fill='%231E1B5C'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#entradas">Pular para o formulário</a>
+
+  <header class="top">
+    <div class="wrap top__bar">
+      <p class="brand" translate="no" aria-label="Precificação, a marca da ferramenta"><svg class="brand__tag" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 5h11l9 9-10 10-10-10z" fill="currentColor"/><circle cx="12.5" cy="10.5" r="2" fill="var(--indigo)"/></svg><span>Precificação</span></p>
+      <a class="back" href="../index.html">Voltar ao portfólio</a>
+    </div>
+  </header>
+
+  <div class="wrap intro">
+    <h1>Calculadora de preço de venda</h1>
+    <p class="intro__sub">Para ME e MEI que vendem na loja, no Instagram, no Mercado Livre ou na Shopee: descubra por quanto vender para a taxa, a comissão e o frete não comerem a sua margem.</p>
+  </div>
+
+  <main class="wrap">
+    <section class="notice" aria-label="Avisos">
+      <p><strong>As taxas e comissões são editáveis. Confira com a sua operadora e com o marketplace.</strong> Os números já preenchidos são exemplos fictícios, não são taxas oficiais. A ferramenta faz uma conta: não garante preço de mercado, venda nem lucro.</p>
+      <p>Os dados ficam só neste aparelho, neste navegador. Nada é enviado para servidor.</p>
+      <p id="storage-warn" class="notice__warn" hidden>Este navegador não deixa salvar dados. O que você digitar some quando fechar a página.</p>
+    </section>
+
+    <div class="cols">
+      <form id="form" class="panel" novalidate autocomplete="off" aria-labelledby="entradas">
+        <h2 id="entradas">Seu produto ou serviço</h2>
+
+        <div class="field">
+          <label for="f-nome">Nome <span class="opt">(opcional)</span></label>
+          <input id="f-nome" name="nome" type="text" maxlength="60" spellcheck="true" autocomplete="off">
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="f-custo">Custo do produto ou serviço (R$)</label>
+            <input id="f-custo" name="custo" type="text" placeholder="Ex.: 35,00…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-custo">
+            <p class="err" id="e-custo" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-fixo">Custo fixo por venda (R$)</label>
+            <input id="f-fixo" name="custo_fixo" type="text" placeholder="Ex.: 3,00…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="h-fixo e-fixo">
+            <p class="hint" id="h-fixo">Aluguel, embalagem, energia… rateados por venda.</p>
+            <p class="err" id="e-fixo" hidden></p>
+          </div>
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="f-margem">Margem desejada (%)</label>
+            <input id="f-margem" name="margem" type="text" placeholder="Ex.: 30…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="h-margem e-margem">
+            <p class="hint" id="h-margem">Quanto do preço deve sobrar de lucro.</p>
+            <p class="err" id="e-margem" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-frete">Frete que você paga (R$)</label>
+            <input id="f-frete" name="frete" type="text" placeholder="Ex.: 12,00…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-frete">
+            <p class="err" id="e-frete" hidden></p>
+          </div>
+        </div>
+
+        <fieldset class="seg">
+          <legend>Onde você vende</legend>
+          <label class="radio"><input type="radio" name="canal" value="direta" checked><span>Venda direta</span></label>
+          <label class="radio"><input type="radio" name="canal" value="mkt"><span>Marketplace</span></label>
+        </fieldset>
+
+        <div class="field" id="box-meio">
+          <label for="f-meio">Meio de pagamento</label>
+          <select id="f-meio" name="meio">
+            <option value="pix">Pix</option>
+            <option value="debito">Débito</option>
+            <option value="credito">Crédito à vista</option>
+            <option value="parcelado">Crédito parcelado</option>
+          </select>
+        </div>
+        <div class="field" id="box-parc" hidden>
+          <label for="f-parc">Número de parcelas</label>
+          <select id="f-parc" name="parcelas"></select>
+        </div>
+        <div class="field" id="box-com" hidden>
+          <label for="f-com">Comissão do marketplace (%)</label>
+          <input id="f-com" name="comissao" type="text" placeholder="Ex.: 14…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="h-com e-com">
+          <p class="hint" id="h-com">Conta só a comissão. Se o marketplace cobra uma taxa à parte, some na comissão.</p>
+          <p class="err" id="e-com" hidden></p>
+        </div>
+
+        <fieldset class="rates">
+          <legend>Taxas por meio de pagamento (%)</legend>
+          <p class="hint">Valores de exemplo. Troque pelos da sua maquininha ou conta. No crédito parcelado vale uma taxa só, para qualquer número de parcelas: use a da faixa em que você vende.</p>
+          <div class="rates__grid">
+            <div class="field"><label for="r-pix">Pix</label><input id="r-pix" name="taxa_pix" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-pix"><p class="err" id="e-r-pix" hidden></p></div>
+            <div class="field"><label for="r-debito">Débito</label><input id="r-debito" name="taxa_debito" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-debito"><p class="err" id="e-r-debito" hidden></p></div>
+            <div class="field"><label for="r-credito">Crédito à vista</label><input id="r-credito" name="taxa_credito" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-credito"><p class="err" id="e-r-credito" hidden></p></div>
+            <div class="field"><label for="r-parcelado">Crédito parcelado</label><input id="r-parcelado" name="taxa_parcelado" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-parcelado"><p class="err" id="e-r-parcelado" hidden></p></div>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="f-pratico">Preço que você cobra hoje (R$) <span class="opt">(opcional)</span></label>
+          <input id="f-pratico" name="preco_atual" type="text" placeholder="Ex.: 79,90…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="h-pratico e-pratico">
+          <p class="hint" id="h-pratico">Preencha para ver o lucro e a margem real nesse preço.</p>
+          <p class="err" id="e-pratico" hidden></p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn--ghost" type="button" id="limpar">Limpar cálculo</button>
+          <button class="btn btn--ghost" type="button" id="undo" hidden>Desfazer</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <section class="result" aria-labelledby="res-t">
+        <h2 id="res-t" class="sr">Resultado</h2>
+        <p class="sr" id="live" role="status" aria-live="polite"></p>
+        <div class="tag" id="tag">
+          <svg class="tag__string" viewBox="0 0 120 70" aria-hidden="true" focusable="false"><path d="M60 66C60 40 28 40 16 6M60 66C60 40 92 44 104 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <div class="tag__body">
+            <p class="tag__k">Preço sugerido</p>
+            <p class="tag__price" id="r-preco">—</p>
+            <p class="tag__sub" id="r-sub">Preencha o custo e a margem.</p>
+          </div>
+        </div>
+        <p class="alert" id="r-alert" role="alert" hidden></p>
+
+        <div class="nums">
+          <div class="num-box"><p class="num-box__k" id="k-lucro">Lucro por venda</p><p class="num-box__v" id="r-lucro">—</p></div>
+          <div class="num-box"><p class="num-box__k" id="k-margem">Margem real</p><p class="num-box__v" id="r-margem">—</p></div>
+        </div>
+        <p class="basis" id="r-basis"></p>
+
+        <h3 class="sub">Para onde vai cada venda</h3>
+        <div class="bar" id="r-bar" aria-hidden="true"></div>
+        <table class="split">
+          <caption class="sr">Divisão do preço de venda</caption>
+          <thead><tr><th scope="col">Item</th><th scope="col" class="num">Valor</th><th scope="col" class="num">% do preço</th></tr></thead>
+          <tbody id="r-split"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="panel panel--wide" aria-labelledby="cmp-t">
+      <h2 id="cmp-t">O mesmo produto em cada meio</h2>
+      <p class="hint" id="cmp-note">Preço necessário para manter a sua margem em cada caso, e o lucro que sobra se você cobrar em todos o mesmo preço do Pix.</p>
+      <table class="cmp" id="cmp">
+        <thead><tr><th scope="col">Meio</th><th scope="col" class="num">Taxa</th><th scope="col" class="num">Preço para manter a margem</th><th scope="col" class="num">Se cobrar o mesmo preço do Pix</th></tr></thead>
+        <tbody id="cmp-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p><strong>Ferramenta de cálculo.</strong> Não informa taxa oficial, não calcula imposto e não garante preço de mercado. Os exemplos são fictícios. Feito por Henrique Magalhães, Desenvolvedor de Software.</p>
+    </div>
+  </footer>
+
+  <a class="peek" id="peek" href="#tag" hidden><span>Preço sugerido <strong id="peek-v">—</strong></span><span>Ver resultado</span></a>
+
+  <script src="script.js"></script>
+</body>
+</html>
