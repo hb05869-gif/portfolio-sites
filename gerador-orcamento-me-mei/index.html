@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orçamento Pronto · Gerador de orçamento e proposta para ME e MEI</title>
+  <meta name="description" content="Monte um orçamento com itens, desconto, prazo, validade e forma de pagamento, veja a proposta pronta, imprima ou salve em PDF e copie o texto para o WhatsApp. Feito para ME e MEI, funciona no navegador e guarda os dados só neste aparelho.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23A3114A'/%3E%3Cpath d='M9 6h10l5 5v15H9z' fill='%23fff'/%3E%3Cpath d='M19 6v5h5' fill='none' stroke='%23A3114A' stroke-width='1.6'/%3E%3Cpath d='M12.5 15.5h8M12.5 19h8M12.5 22.5h5' stroke='%23A3114A' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip no-print" href="#formulario">Pular para o formulário</a>
+
+  <header class="top no-print">
+    <div class="wrap top__bar">
+      <p class="brand" translate="no">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M8 4h11l6 6v18H8z" fill="currentColor"/><path d="M19 4v6h6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 16h9M12 20h9M12 24h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+        Orçamento Pronto
+      </p>
+      <a class="back" href="../index.html">Voltar à vitrine</a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <div class="wrap">
+      <div class="intro no-print">
+        <h1>Orçamento com cara de proposta, sem sair do WhatsApp</h1>
+        <p class="intro__sub">Preencha os itens, veja a folha ao lado ficar pronta e envie em PDF ou em texto. Nada vai para servidor: o último orçamento fica só neste navegador.</p>
+      </div>
+
+      <div class="notice no-print" role="note">
+        <p><strong>É um gerador de proposta.</strong> Não é nota fiscal, não é contrato e não substitui o seu contador. Confira valores, prazos e condições antes de enviar.</p>
+      </div>
+
+      <div class="layout">
+        <!-- ============ FORMULÁRIO ============ -->
+        <form class="form no-print" id="formulario" autocomplete="off" novalidate aria-label="Dados do orçamento">
+          <div class="form__top">
+            <p class="saved" id="saved" aria-live="off">Salvo só neste aparelho, a cada alteração.</p>
+            <div class="form__top-actions">
+              <button type="button" class="btn btn--ghost" id="btn-undo" hidden>Desfazer última ação</button>
+              <button type="button" class="btn btn--ghost" id="btn-exemplo">Carregar exemplo fictício</button>
+              <button type="button" class="btn btn--ghost" id="btn-limpar">Limpar tudo</button>
+            </div>
+          </div>
+          <p class="hint hint--form">Preencha só o que deve aparecer na proposta: apenas os itens são necessários para ter um total. Enter no valor do último item adiciona outro item.</p>
+
+          <section class="sec" aria-labelledby="s-emissor">
+            <h2 id="s-emissor">Quem orça</h2>
+            <div class="pair">
+              <div class="field"><label for="f-emissor">Seu nome ou empresa</label><input id="f-emissor" name="emissor" type="text" autocomplete="organization" maxlength="80"></div>
+              <div class="field"><label for="f-contato">Contato para o cliente</label><input id="f-contato" spellcheck="false" name="contato" type="text" maxlength="90" placeholder="Telefone, e-mail ou @ da loja"></div>
+            </div>
+          </section>
+
+          <section class="sec" aria-labelledby="s-cliente">
+            <h2 id="s-cliente">Para quem</h2>
+            <div class="field"><label for="f-cliente">Nome do cliente</label><input id="f-cliente" name="cliente" type="text" maxlength="80"></div>
+            <div class="pair">
+              <div class="field"><label for="f-numero">Nº da proposta</label><input id="f-numero" spellcheck="false" name="numero" type="text" maxlength="20"></div>
+              <div class="field"><label for="f-data">Data</label><input id="f-data" name="data" type="date"></div>
+            </div>
+          </section>
+
+          <section class="sec" aria-labelledby="s-itens">
+            <h2 id="s-itens">Itens</h2>
+            <p class="hint" id="h-itens">Use vírgula nos decimais: quantidade 2,5 e valor 80,00. Até 50 itens.</p>
+            <ol class="items" id="items" aria-describedby="h-itens"></ol>
+            <button type="button" class="btn btn--line" id="btn-add"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Adicionar item</button>
+          </section>
+
+          <section class="sec" aria-labelledby="s-desc">
+            <h2 id="s-desc">Desconto</h2>
+            <div class="pair pair--disc">
+              <div class="field">
+                <label for="f-dtipo">Tipo</label>
+                <select id="f-dtipo" name="dtipo"><option value="pct">Porcentagem (%)</option><option value="brl">Valor em reais (R$)</option></select>
+              </div>
+              <div class="field">
+                <label for="f-dval">Desconto</label>
+                <input id="f-dval" name="dval" type="text" inputmode="decimal" spellcheck="false" aria-describedby="e-dval" placeholder="0">
+                <p class="err" id="e-dval" aria-live="polite"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="sec" aria-labelledby="s-cond">
+            <h2 id="s-cond">Condições</h2>
+            <p class="hint" id="h-cond">Escreva do seu jeito. O que ficar em branco não aparece na proposta.</p>
+            <div class="field"><label for="f-prazo">Prazo de entrega</label><input id="f-prazo" name="prazo" type="text" maxlength="120" aria-describedby="h-cond" placeholder="Exemplo: 5 dias úteis após a confirmação"></div>
+            <div class="field"><label for="f-validade">Validade da proposta</label><input id="f-validade" name="validade" type="text" maxlength="120" placeholder="Exemplo: até 20/12/2026"></div>
+            <div class="field"><label for="f-pagto">Forma de pagamento</label><textarea id="f-pagto" name="pagto" rows="2" maxlength="300" placeholder="Exemplo: Pix na aprovação, ou cartão em até 3 vezes"></textarea></div>
+            <div class="field"><label for="f-obs">Observações</label><textarea id="f-obs" name="obs" rows="3" maxlength="600"></textarea></div>
+          </section>
+        </form>
+
+        <!-- ============ PRÉVIA ============ -->
+        <section class="preview" id="previa" aria-labelledby="p-t">
+          <h2 class="preview__title no-print" id="p-t">Proposta pronta</h2>
+          <div class="actions no-print">
+            <button type="button" class="btn btn--primary" id="btn-print"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Imprimir ou salvar em PDF</button>
+            <button type="button" class="btn btn--line" id="btn-copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9h10v11H9zM5 15V4h10"/></svg>Copiar texto para o WhatsApp</button>
+          </div>
+          <div class="hintbar no-print" id="hintbar" aria-live="polite"></div>
+          <div class="sheetbox" id="sheetbox">
+            <article class="sheet" id="sheet" aria-labelledby="sh-title"></article>
+          </div>
+          <details class="wa no-print" id="wa">
+            <summary>Ver o texto do WhatsApp</summary>
+            <textarea id="wa-text" readonly rows="10" aria-label="Texto da proposta para o WhatsApp"></textarea>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- barra de resumo no celular -->
+  <div class="dock no-print" id="dock">
+    <p class="dock__sum"><span>Total</span> <strong id="dock-total">R$ 0,00</strong></p>
+    <a class="btn btn--primary" href="#previa">Ver a proposta</a>
+  </div>
+
+  <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden>
+    <p id="toast-text"></p>
+    <button type="button" class="toast__undo" id="toast-undo" hidden>Desfazer</button>
+    <button type="button" class="toast__close" id="toast-close" aria-label="Fechar aviso"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <p class="sr" id="live" role="status" aria-live="polite"></p>
+
+  <footer class="foot no-print">
+    <div class="wrap">
+      <p><strong>Ferramenta de portfólio.</strong> Os valores do exemplo, o nome do cliente e a empresa do exemplo são fictícios. A ferramenta não envia nada a servidor e não tem login. Feita por Henrique Magalhães, em HTML, CSS e JavaScript puros.</p>
+      <p><a href="../index.html">Voltar à vitrine</a></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
