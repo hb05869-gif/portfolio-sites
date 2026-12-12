@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de Caixa para ME e MEI</title>
+  <meta name="description" content="Controle de caixa do mês para ME e MEI: entradas, saídas, retirada do dono e sobra. Roda no navegador e salva só neste aparelho. Não é contabilidade.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0B6B45">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B6B45'/%3E%3Cpath d='M8 24V16M16 24V9M24 24V13' fill='none' stroke='%23EFF6F1' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#lancar">Pular para o formulário</a>
+
+  <header class="top">
+    <div class="wrap top__bar">
+      <p class="brand" aria-label="R$ Caixa, a marca da ferramenta"><span class="brand__coin" aria-hidden="true">R$</span><span class="brand__dot" aria-hidden="true">·</span><span class="brand__name">Caixa</span></p>
+      <a class="back" href="../index.html">Voltar ao portfólio</a>
+    </div>
+  </header>
+
+  <div class="wrap intro">
+    <h1>Controle de Caixa</h1>
+    <p class="intro__sub">Para ME e MEI: veja quanto entrou, quanto saiu e quanto sobrou no mês.</p>
+  </div>
+
+  <main class="wrap">
+    <section class="notice" aria-label="Avisos">
+      <p><strong>Não é contabilidade nem DRE formal e não substitui contador.</strong> É um caderno de caixa para você se organizar.</p>
+      <p>Os dados ficam só neste aparelho, neste navegador. Nada é enviado para servidor.</p>
+      <p id="storage-warn" class="notice__warn" hidden>Este navegador não deixa salvar dados. O que você lançar some quando fechar a página. Exporte o CSV antes de sair.</p>
+    </section>
+
+    <section class="month" aria-label="Mês">
+      <button class="btn btn--ghost" type="button" id="mes-ant" aria-label="Mês anterior">&lsaquo;</button>
+      <div class="month__sel">
+        <label for="mes">Mês</label>
+        <select id="mes" name="mes" autocomplete="off"></select>
+      </div>
+      <button class="btn btn--ghost" type="button" id="mes-prox" aria-label="Próximo mês">&rsaquo;</button>
+    </section>
+
+    <section class="totals" aria-label="Totais do mês" aria-live="polite">
+      <div class="tot tot--in">
+        <p class="tot__k">Entradas</p>
+        <p class="tot__v" id="tot-in">R$ 0,00</p>
+      </div>
+      <div class="tot tot--out">
+        <p class="tot__k">Saídas</p>
+        <p class="tot__v" id="tot-out">R$ 0,00</p>
+        <p class="tot__s">Empresa <span id="tot-emp">R$ 0,00</span> + retirada do dono <span id="tot-dono">R$ 0,00</span></p>
+      </div>
+      <div class="tot tot--sobra" id="tot-sobra-box">
+        <p class="tot__k">Sobra do mês</p>
+        <p class="tot__v" id="tot-sobra">R$ 0,00</p>
+        <p class="tot__s">Entradas menos saídas</p>
+      </div>
+    </section>
+
+    <div class="cols">
+      <section class="panel" id="lancar" aria-labelledby="form-t">
+        <h2 id="form-t">Novo lançamento</h2>
+        <form id="form" novalidate>
+          <input type="hidden" id="f-id">
+          <fieldset class="tipo">
+            <legend>Tipo</legend>
+            <label class="radio"><input type="radio" name="tipo" value="entrada" checked><span>Entrada</span></label>
+            <label class="radio"><input type="radio" name="tipo" value="saida"><span>Saída</span></label>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-data">Data</label>
+            <input id="f-data" name="data" type="date" autocomplete="off" required aria-describedby="e-data">
+            <p class="err" id="e-data" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-cat">Categoria</label>
+            <select id="f-cat" name="categoria" autocomplete="off" aria-describedby="hint-cat"></select>
+            <p class="hint" id="hint-cat" hidden>Retirada do dono: dinheiro que sai da empresa para você. Fica separada das despesas da empresa.</p>
+          </div>
+          <div class="field">
+            <label for="f-desc">Descrição</label>
+            <input id="f-desc" name="descricao" type="text" maxlength="80" autocomplete="off" spellcheck="true" placeholder="Ex.: Venda de balcão…" required aria-describedby="e-desc">
+            <p class="err" id="e-desc" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-valor">Valor (R$)</label>
+            <input id="f-valor" name="valor" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Ex.: 1.250,00…" required aria-describedby="e-valor">
+            <p class="err" id="e-valor" hidden></p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="submit" id="f-submit">Adicionar lançamento</button>
+            <button class="btn" type="button" id="f-cancel" hidden>Cancelar edição</button>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="chart-t">
+        <h2 id="chart-t">Por categoria</h2>
+        <div id="chart" class="chart"></div>
+        <p class="hint" id="chart-empty">Sem lançamentos neste mês.</p>
+      </section>
+    </div>
+
+    <section class="panel panel--wide" aria-labelledby="list-t">
+      <div class="list__head">
+        <h2 id="list-t">Lançamentos de <span id="list-mes">o mês</span></h2>
+        <button class="btn" type="button" id="csv">Exportar CSV do mês</button>
+      </div>
+      <div id="empty" class="empty" hidden>
+        <p>Nenhum lançamento neste mês. Use o formulário para adicionar o primeiro.</p>
+        <p id="empty-demo" hidden><button class="btn" type="button" id="demo">Carregar dados de exemplo (fictícios)</button></p>
+      </div>
+      <table class="table" id="table">
+        <thead><tr><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col">Categoria</th><th scope="col" class="num">Valor</th><th scope="col"><span class="sr">Ações</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <section class="panel panel--danger" aria-labelledby="dados-t">
+      <h2 id="dados-t">Seus dados</h2>
+      <p id="count">0 lançamentos salvos neste aparelho.</p>
+      <p class="hint">Apagar remove todos os meses deste navegador e não dá para desfazer. Exporte o CSV antes, se quiser guardar.</p>
+      <button class="btn btn--danger" type="button" id="wipe">Apagar todos os dados</button>
+    </section>
+  </main>
+
+  <dialog id="wipe-dlg" aria-labelledby="wipe-t">
+    <form method="dialog">
+      <h2 id="wipe-t">Apagar todos os dados?</h2>
+      <p>Todos os lançamentos de todos os meses saem deste navegador. Não dá para desfazer.</p>
+      <div class="actions">
+        <button class="btn btn--danger" value="sim" id="wipe-yes">Apagar tudo</button>
+        <button class="btn" value="nao" id="wipe-no">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p><strong>Ferramenta de organização.</strong> Não calcula imposto, não gera guia e não informa valor oficial de DAS. Os exemplos são fictícios. Feito por Henrique Magalhães, Desenvolvedor de Software &amp; Designer.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
