@@ -51,28 +51,28 @@
               <label for="a-valor">Valor a parcelar</label>
               <div class="field__row">
                 <span class="affix" aria-hidden="true">R$</span>
-                <input class="num" id="a-valor" type="text" inputmode="decimal" autocomplete="off" aria-describedby="a-valor-err">
+                <input class="num" id="a-valor" name="valor" type="text" inputmode="decimal" autocomplete="off" aria-describedby="a-valor-err">
               </div>
               <input class="range" id="a-valor-r" type="range" min="100" max="50000" step="50" aria-label="Valor a parcelar, controle deslizante">
-              <p class="err" id="a-valor-err" role="alert"></p>
+              <p class="err" id="a-valor-err"></p>
             </div>
             <div class="field">
               <label for="a-taxa">Juros ao mês</label>
               <div class="field__row">
-                <input class="num" id="a-taxa" type="text" inputmode="decimal" autocomplete="off" aria-describedby="a-taxa-err">
+                <input class="num" id="a-taxa" name="taxa" type="text" inputmode="decimal" autocomplete="off" aria-describedby="a-taxa-err">
                 <span class="affix affix--end" aria-hidden="true">% ao mês</span>
               </div>
               <input class="range" id="a-taxa-r" type="range" min="0" max="15" step="0.05" aria-label="Juros ao mês, controle deslizante">
-              <p class="err" id="a-taxa-err" role="alert"></p>
+              <p class="err" id="a-taxa-err"></p>
             </div>
             <div class="field">
               <label for="a-n">Número de parcelas</label>
               <div class="field__row">
-                <input class="num" id="a-n" type="text" inputmode="numeric" autocomplete="off" aria-describedby="a-n-err">
+                <input class="num" id="a-n" name="parcelas" type="text" inputmode="numeric" autocomplete="off" aria-describedby="a-n-err">
                 <span class="affix affix--end" aria-hidden="true">de 1 a 48</span>
               </div>
               <input class="range" id="a-n-r" type="range" min="1" max="48" step="1" aria-label="Número de parcelas, controle deslizante">
-              <p class="err" id="a-n-err" role="alert"></p>
+              <p class="err" id="a-n-err"></p>
             </div>
           </div>
 
@@ -83,28 +83,28 @@
               <label for="b-avista">Preço à vista</label>
               <div class="field__row">
                 <span class="affix" aria-hidden="true">R$</span>
-                <input class="num" id="b-avista" type="text" inputmode="decimal" autocomplete="off" aria-describedby="b-avista-err">
+                <input class="num" id="b-avista" name="avista" type="text" inputmode="decimal" autocomplete="off" aria-describedby="b-avista-err">
               </div>
               <input class="range" id="b-avista-r" type="range" min="100" max="50000" step="50" aria-label="Preço à vista, controle deslizante">
-              <p class="err" id="b-avista-err" role="alert"></p>
+              <p class="err" id="b-avista-err"></p>
             </div>
             <div class="field">
               <label for="b-parcela">Valor de cada parcela</label>
               <div class="field__row">
                 <span class="affix" aria-hidden="true">R$</span>
-                <input class="num" id="b-parcela" type="text" inputmode="decimal" autocomplete="off" aria-describedby="b-parcela-err">
+                <input class="num" id="b-parcela" name="parcela" type="text" inputmode="decimal" autocomplete="off" aria-describedby="b-parcela-err">
               </div>
               <input class="range" id="b-parcela-r" type="range" min="10" max="10000" step="5" aria-label="Valor de cada parcela, controle deslizante">
-              <p class="err" id="b-parcela-err" role="alert"></p>
+              <p class="err" id="b-parcela-err"></p>
             </div>
             <div class="field">
               <label for="b-n">Número de parcelas</label>
               <div class="field__row">
-                <input class="num" id="b-n" type="text" inputmode="numeric" autocomplete="off" aria-describedby="b-n-err">
+                <input class="num" id="b-n" name="parcelas-embutido" type="text" inputmode="numeric" autocomplete="off" aria-describedby="b-n-err">
                 <span class="affix affix--end" aria-hidden="true">de 1 a 48</span>
               </div>
               <input class="range" id="b-n-r" type="range" min="1" max="48" step="1" aria-label="Número de parcelas, controle deslizante">
-              <p class="err" id="b-n-err" role="alert"></p>
+              <p class="err" id="b-n-err"></p>
             </div>
           </div>
 
@@ -129,7 +129,10 @@
         <!-- resultado: o "carnê" -->
         <div class="coupon" id="coupon" role="region" aria-labelledby="res-label">
           <div class="coupon__top">
-            <p class="coupon__label" id="res-label">Parcela mensal</p>
+            <div class="coupon__head">
+              <p class="coupon__label" id="res-label">Parcela mensal</p>
+              <span class="coupon__badge" id="example-badge" data-example-badge>Exemplo fictício</span>
+            </div>
             <p class="coupon__big" id="res-big" aria-hidden="true">R$ 0,00</p>
             <p class="coupon__sub" id="res-sub">Preencha os campos ao lado.</p>
           </div>
@@ -306,11 +309,11 @@
     <p>Fontes via Google Fonts: Archivo e IBM Plex Mono.</p>
   </footer>
 
-  <!-- barra de resultado no celular: só visual (o resultado de verdade está no cupom, que tem aria-live) -->
-  <div class="peek is-hidden" id="peek" aria-hidden="true">
+  <!-- barra de resultado no celular: acessível por teclado e oculta quando o carnê está visível -->
+  <button type="button" class="peek is-hidden" id="peek" aria-label="Ir para o resultado completo no carnê">
     <span class="peek__a"><small id="peek-a">Parcela</small><strong id="peek-av">R$ 0,00</strong></span>
     <span class="peek__b"><small id="peek-b">Total</small><strong id="peek-bv">R$ 0,00</strong></span>
-  </div>
+  </button>
 
   <script src="script.js" defer></script>
 </body>

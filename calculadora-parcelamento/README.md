@@ -1,7 +1,5 @@
 # Quanto Sai: calculadora de parcelamento
 
-[Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/calculadora-parcelamento/)
-
 ![Prévia do site Quanto Sai](preview.png)
 
 > **Projeto de teste fictício**, feito para o portfólio. As taxas e os preços dos exemplos (R$ 1.000 em 12x, R$ 5.000 em 24x, celular em 10x) são **fictícios** e não são de nenhum banco ou loja. A conta **não inclui tarifas, seguros nem IOF** e **não é conselho de investimento**. O site não usa fotos.

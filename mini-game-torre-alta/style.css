@@ -37,6 +37,7 @@ h1, h2, p, ul, dl, dd { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--terra); outline-offset: 3px; border-radius: var(--r-sm); }
+.stage :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 main:focus { outline: none; }
 
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 200; background: var(--terra); color: var(--terra-ink); padding: .6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
@@ -59,12 +60,13 @@ h1 { font: 700 clamp(2.4rem, 8vw, 4.4rem)/1 var(--display); letter-spacing: -.01
 html.app .stage { --u: clamp(16px, 2.1vmin, 28px); }
 
 /* ---------- placar sobre o palco ---------- */
-.hud { position: absolute; left: 0; top: 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: .3em; padding: .6em .7em; max-width: calc(100% - 11em); pointer-events: none; }
-.hud__main { background: var(--hud-bg-soft); border: 1px solid var(--ctl-line); border-radius: var(--r-md); padding: .1em .8em .2em; display: flex; align-items: baseline; gap: .6em; }
-.hud__label { font-size: .78em; color: var(--cream-muted); line-height: 1.25; }
+.hud { position: absolute; left: 0; top: 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: .35em; padding: .6em .7em; max-width: calc(100% - 11em); pointer-events: none; }
+.hud__main { background: var(--hud-bg); border: 1px solid var(--ctl-line); border-left: 4px solid var(--gold); border-radius: var(--r-sm); padding: .2em .85em .28em; display: flex; align-items: baseline; gap: .6em; }
+.hud__label { font-size: max(12px, .82em); color: var(--cream-muted); line-height: 1.25; letter-spacing: .02em; }
 .hud__score { font: 700 2em/1.05 var(--display); font-variant-numeric: tabular-nums; color: var(--cream); }
-.hud__chips { display: flex; flex-wrap: wrap; gap: .25em; }
-.hud__chip { background: var(--hud-bg-soft); border: 1px solid var(--ctl-line); border-radius: 999px; padding: .05em .65em; font-size: .82em; line-height: 1.5; white-space: nowrap; }
+.hud__chips { display: flex; flex-wrap: wrap; gap: .3em; }
+.hud__chip { background: var(--hud-bg); border: 1px solid var(--ctl-line); border-radius: var(--r-sm); padding: .14em .65em; font-size: max(13px, .85em); line-height: 1.45; white-space: nowrap; }
+.hud__chip .hud__label { font-size: 1em; }
 .hud__chip[hidden] { display: none; }
 .hud__chip b { font: 700 1em var(--display); font-variant-numeric: tabular-nums; }
 .hud__chip--seq { border-color: var(--gold); color: var(--gold); }
@@ -95,11 +97,12 @@ html.touch .hint__kb { display: none; }
 .stage.has-overlay .hint, .stage.has-overlay .hud { visibility: hidden; }
 
 /* ---------- telas sobre o jogo ---------- */
-.overlay { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .85em; padding: 1.25em 1.25em calc(var(--opts-h, 4em) + 1.2em); font-size: 1.0625em; text-align: center; background: rgba(34, 24, 44, .9); overflow-y: auto; }
+.overlay { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8em; padding: max(4.2em, calc(var(--safe-t) + 4.2em)) 1.25em calc(var(--opts-h, 4em) + 1.2em); font-size: 1.0625em; text-align: center; background: rgba(34, 24, 44, .92); box-shadow: inset 0 0 0 1px rgba(242, 179, 94, .22); overflow-y: auto; }
 .overlay[hidden] { display: none; }
-.overlay h2 { font: 700 clamp(1.6em, 4.6vw, 2.4em)/1.1 var(--display); color: var(--cream); }
+.overlay h2 { font: 700 clamp(1.55em, 4.6vw, 2.4em)/1.12 var(--display); color: var(--cream); }
 .overlay p { max-width: 36em; color: var(--cream-muted); }
 .overlay p[hidden] { display: none; }
+.overlay__reason { color: var(--cream); font-size: .98em; background: rgba(242, 179, 94, .12); border: 1px solid rgba(242, 179, 94, .35); border-radius: var(--r-sm); padding: .35em .85em; }
 .overlay__keys { font-size: .98em; }
 .overlay__keys--touch { display: none; }
 html.touch .overlay__keys--touch { display: block; }
@@ -160,22 +163,23 @@ html.app .hud { padding: max(.5em, var(--safe-t)) .6em .5em max(.6em, var(--safe
   h1 { margin-bottom: .25rem; }
   .stage { aspect-ratio: 9 / 14; max-height: 80vh; }
   .hud { padding: .5em; max-width: calc(100% - 10.2em); }
-  .hud__chip { font-size: .8em; padding: .05em .55em; }
-  .overlay { gap: .65em; padding: 1.2em 1em calc(var(--opts-h, 4em) + 1em); justify-content: flex-start; }
-  .overlay__keys { font-size: .9em; }
+  .hud__chip { font-size: max(12.5px, .82em); padding: .12em .55em; }
+  .overlay { gap: .6em; padding: max(4.2em, calc(var(--safe-t) + 4.2em)) 1em calc(var(--opts-h, 4em) + 1em); justify-content: flex-start; }
+  .overlay__keys { font-size: .92em; }
   .stats > div { min-width: 4.8em; padding: .3em .6em; }
 }
 /* celulares estreitos: a explicação longa fica só na seção abaixo do jogo */
 @media (max-width: 24rem) {
   #ov-inicio .overlay__lead { display: none; }
-  .overlay h2 { font-size: 1.5em; }
+  .overlay h2 { font-size: 1.45em; }
 }
 /* palco baixo e largo (celular deitado) */
 @media (max-height: 30rem) and (orientation: landscape) {
-  .overlay { gap: .5em; padding: .8em 1em calc(var(--opts-h, 3em) + .8em); justify-content: flex-start; }
-  .overlay h2 { font-size: 1.4em; }
+  .overlay { gap: .45em; padding: max(3.8em, calc(var(--safe-t) + 3.8em)) 1em calc(var(--opts-h, 3em) + .8em); justify-content: flex-start; }
+  .overlay h2 { font-size: 1.35em; }
   .overlay__lead { display: none; }
   .btn--main { min-height: 3em; }
+  .hint { top: max(.65em, var(--safe-t)); bottom: auto; font-size: .88em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

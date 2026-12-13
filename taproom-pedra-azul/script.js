@@ -1,5 +1,7 @@
-// Entrada ao rolar: curta e discreta. Sem JS ou com prefers-reduced-motion, tudo já aparece.
+// Sem JS, ou se este arquivo falhar, tudo aparece: a classe "js" (que esconde o conteúdo para a entrada ao rolar) só é posta aqui.
 (function () {
+  document.documentElement.classList.add('js');
+
   var openingStatus = document.querySelector('[data-opening-status]');
   if (openingStatus) {
     var cuiabaClock = new Intl.DateTimeFormat('en-US', {
@@ -19,7 +21,13 @@
       var isOpenDay = ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].includes(parts.weekday);
       var isOpen = isOpenDay && hour >= 17 && hour < 23;
 
-      openingStatus.textContent = isOpen ? 'Aberta agora' : 'Fechada, abre às 17h';
+      var text;
+      if (isOpen) text = 'Aberta agora';
+      else if (isOpenDay && hour < 17) text = 'Fechada, abre hoje às 17h';
+      else if (parts.weekday === 'Sun') text = 'Fechada, abre terça às 17h';
+      else if (parts.weekday === 'Mon') text = 'Fechada hoje, abre amanhã às 17h';
+      else text = 'Fechada, abre amanhã às 17h';
+      if (openingStatus.textContent !== text) openingStatus.textContent = text;
       openingStatus.classList.toggle('is-open', isOpen);
     };
 
@@ -45,27 +53,71 @@
         : ' cervejas disponíveis');
     };
 
-    styleFilter.addEventListener('change', updateTapList);
+    var fromUrl = new URLSearchParams(window.location.search).get('estilo');
+    if (fromUrl && styleFilter.querySelector('option[value="' + fromUrl + '"]')) styleFilter.value = fromUrl;
+
+    styleFilter.addEventListener('change', function () {
+      updateTapList();
+      try {
+        var url = new URL(window.location.href);
+        if (styleFilter.value === 'all') url.searchParams.delete('estilo'); else url.searchParams.set('estilo', styleFilter.value);
+        window.history.replaceState(null, '', url);
+      } catch (e) { /* sem história: segue sem guardar o filtro */ }
+    });
     updateTapList();
   }
 
-  var reservationCount = document.querySelector('[data-reservation-count]');
-  var whatsappLinks = document.querySelectorAll('[data-whatsapp-link]');
+  // Reserva: a casa é fictícia e não tem número de WhatsApp. O botão copia a mensagem pronta
+  // e diz isso claramente; nunca abre um link de WhatsApp sem destinatário.
+  var guestSelects = document.querySelectorAll('[data-reservation-count], [data-reservation-count-sticky]');
+  var reserveButtons = document.querySelectorAll('[data-reserve]');
+  var toast = document.querySelector('[data-reserve-toast]');
+  var toastText = document.querySelector('[data-reserve-text]');
 
-  if (reservationCount && whatsappLinks.length) {
-    var updateReservationLinks = function () {
-      var people = Number(reservationCount.value);
-      var noun = people === 1 ? 'pessoa' : 'pessoas';
-      var message = 'Oi! Quero reservar uma mesa para ' + people + ' ' + noun + '.';
-      var href = 'https://wa.me/?text=' + encodeURIComponent(message);
+  if (guestSelects.length && reserveButtons.length && toast && toastText) {
+    var reserveMessage = function () {
+      var people = Number(guestSelects[0].value);
+      return 'Oi! Quero reservar uma mesa para ' + people + ' ' + (people === 1 ? 'pessoa' : 'pessoas') + '.';
+    };
+    var closeToast = function () { toast.hidden = true; };
 
-      Array.prototype.forEach.call(whatsappLinks, function (link) {
-        link.href = href;
+    Array.prototype.forEach.call(guestSelects, function (select) {
+      select.addEventListener('change', function () {
+        Array.prototype.forEach.call(guestSelects, function (other) { other.value = select.value; });
+        closeToast();
       });
+    });
+
+    var showToast = function (copied) {
+      var message = reserveMessage();
+      toastText.textContent = (copied ? 'Pedido copiado: “' : 'Não deu para copiar sozinho. O pedido é: “') + message +
+        '” Demonstração: a casa é fictícia e não tem número de WhatsApp.';
+      toast.hidden = false;
     };
 
-    reservationCount.addEventListener('change', updateReservationLinks);
-    updateReservationLinks();
+    Array.prototype.forEach.call(reserveButtons, function (button) {
+      button.addEventListener('click', function () {
+        var message = reserveMessage();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(message).then(function () { showToast(true); }, function () { showToast(false); });
+        } else {
+          showToast(false);
+        }
+      });
+    });
+
+    document.querySelector('[data-reserve-close]').addEventListener('click', closeToast);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !toast.hidden) closeToast(); });
+  }
+
+  // Pausa das animações (faixas rolantes e entrada ao rolar), para quem não usa prefers-reduced-motion.
+  var motionToggle = document.querySelector('[data-motion-toggle]');
+  if (motionToggle) {
+    motionToggle.addEventListener('click', function () {
+      var paused = document.documentElement.classList.toggle('is-paused');
+      motionToggle.setAttribute('aria-pressed', String(paused));
+      motionToggle.textContent = paused ? 'Retomar animações' : 'Pausar animações';
+    });
   }
 
   var items = document.querySelectorAll('[data-reveal]');

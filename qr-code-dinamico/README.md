@@ -1,33 +1,30 @@
 # Mudou: QR Code dinâmico
 
-[Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/qr-code-dinamico/)
-
 ![Prévia do site Mudou](preview.png)
 
-> **Projeto de teste fictício**, feito para o portfólio. O link curto `qr.exemplo.com`, o redirecionamento, as estatísticas, os planos, os preços e os depoimentos são **simulados no navegador** e não representam um serviço real. O site não usa fotos.
+> **Projeto de teste fictício**, feito para o portfólio. O link curto `qr.exemplo.com`, o redirecionamento, as estatísticas do modo dinâmico são **simuladas no navegador** e não representam um serviço real. O site não usa fotos.
 
 ## O que é
 
-Uma landing page com um gerador de QR Code dinâmico. O conceito: o QR guarda um **link curto de redirecionamento**, e o destino desse link pode ser trocado depois, sem mudar o QR impresso. Aqui isso é simulado de forma clara: você cria o QR, edita o destino, vê o QR continuar igual e acompanha o histórico das edições, salvo no próprio navegador (localStorage).
+Uma página com um gerador de QR Code. O tipo **estático** funciona de verdade e abre em qualquer celular; o tipo **dinâmico** é uma simulação. O conceito: o QR guarda um **link curto de redirecionamento**, e o destino desse link pode ser trocado depois, sem mudar o QR impresso. Aqui isso é simulado de forma clara: você cria o QR, edita o destino, vê o QR continuar igual e acompanha o histórico das edições, salvo no próprio navegador (localStorage).
 
 ## O que foi feito
 
-**Landing page**
-- Topo com título grande, formulário rápido ("Cole um link para começar") e uma demonstração: um QR real que **nunca muda**, enquanto o destino logo abaixo troca sozinho (e também pelo botão "Trocar o destino")
-- Faixa de fatos, gerador, recursos em bento grid, como funciona em 3 passos, QR estático x dinâmico, depoimentos (marcados como exemplo fictício), planos, FAQ e CTA final
+**Página**
+- Topo com título, **um único formulário** ("Gerar QR") e uma demonstração: um QR de exemplo que não muda, enquanto o destino ao lado troca sozinho (ou pelo botão "Mostrar outro destino")
+- Depois: o QR gerado com estilo e download, "Como funciona" em 3 passos e "QR estático ou dinâmico?".
 
 **Gerador**
-1. **Gerar QR:** campo para link ou texto. Domínio sem protocolo (`exemplo.com.br`) recebe `https://`
-2. **Editar destino (dinâmico):** mostra o link curto fictício e o destino atual. Cada troca entra no histórico com data, hora e destino anterior (até 50 itens). No tipo dinâmico o QR **não muda** ao editar
-3. **Tipo estático:** guarda o destino direto no desenho. Editar o destino muda o QR, e a página avisa. É o tipo que dá para ler com o celular hoje
-4. **Personalização:** cor do QR, cor de fundo, 4 combinações prontas, tamanho (160 a 640 px) e centro com marca ou texto de até 4 letras. Avisa quando o QR fica invertido ou com contraste baixo
-5. **Download em PNG** no tamanho escolhido, com área de respiro de 4 módulos
-6. **Estatísticas simuladas:** escaneamentos de exemplo por dia (gerados a partir do código do QR) e um botão "Simular um escaneamento". Há aviso fixo de que são dados simulados. O QR estático não conta escaneamentos, e o painel explica o porquê
-7. **Exemplos prontos:** Site, WhatsApp e Cardápio preenchem e geram o QR. O Wi-Fi ficou de fora porque não é um link, então não faz sentido como QR dinâmico. A seção de explicação o cita como caso de QR estático
-8. **Planos de exemplo:** Grátis, Pro e Empresarial, com tabela comparativa (QRs dinâmicos, edições, estatísticas e suporte). Os **valores foram deixados em aberto** ("Sem custo", "Valor a definir", "Sob consulta"), e os limites são fictícios
+1. **Gerar QR:** um só botão, "Gerar QR". Campo para link ou texto; domínio sem protocolo (`exemplo.com.br`) recebe `https://`. Os exemplos (Site, WhatsApp, Cardápio) só **preenchem o campo**
+2. **Tipo estático (padrão):** guarda o destino no desenho e abre em qualquer celular. Aceita link, texto, Wi-Fi, `mailto:` e afins. `javascript:`, `data:` e similares são recusados
+3. **Tipo dinâmico (simulado):** o QR guarda um link curto fictício; o destino é editável e cada troca entra no histórico (até 50 itens). Só aceita endereço de site. O link curto não abre nada fora da página, e a tela avisa isso na escolha do tipo, e ao lado do download
+4. **Cores:** dois seletores livres (QR e fundo), sem combinações prontas. Avisa quando o QR fica invertido ou com contraste baixo. Tamanho de 160 a 640 px e centro com marca ou texto de até 4 letras
+5. **Download em PNG** com área de respiro de 4 módulos
+6. **Estatísticas simuladas:** aparecem só com um QR dinâmico, com aviso fixo de que são dados simulados e um botão "Simular um escaneamento"
+7. **Começar de novo:** pede um segundo clique no próprio botão (Esc cancela), sem janela do navegador
 
 **Qualidade**
-- Responsivo (testado de 390 px a 1440 px), HTML semântico, link "pular para o gerador", foco visível
+- Responsivo (testado de 320 px a 2560 px, sem rolagem horizontal), HTML semântico, link "pular para o gerador", foco visível
 - `aria-live` avisa quando o QR é gerado ou atualizado, quando um escaneamento é simulado e quando há erro
 - `prefers-reduced-motion` desliga a troca automática do destino e as transições
 - Conteúdo do usuário entra na página só com `textContent`, sem `innerHTML`
@@ -36,7 +33,7 @@ Uma landing page com um gerador de QR Code dinâmico. O conceito: o QR guarda um
 
 HTML, CSS e JavaScript puros, sem framework e sem build.
 
-- **QR:** [qrcode.js](https://github.com/davidshimjs/qrcodejs) 1.0.0 (David Shim, licença MIT), via CDN do cdnjs, com hash SRI e correção de erro **H**. O script usa a contagem de módulos da biblioteca para alinhar o desenho ao pixel
+- **QR:** [qrcode.js](https://github.com/davidshimjs/qrcodejs) 1.0.0 (David Shim, licença MIT), em cópia local (`vendor/qrcode.min.js`) com 4 correções de UTF-8 (acentos, emoji, sem BOM) e correção de erro **H**. O script usa a contagem de módulos da biblioteca para alinhar o desenho ao pixel
 - **Fontes:** Unbounded, Instrument Sans e JetBrains Mono (Google Fonts)
 - **Estado:** `localStorage`, na chave `mudou-qr:v1`
 
@@ -47,6 +44,8 @@ qr-code-dinamico/
 ├── script.js
 ├── img/
 │   └── mark.svg
+├── vendor/
+│   └── qrcode.min.js
 ├── preview.png
 └── README.md
 ```
@@ -63,24 +62,18 @@ python3 -m http.server 8000
 
 ### E se estiver offline?
 
-A biblioteca de QR e as fontes vêm da internet. **Sem conexão**, a página abre normalmente (com fontes do sistema), mas o QR não é desenhado: o gerador mostra um aviso ("A biblioteca de QR não carregou") e o resto da página continua legível. Para usar 100% offline, baixe o `qrcode.min.js` da versão 1.0.0, salve ao lado do `index.html` e troque o `src` do `<script>` da biblioteca (remova também `integrity` e `crossorigin`).
-
-## Skills usadas
-
-- **`frontend-design`:** plano de design (paleta, tipografia, layout e princípios) revisado antes de construir. Escolhas principais: fundo azul-noite com ciano em vez de verde-lima (que o Foto de Bolso já usa), Unbounded nos títulos e um único momento de destaque no topo, o QR que não muda.
-- **`Impeccable` e `web-design-guidelines`:** a instrução pedia essas revisões "se estiverem disponíveis". **Não estavam**, então não foram usadas. Em vez disso, fiz uma revisão manual de captura de tela (desktop e celular), que encontrou e corrigiu: navegação desalinhada com o conteúdo, transbordamento horizontal no celular, linhas do CTA e do rodapé mais largas que o conteúdo, botões dos planos desalinhados e um estado vazio do QR pouco claro.
+A biblioteca de QR vem junto (`vendor/qrcode.min.js`), então o gerador funciona **sem conexão**. Só as fontes vêm do Google Fonts: sem internet a página usa fontes do sistema. Se o arquivo `vendor/` faltar, o gerador mostra "A biblioteca de QR não carregou" e o resto da página continua legível.
 
 ## O que foi testado
 
-Em Chrome headless, com um roteiro automático (arquivos de teste não incluídos nesta pasta). Passaram:
-- gerar a partir de um exemplo e erro com campo vazio
-- link curto no formato esperado e QR guardando o link curto
-- histórico com data, hora e destino anterior
-- QR dinâmico **idêntico** (mesmos pixels) depois de editar o destino, e QR estático **diferente**
-- painel de estatísticas (7 dias, simulação de escaneamento +1, bloqueado no estático)
-- tamanho, centro (marca e texto), aviso de QR invertido, geração de PNG e gravação no localStorage
+Em Chrome headless, com roteiro automático. Passaram:
+- estático com acento (`Promoção café São João açaí`) decodificado de volta pelo `BarcodeDetector` do Chrome, e URL estática decodificada igual ao destino
+- `javascript:` e endereço quebrado recusados ao gerar e ao editar o destino
+- tipo dinâmico: painel de estatísticas com 7 barras, simulação de escaneamento, aviso no download
+- um único botão "Gerar QR"; exemplos só preenchem; "Começar de novo" em dois cliques
+- 13 larguras de 320 a 2560 px sem rolagem horizontal; Tab por 45 paradas sem perder o anel de foco; `prefers-reduced-motion`
 
-**Não verificado:** a leitura dos QRs por um decodificador. O `BarcodeDetector` do Chrome não respondeu no modo headless, e não havia leitor de QR instalado na máquina. Antes de imprimir, **escaneie com o celular** o QR do tipo estático, principalmente com centro de marca ou texto e em tamanhos pequenos.
+**Não verificado:** leitura por celular de verdade e Safari/Firefox. Antes de imprimir, **escaneie com o celular** o QR estático, principalmente com centro de marca ou texto e em tamanhos pequenos.
 
 ## Limites conhecidos
 

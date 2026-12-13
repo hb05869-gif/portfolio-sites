@@ -18,7 +18,6 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var els = {
-    quickForm: $('quick-form'), quickUrl: $('quick-url'),
     form: $('form-conteudo'), content: $('in-content'), contentErr: $('content-err'),
     panelDest: $('panel-destino'), shortLink: $('short-link'),
     formDest: $('form-destino'), dest: $('in-dest'), destHint: $('dest-hint'), destErr: $('dest-err'),
@@ -29,14 +28,15 @@
     qr: $('qr'), qrEmpty: $('qr-empty'), qrFrame: $('qr-frame'),
     status: $('status'), encoded: $('encoded'), encodedValue: $('encoded-value'),
     btnDownload: $('btn-download'), btnReset: $('btn-reset'),
-    statsLocked: $('stats-locked'), statsBody: $('stats-body'), statsTotal: $('stats-total'),
+    statsSection: $('stats'), statsBody: $('stats-body'), statsTotal: $('stats-total'),
     bars: $('bars'), btnScan: $('btn-scan'), scanLive: $('scan-live'), scanSim: $('scan-sim'),
+    dlNote: $('dl-note'), outFg: $('out-fg'), outBg: $('out-bg'), copyShort: $('btn-copy-short'), tickerPause: $('ticker-pause'), demoFail: $('demo-fail'),
     demoQr: $('demo-qr'), ticker: $('ticker'), tickerNext: $('ticker-next'), tickerLive: $('ticker-live')
   };
 
   /* ---------- estado ---------- */
   var defaults = function () {
-    return { code: null, mode: 'dynamic', destination: '', history: [], extraScans: 0,
+    return { code: null, mode: 'static', destination: '', history: [], extraScans: 0,
       style: { fg: '#0a1022', bg: '#ffffff', size: 320, center: 'none', centerText: 'QR' } };
   };
   var state = load();
@@ -49,7 +49,7 @@
       var s = JSON.parse(raw);
       if (!s || typeof s !== 'object') return base;
       base.code = typeof s.code === 'string' ? s.code : null;
-      base.mode = s.mode === 'static' ? 'static' : 'dynamic';
+      base.mode = s.mode === 'dynamic' ? 'dynamic' : 'static';
       base.destination = typeof s.destination === 'string' ? s.destination : '';
       base.history = Array.isArray(s.history) ? s.history.slice(0, MAX_HISTORY) : [];
       base.extraScans = Number(s.extraScans) || 0;
@@ -88,7 +88,29 @@
     if (/^[^\s/]+\.[a-z]{2,}(\/\S*)?$/i.test(v)) return 'https://' + v;
     return v;
   }
-  function isWebUrl(v) { return /^https?:\/\/\S+$/i.test(v); }
+  function isWebUrl(v) {
+    if (!/^https?:\/\/\S+$/i.test(v)) return false;
+    try { var u = new URL(v); return /^https?:$/.test(u.protocol) && (u.hostname.indexOf('.') > 0 || u.hostname === 'localhost'); }
+    catch (e) { return false; }
+  }
+
+  // Valida o que vai dentro do QR. Devolve '' se está certo ou a mensagem de erro (com acento e dizendo o que fazer).
+  var BLOCKED = /^(javascript|data|vbscript|file|blob|about)$/i;
+  var ALLOWED = /^(https?|mailto|tel|sms|smsto|wifi|geo)$/i;
+  function checkTarget(value, mode) {
+    var compact = value.replace(/[\u0000- \u007f-\u009f]/g, '');
+    var m = /^([a-z][a-z0-9+.-]*):/i.exec(compact);
+    if (m && BLOCKED.test(m[1])) return 'Esse tipo de link (' + m[1].toLowerCase() + ':) pode executar código e não é aceito. Use um endereço de site, começando com https://.';
+    if (mode === 'dynamic') {
+      if (!isWebUrl(value)) return 'No QR dinâmico o destino precisa ser um endereço de site, por exemplo https://seusite.com.br. Para texto livre, escolha o tipo estático.';
+      return '';
+    }
+    if (m && !ALLOWED.test(m[1]) && !/\s/.test(value)) {   // uma palavra só com "algo:" no começo: quase sempre erro de digitação
+      return 'Não reconheci "' + m[1] + ':" no começo. Para um site, comece com https://. Se for só um texto, escreva sem os dois pontos.';
+    }
+    if (/^https?:/i.test(compact) && !isWebUrl(value)) return 'Esse endereço de site está incompleto. Confira se ele tem o formato https://seusite.com.br.';
+    return '';
+  }
 
   function fmtDate(ts) {
     var d = new Date(ts);
@@ -163,13 +185,15 @@
   function renderQR() {
     if (!state.code) return false;
     if (!libReady()) {
-      setStatus('A biblioteca de QR não carregou. Conecte-se à internet e recarregue a página.', 'error');
+      setStatus('A biblioteca de QR não carregou. Recarregue a página.', 'error');
       return false;
     }
     try {
       drawQR(els.qr, { text: encodedText(), size: state.style.size, fg: state.style.fg, bg: state.style.bg, center: state.style.center, centerText: state.style.centerText });
     } catch (e) {
-      setStatus('Esse texto é grande demais para caber em um QR. Use um link ou texto mais curto.', 'error');
+      var tooBig = encodedText().length > 900;
+      setStatus(tooBig ? 'Esse texto é grande demais para caber em um QR. Use um link ou texto mais curto.'
+                       : 'Não foi possível desenhar o QR com esse conteúdo. Tente de novo ou use um texto mais curto.', 'error');
       return false;
     }
     els.qr.hidden = false; els.qrEmpty.hidden = true;
@@ -204,11 +228,10 @@
     return days;
   }
   function renderStats() {
-    var dynamic = state.code && state.mode === 'dynamic';
-    els.statsLocked.hidden = !!dynamic;
+    var dynamic = !!(state.code && state.mode === 'dynamic');
+    els.statsSection.hidden = !dynamic;
     els.statsBody.hidden = !dynamic;
-    if (!state.code) { els.statsLocked.firstElementChild.textContent = 'Gere um QR dinâmico para ver o painel de exemplo.'; return; }
-    if (!dynamic) { els.statsLocked.firstElementChild.textContent = 'QR estático não conta escaneamentos: o celular abre o destino direto, sem passar por um link curto. Troque para o tipo dinâmico para ver o painel de exemplo.'; return; }
+    if (!dynamic) return;
     var days = weekData(), max = Math.max.apply(null, days), total = days.reduce(function (a, b) { return a + b; }, 0);
     els.statsTotal.textContent = total;
     els.bars.textContent = '';
@@ -240,15 +263,29 @@
       renderHistory();
       renderQR();
     }
+    renderDlNote();
     renderStats();
     syncStyleInputs();
     checkContrast();
   }
 
+  function renderDlNote() {
+    var dyn = state.mode === 'dynamic';
+    els.dlNote.textContent = !state.code ? '' : dyn
+      ? 'Este PNG é de demonstração: o link curto qr.exemplo.com não existe e o QR não abre nada no celular. Para um QR que abra no celular, escolha o tipo Estático.'
+      : '';
+  }
+  function revealQR() {
+    var r = els.qrFrame.getBoundingClientRect();
+    if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+    els.qrFrame.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    els.qrFrame.focus({ preventScroll: true });
+  }
   function syncStyleInputs() {
     var s = state.style;
     els.fg.value = s.fg; els.bg.value = s.bg; els.size.value = s.size;
-    els.outSize.textContent = s.size + ' px';
+    els.outFg.textContent = s.fg; els.outBg.textContent = s.bg;
+    els.outSize.textContent = s.size + '\u00a0px';
     els.center.value = s.center; els.centerText.value = s.centerText;
     els.centerTextField.hidden = s.center !== 'text';
     var radio = document.querySelector('input[name="mode"][value="' + state.mode + '"]');
@@ -270,8 +307,10 @@
       els.content.focus();
       return false;
     }
+    var bad = checkTarget(value, state.mode);
+    if (bad) { els.contentErr.textContent = bad; els.content.focus(); return false; }
     if (!libReady()) {
-      setStatus('A biblioteca de QR não carregou. Conecte-se à internet e recarregue a página.', 'error');
+      setStatus('A biblioteca de QR não carregou. Recarregue a página.', 'error');
       return false;
     }
     var previous = { code: state.code, destination: state.destination, history: state.history, extra: state.extraScans };
@@ -283,7 +322,7 @@
       return false;
     }
     els.content.value = value;
-    save(); renderAll();
+    save(); renderAll(); revealQR();
     setStatus(state.mode === 'dynamic'
       ? 'QR dinâmico gerado. Ele aponta para ' + shortPath() + ' e o destino é ' + value + '.'
       : 'QR estático gerado com o destino ' + value + '.', 'ok');
@@ -294,6 +333,8 @@
     var value = normalize(raw);
     els.destErr.textContent = '';
     if (!value) { els.destErr.textContent = 'O destino não pode ficar vazio.'; els.dest.focus(); return; }
+    var bad = checkTarget(value, state.mode);
+    if (bad) { els.destErr.textContent = bad; els.dest.focus(); return; }
     if (value === state.destination) { setStatus('O destino já é esse. Nada mudou.'); els.dest.value = value; return; }
     var from = state.destination;
     state.destination = value;
@@ -318,7 +359,7 @@
       a.href = url; a.download = 'qr-' + state.code + '.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      setStatus('PNG baixado: qr-' + state.code + '.png (' + state.style.size + ' px).', 'ok');
+      setStatus('PNG baixado: qr-' + state.code + '.png (' + state.style.size + ' px).' + (state.mode === 'dynamic' ? ' Lembrete: o link curto é fictício e este QR não abre nada no celular. Para um QR que funcione, use o tipo Estático.' : ''), 'ok');
     }, 'image/png');
   }
 
@@ -329,35 +370,55 @@
     els.scanSim.textContent = msg; els.scanLive.textContent = msg;
   }
 
+  // "Começar de novo" apaga dados: pede um segundo clique no próprio botão, sem janela do navegador
+  var resetTimer = null;
+  function disarmReset() {
+    clearTimeout(resetTimer); resetTimer = null;
+    els.btnReset.textContent = 'Começar de novo'; els.btnReset.classList.remove('is-armed');
+  }
   function reset() {
-    if (!window.confirm('Apagar o QR atual e o histórico de alterações salvos neste navegador?')) return;
+    if (!resetTimer) {
+      els.btnReset.textContent = 'Apagar QR e histórico? Clique de novo';
+      els.btnReset.classList.add('is-armed');
+      setStatus('Clique de novo em “Apagar QR e histórico” para confirmar. Esc cancela.');
+      resetTimer = setTimeout(disarmReset, 5000);
+      return;
+    }
+    disarmReset();
     var keep = state.style; state = defaults(); state.style = keep;
     save(); els.content.value = ''; els.scanSim.textContent = '';
     renderAll(); setStatus('QR apagado. Escreva um novo link para começar.');
     els.content.focus();
   }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && resetTimer) { disarmReset(); setStatus('Nada foi apagado.'); } });
+  els.btnReset.addEventListener('blur', function () { if (resetTimer) disarmReset(); });
 
   /* ---------- eventos ---------- */
   els.form.addEventListener('submit', function (e) {
     e.preventDefault();
     var m = document.querySelector('input[name="mode"]:checked');
-    state.mode = m && m.value === 'static' ? 'static' : 'dynamic';
+    state.mode = m && m.value === 'dynamic' ? 'dynamic' : 'static';
     generate(els.content.value);
   });
   els.content.addEventListener('input', function () { els.contentErr.textContent = ''; });
   els.dest.addEventListener('input', function () { els.destErr.textContent = ''; });
 
+  // os exemplos só preenchem o campo: gerar tem um caminho só, o botão "Gerar QR"
   Array.prototype.forEach.call(document.querySelectorAll('[data-example]'), function (b) {
     b.addEventListener('click', function () {
       els.content.value = EXAMPLES[b.getAttribute('data-example')];
-      var m = document.querySelector('input[name="mode"]:checked');
-      state.mode = m && m.value === 'static' ? 'static' : 'dynamic';
-      generate(els.content.value);
+      els.contentErr.textContent = '';
+      els.content.focus();
     });
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('input[name="mode"]'), function (r) {
     r.addEventListener('change', function () {
+      if (r.value === 'dynamic' && state.code && checkTarget(state.destination, 'dynamic')) {
+        document.querySelector('input[name="mode"][value="static"]').checked = true;
+        setStatus('Não dá para trocar para dinâmico: o destino atual não é um endereço de site. Mude o destino para https://… primeiro.', 'error');
+        return;
+      }
       state.mode = r.value;
       if (!state.code) return;
       save(); renderAll();
@@ -370,35 +431,23 @@
   els.formDest.addEventListener('submit', function (e) { e.preventDefault(); saveDestination(els.dest.value); });
 
   function styleChanged() { save(); checkContrast(); if (state.code) renderQR(); }
-  els.fg.addEventListener('input', function () { state.style.fg = els.fg.value; styleChanged(); });
-  els.bg.addEventListener('input', function () { state.style.bg = els.bg.value; styleChanged(); });
-  els.size.addEventListener('input', function () { state.style.size = Number(els.size.value); els.outSize.textContent = els.size.value + ' px'; styleChanged(); });
+  els.fg.addEventListener('input', function () { state.style.fg = els.fg.value; els.outFg.textContent = els.fg.value; styleChanged(); });
+  els.bg.addEventListener('input', function () { state.style.bg = els.bg.value; els.outBg.textContent = els.bg.value; styleChanged(); });
+  els.size.addEventListener('input', function () { state.style.size = Number(els.size.value); els.outSize.textContent = els.size.value + '\u00a0px'; styleChanged(); });
   els.center.addEventListener('change', function () { state.style.center = els.center.value; els.centerTextField.hidden = els.center.value !== 'text'; styleChanged(); });
   els.centerText.addEventListener('input', function () { state.style.centerText = els.centerText.value.slice(0, 4); styleChanged(); });
-  Array.prototype.forEach.call(document.querySelectorAll('.swatch'), function (s) {
-    s.addEventListener('click', function () {
-      state.style.fg = s.getAttribute('data-fg'); state.style.bg = s.getAttribute('data-bg');
-      syncStyleInputs(); styleChanged();
-    });
-  });
-  document.getElementById('form-estilo').addEventListener('submit', function (e) { e.preventDefault(); });
 
   els.btnDownload.addEventListener('click', download);
   els.btnReset.addEventListener('click', reset);
   els.btnScan.addEventListener('click', simulateScan);
 
-  // formulário rápido do topo: preenche o gerador, gera e leva até o QR
-  els.quickForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var raw = els.quickUrl.value;
-    if (!normalize(raw)) { els.quickUrl.focus(); els.quickUrl.setAttribute('aria-invalid', 'true'); return; }
-    els.quickUrl.removeAttribute('aria-invalid');
-    state.mode = 'dynamic'; els.content.value = raw;
-    if (generate(raw)) {
-      var target = $('gerador');
-      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      els.qrFrame.focus({ preventScroll: true });
-    }
+  // copiar o link curto
+  els.copyShort.addEventListener('click', function () {
+    var text = 'https://' + shortPath();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { setStatus('Link curto copiado: ' + text + ' (fictício, não abre nada).', 'ok'); },
+        function () { setStatus('Não deu para copiar. O link curto é ' + text + '.', 'error'); });
+    } else setStatus('Não deu para copiar. O link curto é ' + text + '.', 'error');
   });
 
   /* ---------- demo do topo: o QR não muda, o destino sim ---------- */
@@ -410,10 +459,23 @@
     if (!reduceMotion) { void els.ticker.offsetWidth; els.ticker.classList.add('is-swap'); }
     if (manual) els.tickerLive.textContent = 'O destino agora é ' + DEMO_DESTS[demoIdx] + '. O QR continua igual.';
   }
-  els.tickerNext.addEventListener('click', function () { demoIdx = (demoIdx + 1) % DEMO_DESTS.length; showDemoDest(true); });
-  if (!reduceMotion) {
-    setInterval(function () { demoIdx = (demoIdx + 1) % DEMO_DESTS.length; showDemoDest(false); }, 3200);
+  var tickerTimer = null;
+  function startTicker() {
+    if (reduceMotion || tickerTimer) return;
+    tickerTimer = setInterval(function () { demoIdx = (demoIdx + 1) % DEMO_DESTS.length; showDemoDest(false); }, 3200);
   }
+  function stopTicker() { if (tickerTimer) { clearInterval(tickerTimer); tickerTimer = null; } }
+  function setTickerPaused(paused) {
+    els.tickerPause.setAttribute('aria-pressed', String(paused));
+    els.tickerPause.textContent = paused ? 'Retomar a troca automática' : 'Pausar a troca automática';
+    if (paused) stopTicker(); else startTicker();
+  }
+  els.tickerNext.addEventListener('click', function () {
+    demoIdx = (demoIdx + 1) % DEMO_DESTS.length; showDemoDest(true);
+    if (tickerTimer) setTickerPaused(true);   // quem troca na mão não quer a troca sozinha por cima
+  });
+  els.tickerPause.addEventListener('click', function () { setTickerPaused(els.tickerPause.getAttribute('aria-pressed') !== 'true'); });
+  if (reduceMotion) els.tickerPause.hidden = true; else startTicker();
 
   /* ---------- início ---------- */
   function init() {
@@ -423,8 +485,8 @@
       try { drawQR($('qr-ghost'), { text: 'https://' + SHORT_HOST + '/exemplo', size: 240, fg: '#8d97c4', bg: '#eef2ff' }); } catch (e) { /* ignora */ }
       if (state.code) setStatus('QR recuperado do seu navegador. Edite o destino ou baixe o PNG.');
     } else {
-      els.demoQr.hidden = true;
-      setStatus('A biblioteca de QR não carregou (você está offline?). A página abre, mas o QR só aparece com internet.', 'error');
+      els.demoQr.hidden = true; els.demoFail.hidden = false;
+      setStatus('A biblioteca de QR não carregou. Recarregue a página; a página abre, mas o QR só aparece com a biblioteca.', 'error');
     }
     showDemoDest(false);
     // redesenha quando as fontes terminarem de carregar (o texto do centro usa a fonte de título)

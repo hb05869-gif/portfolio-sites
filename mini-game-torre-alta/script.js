@@ -84,7 +84,7 @@
   var T = 0;             // relógio visual (nunca para, exceto com a aba escondida)
   var tower, cur, falling, parts, floats, bannerT, bannerText;
   var score, floors, perfects, streak, bestStreak;
-  var camY, trauma, countdownT, dyingT, pauseReason;
+  var camY, trauma, countdownT, dyingT, pauseReason, overReason;
   var hintShown, dropsThisRun, newRecord;
   var uid = 1;
 
@@ -109,8 +109,8 @@
     for (var c = 0; c < 8; c++) { clouds.push({ x: -420 + rv() * 1200, y: 40 + rv() * 330, w: 70 + rv() * 120, h: 12 + rv() * 14, v: 3 + rv() * 6, a: 0.18 + rv() * 0.2 }); }
   }());
 
-  var SKY_A = [[0, hex('#2d2a52')], [0.42, hex('#7d4a78')], [0.76, hex('#df7a5c')], [1, hex('#f6b46c')]];
-  var SKY_B = [[0, hex('#0d1030')], [0.42, hex('#25255c')], [0.76, hex('#4d3b73')], [1, hex('#8d5576')]];
+  var SKY_A = [[0, hex('#2f3c56')], [0.42, hex('#8a5a56')], [0.76, hex('#df8954')], [1, hex('#f7c67e')]];
+  var SKY_B = [[0, hex('#121a30')], [0.42, hex('#24304c')], [0.76, hex('#4f415e')], [1, hex('#966364')]];
 
   /* ========== áudio sintetizado ========== */
   var AC = null, master = null, noiseBuf = null;
@@ -198,7 +198,7 @@
     tower = [makeBlock((LW - BASE_W) / 2, BASE_W, 0, true)];
     falling = []; parts = []; floats = []; bannerT = 0; bannerText = '';
     score = 0; floors = 0; perfects = 0; streak = 0; bestStreak = 0;
-    trauma = 0; dyingT = 0; countdownT = 0; pauseReason = '';
+    trauma = 0; dyingT = 0; countdownT = 0; pauseReason = ''; overReason = '';
     hintShown = false; dropsThisRun = 0; newRecord = false;
     for (var i = 0; i < startFloors; i++) { // teste: andares perfeitos para ver torre alta e velocidade
       tower.push(makeBlock(topBlock().x, topBlock().w, tower.length, true)); floors++; score += PTS_FLOOR;
@@ -234,11 +234,13 @@
     if (!hintShown) { hintShown = true; elHint.classList.add('is-off'); }
 
     if (overlap < 1.5) { // errou: o andar cai inteiro
+      var side = (x + w / 2 < t.x + t.w / 2) ? 'esquerda' : 'direita';
+      overReason = 'O andar passou direto para a ' + side + ' e caiu fora da torre.';
       var lost = { id: uid++, x: x, y: y + HOVER, w: w, vy: 0, rot: 0, vr: (x + w / 2 < t.x + t.w / 2 ? -1 : 1) * 1.4, col: PAL[(tower.length * 3 + 1) % PAL.length], life: 2.2, full: true };
       falling.push(lost); cur = null; streak = 0;
       state = 'dying'; dyingT = 1.1; trauma = reduced ? 0 : 0.7;
       sfx('miss');
-      announce('O andar não encostou na torre. Fim da obra: ' + floors + ' andares.');
+      announce(overReason + ' Fim da obra: ' + floors + ' andares.');
       stage.classList.remove('is-playing');
       return;
     }
@@ -482,13 +484,29 @@
     return { y: jy + th };
   }
 
-  function drawGuides(crane) { // linhas de prumo: as bordas do andar de baixo, até a lança
+  function drawGuides(crane) { // linhas de prumo: as bordas do andar de baixo, até a lança + marcas de cota a cada 5 andares
     var t = topBlock(), yTop = Y(tower.length * BH);
     ctx.strokeStyle = 'rgba(255,240,220,.38)'; ctx.lineWidth = Math.max(1, S * 1); ctx.setLineDash([5 * S, 5 * S]);
     ctx.beginPath();
     ctx.moveTo(X(t.x), yTop); ctx.lineTo(X(t.x), crane.y);
     ctx.moveTo(X(t.x + t.w), yTop); ctx.lineTo(X(t.x + t.w), crane.y);
     ctx.stroke(); ctx.setLineDash([]);
+    // cotas arquitetônicas a cada 5 andares na lateral direita do canteiro
+    var rx = Math.min(cw - 14, X(LW + 8));
+    if (rx > X(LW - 12)) {
+      ctx.fillStyle = 'rgba(248,237,220,.45)';
+      ctx.strokeStyle = 'rgba(248,237,220,.28)';
+      ctx.lineWidth = 1;
+      ctx.font = '600 ' + Math.max(11, Math.round(11 * S)) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      var minF = Math.max(5, Math.floor(camY / BH / 5) * 5);
+      for (var fl = minF; fl <= minF + 35; fl += 5) {
+        var fy = Y(fl * BH);
+        if (fy < crane.y + 14 || fy > ch - 12) { continue; }
+        ctx.beginPath(); ctx.moveTo(rx - 8, fy); ctx.lineTo(rx, fy); ctx.stroke();
+        ctx.fillText(fl + 'º', rx - 11, fy);
+      }
+    }
   }
 
   function drawCurrent(crane) {
@@ -563,8 +581,8 @@
     ctx.save(); ctx.translate(sx, sy);
     drawSky();
     var p = clamp(camY / (BH * 50), 0, 1);
-    drawSkyline(0, 0.55, rgb(mix(hex('#6b4466'), hex('#231f48'), p)), 'rgba(255,170,110,.3)', 'rgba(255,208,140,.55)', 0);
-    drawSkyline(1, 0.8, rgb(mix(hex('#3e2c4a'), hex('#151433'), p)), 'rgba(255,150,100,.3)', 'rgba(255,200,130,.75)', 0);
+    drawSkyline(0, 0.55, rgb(mix(hex('#7a514c'), hex('#292a46'), p)), 'rgba(255,196,134,.35)', 'rgba(255,214,148,.58)', 0);
+    drawSkyline(1, 0.8, rgb(mix(hex('#4e3438'), hex('#1a1d32'), p)), 'rgba(244,168,110,.32)', 'rgba(255,204,132,.78)', 0);
     drawGround();
     var crane = drawCrane();
     if (cur && (state === 'running' || state === 'countdown' || state === 'paused')) { drawGuides(crane); }
@@ -651,6 +669,11 @@
     $('fim-pontos').textContent = fmt(score);
     $('fim-perfeitos').textContent = String(perfects);
     $('fim-seq').textContent = String(bestStreak);
+    var motivoEl = $('fim-motivo');
+    if (motivoEl) {
+      motivoEl.textContent = overReason || 'O andar não encostou na torre e caiu inteiro.';
+      motivoEl.hidden = false;
+    }
     var rec = $('fim-recorde');
     rec.textContent = newRecord ? 'Recorde salvo: ' + fmt(best) + ' pontos' : 'Seu recorde: ' + fmt(best) + ' pontos';
     rec.classList.toggle('is-new', newRecord);
@@ -662,8 +685,14 @@
   }
 
   /* ========== entrada ========== */
-  var touchMode = false;
-  function setApp(on) { root.classList.toggle('app', !!on); window.setTimeout(resize, 0); }
+  var touchMode = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (touchMode) { root.classList.add('touch'); }
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function setApp(on) {
+    root.classList.toggle('app', !!on);
+    if (themeMeta) { themeMeta.setAttribute('content', on ? '#2a1f33' : '#f4eadc'); }
+    window.setTimeout(resize, 0);
+  }
   function noteTouch(e) { if (e && e.pointerType === 'touch' && !touchMode) { touchMode = true; root.classList.add('touch'); } }
   canvas.addEventListener('pointerdown', function (e) {
     noteTouch(e); unlockAudio();

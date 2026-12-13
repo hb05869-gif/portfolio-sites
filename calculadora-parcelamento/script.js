@@ -59,12 +59,20 @@
     return (lo + hi) / 2;
   }
 
-  // Número no formato brasileiro: "1.500,50" → 1500.5; "2,5" → 2.5; "5.5" → 5.5; "1.000" → 1000
+  // Número no formato brasileiro estrito: "1.500,50" → 1500.5; "2,5" → 2.5; "5.5" → 5.5; "1.000" → 1000; rejeita "1,5.5" e "1.5.5"
   function parseNumber(str) {
     var s = String(str).replace(/R\$|%|\s/g, '');
     if (s === '') return null;
-    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
-    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    if (s.indexOf(',') > -1) {
+      var parts = s.split(',');
+      if (parts.length !== 2) return NaN;
+      var intPart = parts[0], decPart = parts[1];
+      if (!/^\d+$/.test(decPart)) return NaN;
+      if (/^\d{1,3}(\.\d{3})+$/.test(intPart)) intPart = intPart.replace(/\./g, '');
+      else if (!/^\d+$/.test(intPart)) return NaN;
+      return Number(intPart + '.' + decPart);
+    }
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
     return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
   }
 
@@ -77,7 +85,8 @@
   var money = function (v) { return brl.format(v); };
   var dec = function (v, d) { return v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }); };
   var pct = function (v, d) { return dec(v, d === undefined ? 2 : d) + '%'; };
-  var plain = function (s) { return s.replace(/ /g, ' '); };
+  var fmtAnnual = function (ano) { return (!isFinite(ano) || ano > 9999.99) ? '> 999.999% a.a.' : pct(ano * 100, 2); };
+  var plain = function (s) { return s.replace(/\u00a0/g, ' '); };
 
   /* =====================================================
      3) CAMPOS (campo digitável + controle deslizante)
@@ -102,9 +111,15 @@
     if (f.kind === 'int') return String(v);
     return dec(v, 2);
   }
+  function rangeValueText(f, v) {
+    if (f.kind === 'money') return plain(money(v));
+    if (f.kind === 'rate') return pct(v, 2) + ' ao mês';
+    return v === 1 ? '1 parcela' : v + ' parcelas';
+  }
   function paintRange(f) {
     var v = Number(f.range.value), p = (v - f.rmin) / (f.rmax - f.rmin) * 100;
     f.range.style.setProperty('--fill', Math.max(0, Math.min(100, p)) + '%');
+    f.range.setAttribute('aria-valuetext', rangeValueText(f, v));
   }
   // lê o campo: { status: 'empty' | 'ok' | 'error', value }
   function readField(f) {
@@ -117,6 +132,7 @@
   }
   function showFieldError(f, bad) {
     f.err.textContent = bad ? f.msg : '';
+    if (bad) f.err.setAttribute('role', 'alert'); else f.err.removeAttribute('role');
     f.row.dataset.invalid = bad ? 'true' : 'false';
     if (bad) f.input.setAttribute('aria-invalid', 'true'); else f.input.removeAttribute('aria-invalid');
   }
@@ -134,7 +150,7 @@
       var r = readField(f);
       showFieldError(f, r.status === 'error');
       if (r.status === 'ok') { f.range.value = Math.max(f.rmin, Math.min(f.rmax, r.value)); paintRange(f); }
-      clearPresets(); update();
+      setExample(false); clearPresets(); update(); saveState();
     });
     f.input.addEventListener('blur', function () {
       var r = readField(f);
@@ -143,7 +159,7 @@
     f.range.addEventListener('input', function () {
       var v = Number(f.range.value);
       f.input.value = fmtField(f, v); paintRange(f); showFieldError(f, false);
-      clearPresets(); update();
+      setExample(false); clearPresets(); update(); saveState();
     });
   });
 
@@ -180,15 +196,54 @@
   var modeTabs = setupTabs($('mode-tabs'), function (tab) {
     mode = tab.id === 'tab-embed' ? 'embed' : 'price';
     lastBig = NaN; // o número grande muda de unidade (R$ ou %): sem animação entre os dois
-    clearPresets(); update();
+    clearPresets(); update(); saveState();
   });
   var sysTabs = setupTabs($('sys-tabs'));
 
   /* =====================================================
-     5) RESULTADO
+     5) RESULTADO E PERSISTÊNCIA
      ===================================================== */
-  var coupon = $('coupon'), resBig = $('res-big'), resSub = $('res-sub'), resMsg = $('res-msg'), resLabel = $('res-label');
-  var lastResult = null, tweenId = 0, tweenTimer = 0, liveTimer = 0, lastBig = 0, ready = false; // ready: só anima depois do primeiro carregamento
+  var coupon = $('coupon'), resBig = $('res-big'), resSub = $('res-sub'), resMsg = $('res-msg'), resLabel = $('res-label'), exampleBadge = $('example-badge');
+  var lastResult = null, tweenId = 0, tweenTimer = 0, liveTimer = 0, lastBig = 0, ready = false, isExample = true; // ready: só anima depois do primeiro carregamento
+  var STORE_KEY = 'quanto-sai:v1';
+
+  function setExample(on) {
+    isExample = !!on;
+    if (exampleBadge) exampleBadge.hidden = !isExample;
+  }
+
+  function saveState() {
+    if (!ready) return;
+    try {
+      var vals = {};
+      Object.keys(FIELDS).forEach(function (id) { vals[id] = FIELDS[id].input.value; });
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ mode: mode, vals: vals, isExample: isExample }));
+    } catch (e) { /* armazenamento bloqueado */ }
+  }
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var data = JSON.parse(raw);
+      if (!data || !data.vals) return false;
+      mode = data.mode === 'embed' ? 'embed' : 'price';
+      modeTabs.select($(mode === 'embed' ? 'tab-embed' : 'tab-price'), false);
+      Object.keys(FIELDS).forEach(function (id) {
+        var f = FIELDS[id];
+        var v = data.vals[id];
+        f.input.value = typeof v === 'string' ? v : '';
+        var r = readField(f);
+        showFieldError(f, r.status === 'error');
+        if (r.status === 'ok') f.range.value = Math.max(f.rmin, Math.min(f.rmax, r.value));
+        paintRange(f);
+      });
+      setExample(!!data.isExample);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 
   function tween(el, from, to, fmt) {
     cancelAnimationFrame(tweenId); clearTimeout(tweenTimer);
@@ -217,28 +272,43 @@
   }
 
   function emptyView(label, sub, state, msg) {
+    cancelAnimationFrame(tweenId); clearTimeout(tweenTimer); clearTimeout(liveTimer);
     resLabel.textContent = label; resBig.textContent = mode === 'embed' ? '0,00%' : 'R$ 0,00'; lastBig = 0;
     resSub.textContent = sub;
+    if (exampleBadge) exampleBadge.hidden = true;
     $('m1').textContent = money(0); $('m2').textContent = money(0); $('m3').textContent = pct(0);
     paintDonut(0, 0, 0);
     $('lg-pct').textContent = '0% do total vai de juros';
     setState(state, msg);
-    $('res-live').textContent = '';
+    $('res-live').textContent = msg || sub || '';
     lastResult = null;
-    peekOff = true; $('peek').classList.add('is-hidden');
+    peekOff = true; peekToggle();
     renderCompare(null);
   }
 
-  // barra fixa do celular: aparece quando o cupom sai da tela
+  // barra fixa do celular: aparece só quando o cupom sai da tela
   var peekOff = true, couponInView = true;
+  function isCouponVisible() {
+    var r = coupon.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    return r.top < vh - 40 && r.bottom > 60;
+  }
   function peekSet(a, av, b, bv) {
     $('peek-a').textContent = a; $('peek-av').textContent = av; $('peek-b').textContent = b; $('peek-bv').textContent = bv;
-    peekOff = false; peekToggle();
+    peekOff = false; couponInView = isCouponVisible(); peekToggle();
   }
-  function peekToggle() { $('peek').classList.toggle('is-hidden', peekOff || couponInView); }
+  function peekToggle() {
+    var hide = peekOff || couponInView || window.innerWidth >= 992;
+    var peekEl = $('peek');
+    peekEl.classList.toggle('is-hidden', hide);
+    peekEl.tabIndex = hide ? -1 : 0;
+    peekEl.setAttribute('aria-hidden', hide ? 'true' : 'false');
+  }
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (en) { couponInView = en[0].isIntersecting; peekToggle(); }, { threshold: 0.15 }).observe($('coupon'));
+    new IntersectionObserver(function (en) { couponInView = en[0].isIntersecting; peekToggle(); }, { threshold: 0.1 }).observe(coupon);
   }
+  window.addEventListener('scroll', function () { couponInView = isCouponVisible(); peekToggle(); }, { passive: true });
+  window.addEventListener('resize', function () { couponInView = isCouponVisible(); peekToggle(); }, { passive: true });
   $('peek').addEventListener('click', function () { $('coupon').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); });
 
   function update() {
@@ -277,6 +347,7 @@
     var ano = annualRate(i);
 
     setState('ok', '');
+    if (exampleBadge) exampleBadge.hidden = !isExample;
     resLabel.textContent = label;
     if (!embed) {
       big = price.parcela; bigFmt = money;
@@ -289,7 +360,7 @@
     resSub.textContent = sub;
     $('m1').textContent = money(total);
     $('m2').textContent = money(juros);
-    $('m3').textContent = pct(ano * 100, 2);
+    $('m3').textContent = fmtAnnual(ano);
     paintDonut(pv, juros, total);
 
     peekSet(embed ? 'Taxa ao mês' : 'Parcela', embed ? pct(i * 100, 2) : money(price.parcela), embed ? 'Juros' : 'Total', embed ? money(juros) : money(total));
@@ -300,8 +371,8 @@
     clearTimeout(liveTimer);
     liveTimer = setTimeout(function () {
       $('res-live').textContent = embed
-        ? 'Taxa escondida de ' + pct(i * 100, 2) + ' ao mês, ' + pct(ano * 100, 2) + ' ao ano. Total parcelado ' + money(total) + ', com ' + money(juros) + ' de juros.'
-        : 'Parcela de ' + money(price.parcela) + ', em ' + n + ' vezes. Total pago ' + money(total) + ', com ' + money(juros) + ' de juros. Taxa de ' + pct(ano * 100, 2) + ' ao ano.';
+        ? 'Taxa escondida de ' + pct(i * 100, 2) + ' ao mês, ' + fmtAnnual(ano) + ' ao ano. Total parcelado ' + money(total) + ', com ' + money(juros) + ' de juros.'
+        : 'Parcela de ' + money(price.parcela) + ', em ' + n + ' vezes. Total pago ' + money(total) + ', com ' + money(juros) + ' de juros. Taxa de ' + fmtAnnual(ano) + ' ao ano.';
     }, 500);
   }
 
@@ -398,9 +469,11 @@
     modeTabs.select($(p.mode === 'embed' ? 'tab-embed' : 'tab-price'), false);
     if (p.mode === 'embed') { setField('b-avista', p.avista, { silent: true }); setField('b-parcela', p.parcela, { silent: true }); setField('b-n', p.n, { silent: true }); }
     else { setField('a-valor', p.valor, { silent: true }); setField('a-taxa', p.taxa, { silent: true }); setField('a-n', p.n, { silent: true }); }
+    setExample(true);
     update();
     clearPresets();
     if (chip) { chip.classList.add('is-on'); chip.setAttribute('aria-pressed', 'true'); }
+    saveState();
   }
   chips.forEach(function (c) { c.addEventListener('click', function () { applyPreset(PRESETS[c.dataset.preset], c); }); });
 
@@ -419,11 +492,11 @@
     var r = lastResult; if (!r) return '';
     if (r.mode === 'embed') {
       return plain('Juros embutidos: preço à vista ' + money(r.pv) + ' ou ' + r.n + ' parcelas de ' + money(r.parcela) + '.\n' +
-        'Taxa escondida: ' + pct(r.i * 100, 2) + ' ao mês (' + pct(r.ano * 100, 2) + ' ao ano).\n' +
+        'Taxa escondida: ' + pct(r.i * 100, 2) + ' ao mês (' + fmtAnnual(r.ano) + ').\n' +
         'Total parcelado: ' + money(r.total) + ' | Juros: ' + money(r.juros) + '\n' +
         'Simulação pela Tabela Price. Não inclui tarifas, seguros nem IOF. Não é conselho de investimento.');
     }
-    return plain('Parcelamento: ' + money(r.pv) + ' em ' + r.n + 'x a ' + pct(r.i * 100, 2) + ' ao mês (' + pct(r.ano * 100, 2) + ' ao ano).\n' +
+    return plain('Parcelamento: ' + money(r.pv) + ' em ' + r.n + 'x a ' + pct(r.i * 100, 2) + ' ao mês (' + fmtAnnual(r.ano) + ').\n' +
       'Parcela: ' + money(r.parcela) + ' | Total pago: ' + money(r.total) + ' | Juros: ' + money(r.juros) + '\n' +
       'Simulação pela Tabela Price. Não inclui tarifas, seguros nem IOF. Não é conselho de investimento.');
   }
@@ -443,16 +516,19 @@
 
   $('btn-clear').addEventListener('click', function () {
     Object.keys(FIELDS).forEach(function (id) { setField(id, null, { silent: true }); });
-    clearPresets(); update();
+    setExample(false); clearPresets(); update(); saveState();
     say('Campos limpos.');
     (mode === 'embed' ? $('b-avista') : $('a-valor')).focus();
   });
 
   /* =====================================================
-     9) INÍCIO: exemplo verificado (R$ 10.000 em 24x a 2% ao mês = R$ 528,71)
+     9) INÍCIO: restaura estado salvo ou carrega exemplo fictício verificado (R$ 10.000 em 24x a 2% ao mês = R$ 528,71)
      ===================================================== */
-  setField('a-valor', 10000, { silent: true }); setField('a-taxa', 2, { silent: true }); setField('a-n', 24, { silent: true });
-  setField('b-avista', 1000, { silent: true }); setField('b-parcela', 110, { silent: true }); setField('b-n', 10, { silent: true });
+  if (!loadState()) {
+    setField('a-valor', 10000, { silent: true }); setField('a-taxa', 2, { silent: true }); setField('a-n', 24, { silent: true });
+    setField('b-avista', 1000, { silent: true }); setField('b-parcela', 110, { silent: true }); setField('b-n', 10, { silent: true });
+    setExample(true);
+  }
   renderCases();
   update();
   ready = true;
