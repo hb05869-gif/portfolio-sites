@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'orcamento-pronto-v1', MAX_ITEMS = 50;
+  var KEY = 'orcamento-pronto-v1', KEY_LIST = 'orcamento-pronto-saved-v1', MAX_ITEMS = 50, MAX_SAVED = 12;
   var doc = document;
   var $ = function (id) { return doc.getElementById(id); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -33,9 +33,9 @@
     if (st.emissor === EX.emissor) { out.push('nome'); }
     if (st.contato === EX.contato) { out.push('contato'); }
     if (st.cliente === EX.cliente) { out.push('cliente'); }
-    if (/^Exemplo:/.test(st.prazo)) { out.push('prazo'); }
-    if (/^Exemplo:/.test(st.validade)) { out.push('validade'); }
-    if (/^Exemplo:/.test(st.pagto)) { out.push('pagamento'); }
+    if (/^exemplo:/i.test(st.prazo)) { out.push('prazo'); }
+    if (/^exemplo:/i.test(st.validade)) { out.push('validade'); }
+    if (/^exemplo:/i.test(st.pagto)) { out.push('pagamento'); }
     if (st.obs === EX.obs) { out.push('observações'); }
     return out;
   }
@@ -217,9 +217,9 @@
 
   /* ---------- itens (formulário) ---------- */
   function errField(id, input, p, code) {
-    var msg = code ? MSG[code] : '';
+    var msg = code ? 'Erro: ' + MSG[code] : '';
     // só troca o texto quando muda, para o leitor de tela não repetir a mensagem a cada tecla
-    if (p.textContent !== (msg || '')) { p.textContent = msg || ''; }
+    if (p.textContent !== msg) { p.textContent = msg; }
     if (msg) { input.setAttribute('aria-invalid', 'true'); } else { input.removeAttribute('aria-invalid'); }
   }
   function buildItem(it, n) {
@@ -227,26 +227,32 @@
     var fs = el('fieldset', 'item__set'); li.appendChild(fs);
     fs.appendChild(el('legend', 'item__n', 'Item ' + n));
     var g = el('div', 'item__grid'); fs.appendChild(g);
-    function field(cls, lab, key, attrs, described) {
+    function field(cls, lab, key, attrs, described, tag) {
       var f = el('div', 'field ' + cls), id = key + '-' + it.id;
       var l = el('label', null, lab); l.htmlFor = id;
-      var i = el('input'); i.id = id; i.type = 'text'; i.setAttribute('data-k', key); i.spellcheck = false; i.value = it[key === 'd' ? 'desc' : key === 'q' ? 'qty' : 'unit'];
+      var i = el(tag || 'input'); i.id = id;
+      if (!tag) { i.type = 'text'; }
+      i.setAttribute('data-k', key); i.spellcheck = tag === 'textarea'; i.value = it[key === 'd' ? 'desc' : key === 'q' ? 'qty' : 'unit'];
       Object.keys(attrs).forEach(function (a) { i.setAttribute(a, attrs[a]); });
       f.appendChild(l); f.appendChild(i);
       if (described) { i.setAttribute('aria-describedby', 'e' + id); }
       return f;
     }
-    g.appendChild(field('item__d', 'Descrição', 'd', { maxlength: '120' }, false));
-    g.appendChild(field('item__q', 'Quantidade', 'q', { inputmode: 'decimal', maxlength: '12', placeholder: '1' }, true));
-    g.appendChild(field('item__u', 'Valor unit. (R$)', 'u', { inputmode: 'decimal', maxlength: '14', placeholder: '0,00' }, true));
+    g.appendChild(field('item__d', 'Descrição', 'd', { maxlength: '120', rows: '1' }, false, 'textarea'));
+    g.appendChild(field('item__q', 'Quantidade', 'q', { inputmode: 'decimal', maxlength: '14', placeholder: '1' }, true));
+    g.appendChild(field('item__u', 'Valor (R$)', 'u', { inputmode: 'decimal', maxlength: '18', placeholder: '0,00' }, true));
     var sb = el('div', 'item__s'); sb.appendChild(el('span', 'item__slbl', 'Subtotal'));
     var o = el('output', 'item__sv', '—'); o.id = 's-' + it.id; o.setAttribute('for', 'q-' + it.id + ' u-' + it.id); sb.appendChild(o); g.appendChild(sb);
     var errs = el('div', 'item__errs');
     ['q', 'u'].forEach(function (k) { var p = el('p', 'err'); p.id = 'e' + k + '-' + it.id; p.setAttribute('aria-live', 'polite'); errs.appendChild(p); });
     g.appendChild(errs);
-    var rm = el('button', 'iconbtn'); rm.type = 'button'; rm.setAttribute('data-rm', it.id); rm.setAttribute('aria-label', 'Remover item ' + n);
+    var acts = el('div', 'item__acts');
+    var dup = el('button', 'iconbtn'); dup.type = 'button'; dup.setAttribute('data-dup', it.id); dup.setAttribute('aria-label', 'Duplicar item ' + n); dup.disabled = state.items.length >= MAX_ITEMS;
+    dup.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+    var rm = el('button', 'iconbtn iconbtn--rm'); rm.type = 'button'; rm.setAttribute('data-rm', it.id); rm.setAttribute('aria-label', 'Remover item ' + n);
     rm.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>';
-    g.appendChild(rm);
+    acts.appendChild(dup); acts.appendChild(rm);
+    g.appendChild(acts);
     return li;
   }
   function renderItems() {
@@ -268,7 +274,7 @@
       $('s-' + it.id).textContent = L.total !== null ? fmtMoney(L.total) : '—';
     });
     var dv = $('f-dval'), de = $('e-dval');
-    var dmsg = c.derr ? (c.derr === 'brlmax' ? 'O desconto passa do subtotal (' + fmtMoney(c.sub) + '). Ele não foi aplicado.' : (MSG[c.derr] || '') + ' O desconto não foi aplicado.') : '';
+    var dmsg = c.derr ? 'Erro: ' + (c.derr === 'brlmax' ? 'O desconto passa do subtotal (' + fmtMoney(c.sub) + '). Ele não foi aplicado.' : (MSG[c.derr] || '') + ' O desconto não foi aplicado.') : '';
     if (de.textContent !== dmsg) { de.textContent = dmsg; }
     if (c.derr) { dv.setAttribute('aria-invalid', 'true'); } else { dv.removeAttribute('aria-invalid'); }
     renderSheet(c);
@@ -283,22 +289,23 @@
     liveTimer = window.setTimeout(function () {
       var s = 'Total ' + plain(fmtMoney(c.total)) + ', ' + c.ok + (c.ok === 1 ? ' item.' : ' itens.');
       if (s !== lastLive) { lastLive = s; $('live').textContent = s; }
-    }, 900);
+    }, 450);
     window.clearTimeout(saveTimer); saveTimer = window.setTimeout(save, 250);
     stick();
   }
 
-  // A prévia fica à vista enquanto o formulário rola. Se a folha for mais alta que a tela, o topo sobe
-  // para que o fim dela também apareça (sem rolagem dentro da rolagem).
+  // A prévia fica à vista enquanto o formulário rola. Quando a folha passa da altura da tela,
+  // só a barra de ações (Imprimir/WhatsApp) fica presa no topo para nunca sair da tela.
   var wide = window.matchMedia ? window.matchMedia('(min-width: 62.5em)') : { matches: false };
   var stickRaf = 0;
-  function stick() { // a leitura de altura acontece no quadro seguinte, uma vez, depois das escritas no DOM
+  function stick() {
     if (stickRaf) { return; }
     stickRaf = window.requestAnimationFrame(function () {
       stickRaf = 0;
       var pv = $('previa');
-      if (!wide.matches) { pv.style.top = ''; return; }
-      pv.style.top = Math.min(16, window.innerHeight - pv.offsetHeight - 16) + 'px';
+      pv.style.top = '';
+      if (!wide.matches) { pv.classList.remove('preview--tall'); return; }
+      pv.classList.toggle('preview--tall', pv.offsetHeight > window.innerHeight - 32);
     });
   }
   window.addEventListener('resize', stick);
@@ -328,15 +335,61 @@
     } catch (e) { return false; }
   }
 
+  /* ---------- orçamentos salvos localmente ---------- */
+  var savedList = [];
+  function loadSavedList() {
+    try {
+      var raw = window.localStorage.getItem(KEY_LIST);
+      var arr = raw ? JSON.parse(raw) : [];
+      savedList = Array.isArray(arr) ? arr.slice(0, MAX_SAVED) : [];
+    } catch (e) { savedList = []; }
+    renderSavedList();
+  }
+  function persistSavedList() {
+    try { window.localStorage.setItem(KEY_LIST, JSON.stringify(savedList)); } catch (e) { /* sem espaço */ }
+    renderSavedList();
+  }
+  function renderSavedList() {
+    var box = $('savedlist'), ul = $('savedlist-ul'), sum = $('savedlist-sum');
+    if (!box || !ul || !sum) { return; }
+    box.hidden = savedList.length === 0;
+    sum.textContent = 'Orçamentos salvos (' + savedList.length + ')';
+    ul.textContent = '';
+    savedList.forEach(function (entry) {
+      var li = el('li', 'savedlist__item');
+      var meta = el('div', 'savedlist__meta');
+      meta.appendChild(el('span', 'savedlist__name', entry.label));
+      meta.appendChild(el('span', 'savedlist__sub', entry.total + ' · ' + entry.when));
+      var btns = el('div', 'savedlist__btns');
+      var openBtn = el('button', 'btn btn--ghost', 'Abrir'); openBtn.type = 'button'; openBtn.setAttribute('data-open-saved', entry.id);
+      var delBtn = el('button', 'btn btn--ghost', 'Excluir'); delBtn.type = 'button'; delBtn.setAttribute('data-del-saved', entry.id);
+      btns.appendChild(openBtn); btns.appendChild(delBtn);
+      li.appendChild(meta); li.appendChild(btns); ul.appendChild(li);
+    });
+  }
+
   /* ---------- avisos e desfazer ---------- */
-  var undoSnap = null;
+  var undoSnap = null, toastTimer = 0, toastHasUndo = false;
   function showUndo() { $('btn-undo').hidden = !undoSnap; }
+  function clearUndo() {
+    if (!undoSnap) { return; }
+    undoSnap = null;
+    showUndo();
+    $('toast-undo').hidden = true;
+    if (toastHasUndo) { closeToast(); }
+  }
+  function startToastTimer() {
+    window.clearTimeout(toastTimer);
+    if (toastHasUndo || $('toast').hidden) { return; }
+    toastTimer = window.setTimeout(closeToast, 6000);
+  }
   function toast(msg, undo) {
-    // o texto entra depois de a região aparecer, para o leitor de tela anunciar
+    window.clearTimeout(toastTimer);
     $('toast-text').textContent = ''; $('toast').hidden = false;
     window.setTimeout(function () { $('toast-text').textContent = msg; }, 60);
-    if (undo) { undoSnap = undo; }
+    if (undo) { undoSnap = undo; toastHasUndo = true; } else { toastHasUndo = false; }
     $('toast-undo').hidden = !undo; showUndo();
+    startToastTimer();
   }
   function snap() { var c = JSON.parse(JSON.stringify(state)); return c; }
   function restore(c) {
@@ -350,6 +403,7 @@
 
   function init() {
     var had = load();
+    loadSavedList();
     fillForm(); renderItems(); update();
     if (had) {
       var any = state.emissor || state.cliente || state.items.some(function (i) { return i.desc || i.qty || i.unit; });
@@ -357,17 +411,11 @@
     }
   }
 
-  // campos de número aceitam só dígitos, vírgula e ponto (colar "R$ 80,00" vira "80,00")
-  function cleanNum(t) {
-    var v = t.value.replace(/[^0-9.,]/g, '');
-    if (v !== t.value) { var pos = t.selectionStart - (t.value.length - v.length); t.value = v; try { t.setSelectionRange(pos, pos); } catch (e) { /* sem seleção */ } }
-  }
   $('formulario').addEventListener('input', function (e) {
     var t = e.target, id = t.id;
-    if (id === 'f-dval') { cleanNum(t); }
+    clearUndo();
     if (MAP[id]) { state[MAP[id]] = t.value; if (id === 'f-dtipo') { $('f-dval').placeholder = t.value === 'pct' ? '0' : '0,00'; } update(); return; }
     var k = t.getAttribute('data-k'); if (!k) { return; }
-    if (k !== 'd') { cleanNum(t); }
     var li = t.closest('.item'); var it = state.items.filter(function (x) { return x.id === li.getAttribute('data-id'); })[0];
     if (k === 'd') { it.desc = t.value; } else if (k === 'q') { it.qty = t.value; } else { it.unit = t.value; }
     update();
@@ -378,12 +426,43 @@
     if (it && !it.t[k]) { it.t[k] = true; update(); }
   });
   $('formulario').addEventListener('click', function (e) {
+    var dup = e.target.closest('[data-dup]');
+    if (dup) {
+      if (state.items.length >= MAX_ITEMS) { return; }
+      clearUndo();
+      var did = dup.getAttribute('data-dup'), didx = state.items.map(function (x) { return x.id; }).indexOf(did);
+      if (didx < 0) { return; }
+      var src = state.items[didx], copy = newItem(src.desc, src.qty, src.unit);
+      state.items.splice(didx + 1, 0, copy);
+      renderItems(); update();
+      var df = $('d-' + copy.id); if (df) { df.focus(); }
+      toast('Item ' + (didx + 1) + ' duplicado.');
+      return;
+    }
+    var openS = e.target.closest('[data-open-saved]');
+    if (openS) {
+      var sid = openS.getAttribute('data-open-saved');
+      var found = savedList.filter(function (x) { return x.id === sid; })[0];
+      if (!found) { return; }
+      var beforeOpen = snap();
+      restore(JSON.parse(JSON.stringify(found.data)));
+      toast('Orçamento "' + found.label + '" carregado.', beforeOpen);
+      return;
+    }
+    var delS = e.target.closest('[data-del-saved]');
+    if (delS) {
+      var xid = delS.getAttribute('data-del-saved');
+      savedList = savedList.filter(function (x) { return x.id !== xid; });
+      persistSavedList();
+      toast('Cópia removida da lista.');
+      return;
+    }
     var b = e.target.closest('[data-rm]'); if (!b) { return; }
     var id = b.getAttribute('data-rm'), idx = state.items.map(function (x) { return x.id; }).indexOf(id), before = snap();
     if (state.items.length === 1) { state.items[0] = newItem(); } else { state.items.splice(idx, 1); }
     renderItems(); update();
     var rows = $('items').children, target = rows[Math.min(idx, rows.length - 1)];
-    var f = target && target.querySelector('input'); if (f) { f.focus(); }
+    var f = target && target.querySelector('textarea, input'); if (f) { f.focus(); }
     toast('Item ' + (idx + 1) + ' removido.', before);
   });
   // Enter nunca envia o formulário; no valor do último item ele adiciona outro item e vai para a descrição.
@@ -398,8 +477,21 @@
 
   $('btn-add').addEventListener('click', function () {
     if (state.items.length >= MAX_ITEMS) { return; }
+    clearUndo();
     var it = newItem(); state.items.push(it); renderItems(); update();
     $('d-' + it.id).focus();
+  });
+  $('btn-salvar-copia').addEventListener('click', function () {
+    var c = compute(state);
+    var lbl = (state.cliente.trim() || 'Sem cliente') + (state.numero.trim() ? ' · nº ' + state.numero.trim() : '');
+    var d = new Date();
+    var when = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var copyData = snap(); copyData.items.forEach(function (i) { delete i.t; });
+    savedList.unshift({ id: uid(), label: lbl, total: plain(fmtMoney(c.total)), when: when, data: copyData });
+    if (savedList.length > MAX_SAVED) { savedList = savedList.slice(0, MAX_SAVED); }
+    persistSavedList();
+    $('savedlist').open = true;
+    toast('Cópia salva em "Orçamentos salvos".');
   });
   $('btn-limpar').addEventListener('click', function () {
     var before = snap(); state = blank(); fillForm(); renderItems(); update();
@@ -418,12 +510,16 @@
   });
   function doUndo() {
     if (!undoSnap) { return; }
-    var s = undoSnap; undoSnap = null; restore(s); toast('Desfeito.'); showUndo();
+    var s = undoSnap; undoSnap = null; toastHasUndo = false; restore(s); toast('Desfeito.'); showUndo();
   }
   $('toast-undo').addEventListener('click', doUndo);
   $('btn-undo').addEventListener('click', doUndo);
-  function closeToast() { $('toast').hidden = true; }
+  function closeToast() { window.clearTimeout(toastTimer); toastHasUndo = false; $('toast').hidden = true; }
   $('toast-close').addEventListener('click', closeToast);
+  $('toast').addEventListener('mouseenter', function () { window.clearTimeout(toastTimer); });
+  $('toast').addEventListener('mouseleave', startToastTimer);
+  $('toast').addEventListener('focusin', function () { window.clearTimeout(toastTimer); });
+  $('toast').addEventListener('focusout', startToastTimer);
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('toast').hidden) { closeToast(); } });
 
   /* ---------- imprimir e copiar ---------- */

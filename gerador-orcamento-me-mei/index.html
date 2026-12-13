@@ -43,11 +43,16 @@
           <div class="form__top">
             <p class="saved" id="saved" aria-live="off">Salvo só neste aparelho, a cada alteração.</p>
             <div class="form__top-actions">
-              <button type="button" class="btn btn--ghost" id="btn-undo" hidden>Desfazer última ação</button>
+              <button type="button" class="btn btn--ghost" id="btn-undo" hidden>Desfazer</button>
+              <button type="button" class="btn btn--ghost" id="btn-salvar-copia">Salvar cópia</button>
               <button type="button" class="btn btn--ghost" id="btn-exemplo">Carregar exemplo fictício</button>
               <button type="button" class="btn btn--ghost" id="btn-limpar">Limpar tudo</button>
             </div>
           </div>
+          <details class="savedlist" id="savedlist" hidden>
+            <summary id="savedlist-sum">Orçamentos salvos (0)</summary>
+            <ul class="savedlist__ul" id="savedlist-ul"></ul>
+          </details>
           <p class="hint hint--form">Preencha só o que deve aparecer na proposta: apenas os itens são necessários para ter um total. Enter no valor do último item adiciona outro item.</p>
 
           <section class="sec" aria-labelledby="s-emissor">
@@ -101,12 +106,14 @@
 
         <!-- ============ PRÉVIA ============ -->
         <section class="preview" id="previa" aria-labelledby="p-t">
-          <h2 class="preview__title no-print" id="p-t">Proposta pronta</h2>
-          <div class="actions no-print">
-            <button type="button" class="btn btn--primary" id="btn-print"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Imprimir ou salvar em PDF</button>
-            <button type="button" class="btn btn--line" id="btn-copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9h10v11H9zM5 15V4h10"/></svg>Copiar texto para o WhatsApp</button>
+          <div class="preview__bar no-print">
+            <h2 class="preview__title" id="p-t">Proposta pronta</h2>
+            <div class="actions">
+              <button type="button" class="btn btn--primary" id="btn-print"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Imprimir ou salvar em PDF</button>
+              <button type="button" class="btn btn--line" id="btn-copy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9h10v11H9zM5 15V4h10"/></svg>Copiar texto para o WhatsApp</button>
+            </div>
+            <div class="hintbar" id="hintbar" aria-live="polite"></div>
           </div>
-          <div class="hintbar no-print" id="hintbar" aria-live="polite"></div>
           <div class="sheetbox" id="sheetbox">
             <article class="sheet" id="sheet" aria-labelledby="sh-title"></article>
           </div>

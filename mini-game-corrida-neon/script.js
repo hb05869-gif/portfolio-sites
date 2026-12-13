@@ -70,11 +70,11 @@
   var btnLeft = $('btn-esq'), btnRight = $('btn-dir');
   var btnNitro = $('btn-nitro');
   var btnPause = $('btn-pausa'), btnMute = $('btn-mudo'), btnFs = $('btn-tela');
-  var fsNota = $('fs-nota'), dicaInstalar = $('dica-instalar'), btnInstalar = $('opt-instalar');
-  var optCalm = $('opt-calmo'), optSound = $('opt-som'), optFx = $('opt-fx');
+  var fsNota = $('fs-nota'), fsNotaTxt = $('fs-nota-txt'), fsNotaClose = $('fs-nota-fechar'), dicaInstalar = $('dica-instalar'), btnInstalar = $('opt-instalar');
+  var optCalm = $('opt-calmo'), optPractice = $('opt-treino'), optSound = $('opt-som'), optFx = $('opt-fx'), optsPanel = $('opts');
   var elBestStart = $('inicio-recorde');
   var elHud = document.querySelector('.hud'), elAnnounce = $('anuncio'), elPauseWhy = $('pausa-motivo'), elEndInfo = $('fim-detalhes');
-  var gate = $('gate'), btnGatePortrait = $('btn-gate-retrato');
+  var gate = $('gate'), gateMsg = $('gate-msg'), btnGatePortrait = $('btn-gate-retrato');
   var elGems = $('gemas'), elSoundStatus = $('som-status'), optTest = $('opt-teste'), elEndTitle = $('ov-fim-t');
 
   /* ========== preferências ========== */
@@ -86,6 +86,8 @@
   var best = parseInt(store(K_BEST), 10) || 0;
   var calmStored = store(K_CALM);
   var calm = calmStored === null ? osReduced : calmStored === '1';
+  var practice = store('corrida-neon-treino') === '1';
+  var practiceInvulnUntil = 0;
   var sound = store(K_SOUND) !== '0'; // ligado por padrão; só desliga se o jogador desligou
 
   /* ========== constantes do jogo ========== */
@@ -1237,7 +1239,17 @@
   }
 
   // A batida não é o fim na hora: o veículo balança por uma fração de segundo (tela tremendo, faíscas) e então aparece o fim da corrida.
+  // No Modo treino, a batida não encerra a corrida: dá um breve escudo e desconta 50 pontos.
   function crash() {
+    if (practice) {
+      if (t < practiceInvulnUntil) { return; }
+      practiceInvulnUntil = t + 1.5;
+      score = Math.max(0, score - 50);
+      if (!reduced) { trauma = Math.max(trauma, 0.35); }
+      pop('Modo treino · −50 pts', COLORS.amber);
+      sfx('near');
+      return;
+    }
     stopAllLoops();
     releaseInputs(); boostAmt = 0; wasBoosting = false; air = 0; airWas = false;
     state = 'crashing';
@@ -1255,7 +1267,7 @@
     stopAllLoops();
     elEndTitle.textContent = 'Fim da corrida';
     var final = Math.floor(score);
-    var isNew = final > best;
+    var isNew = !practice && final > best;
     if (isNew) { best = final; store(K_BEST, String(best)); }
     updateHud(true);
     $('fim-pontos').textContent = fmt(final);
@@ -1284,9 +1296,10 @@
     if (document.activeElement && document.activeElement !== document.body) { document.activeElement.blur(); }
   }
 
-  var autoFsDone = false;
   function startGame() {
     if (gated) return;
+    if (optsPanel) { optsPanel.open = false; }
+    practiceInvulnUntil = 0;
     resetGame();
     state = 'running';
     hideAll();
@@ -1298,8 +1311,6 @@
       syncAudioStatus();
       if (sound && state === 'running' && (!actx || actx.state !== 'running')) { pop('Sem som? Pause e use Testar som', COLORS.coral); }
     }, 700);
-    // celular deitado: na primeira corrida pede a tela cheia (o navegador só deixa dentro de um toque)
-    if (touchMode && !autoFsDone && !fsActive() && fsSupported()) { autoFsDone = true; enterFs(); }
   }
 
   var PAUSE_WHY = {
@@ -2889,13 +2900,19 @@
   }
   var standalone = isStandalone();
   var fsNotaTimer = 0;
+  function hideFsNote() {
+    window.clearTimeout(fsNotaTimer);
+    if (fsNota) { fsNota.hidden = true; }
+  }
   function fsNote(msg) {
     if (!fsNota) { return; }
-    fsNota.textContent = msg; fsNota.hidden = false;
+    if (fsNotaTxt) { fsNotaTxt.textContent = msg; } else { fsNota.textContent = msg; }
+    fsNota.hidden = false;
     announce(msg);
     window.clearTimeout(fsNotaTimer);
-    fsNotaTimer = window.setTimeout(function () { fsNota.hidden = true; }, 9000);
+    fsNotaTimer = window.setTimeout(hideFsNote, 7000);
   }
+  if (fsNotaClose) { fsNotaClose.addEventListener('click', hideFsNote); }
   function fsWhyNot(recusou) {
     if (isIPhone) { return 'No iPhone o Safari não tem tela cheia para páginas. Toque em Compartilhar e em "Adicionar à Tela de Início": o ícone abre o jogo sem a barra de endereço.'; }
     if (recusou) { return 'O navegador recusou a tela cheia agora. Toque no botão de tela cheia de novo; se persistir, instale o jogo pelo menu do navegador.'; }
@@ -2970,9 +2987,15 @@
     gate.hidden = !gated;
     try { document.querySelector('.wrap').inert = gated; } catch (e0) { /* sem inert */ } // o jogo atrás do aviso não recebe foco
     if (gated && !was) {
-      if (state === 'running' || state === 'countdown') { pauseGame('rotate'); }
+      var wasActive = state === 'running' || state === 'countdown';
+      if (wasActive) { pauseGame('rotate'); }
+      if (gateMsg) {
+        gateMsg.textContent = (wasActive || state === 'paused')
+          ? 'A Corrida Futurista se joga deitado: direção à esquerda, nitro à direita. A corrida está pausada.'
+          : 'A Corrida Futurista se joga deitado: direção à esquerda, nitro à direita.';
+      }
       try { gate.focus({ preventScroll: true }); } catch (e) { /* sem foco */ } // foco no próprio aviso: Espaço/Enter não ativam o botão sem querer
-      announce('Vire o celular para jogar deitado. A corrida está pausada.');
+      announce(wasActive ? 'Vire o celular para jogar deitado. A corrida está pausada.' : 'Vire o celular para jogar deitado.');
     } else if (!gated && was) {
       blurActive();
       if (state === 'paused') { try { btnResume.focus({ preventScroll: true }); } catch (e2) { /* sem foco */ } }
@@ -2996,11 +3019,21 @@
   function syncOptions() {
     optCalm.setAttribute('aria-pressed', String(calm));
     optCalm.textContent = 'Modo calmo: ' + (calm ? 'ligado' : 'desligado');
+    if (optPractice) {
+      optPractice.setAttribute('aria-pressed', String(practice));
+      optPractice.textContent = 'Modo treino: ' + (practice ? 'ligado' : 'desligado');
+    }
     optSound.setAttribute('aria-pressed', String(sound));
     optSound.textContent = 'Som: ' + (sound ? 'ligado' : 'desligado');
     optFx.setAttribute('aria-pressed', String(reduced));
     optFx.textContent = 'Efeitos reduzidos: ' + (reduced ? 'ligado' : 'desligado');
     btnMute.setAttribute('aria-pressed', String(!sound));
+  }
+  if (optPractice) {
+    optPractice.addEventListener('click', function () {
+      practice = !practice; store('corrida-neon-treino', practice ? '1' : '0'); syncOptions();
+      announce('Modo treino ' + (practice ? 'ligado: bater não encerra a corrida e o recorde não é alterado.' : 'desligado.'));
+    });
   }
   function toggleSound() {
     sound = !sound; store(K_SOUND, sound ? '1' : '0'); syncOptions();

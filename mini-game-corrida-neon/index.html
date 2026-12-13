@@ -6,7 +6,7 @@
   <title>Corrida Futurista — mini game</title>
   <meta name="description" content="Mini game de navegador: corra em cinco faixas, por cidade, baía e céu. Desvie do tráfego, pegue rampas, atravesse pontes e túneis debaixo d'água e cruze portais que trocam seu carro por barco e jato. Teclado, toque e tela cheia. HTML, CSS e JavaScript puros.">
   <meta name="theme-color" content="#050a14">
-  <!-- app instalável (rodada 8): manifesto, ícones e os avisos do iPhone/Safari, que ainda não leem tudo do manifesto -->
+  <!-- manifesto e ícones para instalação como app -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -33,8 +33,11 @@
       <h2 class="sr">Jogo</h2>
 
       <div class="stage" id="palco">
-        <p class="fsnote" id="fs-nota" role="status" hidden></p>
-        <canvas id="tela" role="img" aria-label="Área do jogo Corrida Futurista: uma pista de cinco faixas com barreiras e outros veículos vindo na sua direção. Controles: setas esquerda e direita, ou A e D, trocam de faixa. Shift, seta para cima ou W usam o nitro. Espaço começa e pausa. F liga a tela cheia."></canvas>
+        <div class="fsnote" id="fs-nota" role="status" hidden>
+          <p class="fsnote__txt" id="fs-nota-txt"></p>
+          <button type="button" class="fsnote__close" id="fs-nota-fechar" aria-label="Fechar aviso">&times;</button>
+        </div>
+        <canvas id="tela" role="img" aria-label="Pista da Corrida Futurista com cinco faixas"></canvas>
 
         <div class="hud" role="group" aria-label="Placar">
           <div class="hud__main">
@@ -83,12 +86,11 @@
 
         <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
           <h2 id="ov-inicio-t">Pronto para correr?</h2>
-          <p class="overlay__lead">Bateu, a corrida acaba. Cinco faixas, uma sempre livre. Passe pelos outros veículos, junte losangos e use o nitro. Os portais trocam seu carro por barco e jato.</p>
-          <p class="overlay__keys overlay__keys--kb">Teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> seguram o nitro, <kbd>Espaço</kbd> começa e pausa, <kbd>F</kbd> tela cheia.</p>
-          <p class="overlay__keys overlay__keys--touch">No toque: botões de direção à esquerda, nitro à direita (segure). Também dá para deslizar.</p>
-          <p class="overlay__install" id="dica-instalar" hidden></p>
+          <p class="overlay__lead">Cinco faixas, uma sempre livre. Desvie do tráfego, junte losangos e atravesse portais para trocar de veículo.</p>
+          <p class="overlay__keys overlay__keys--kb">Teclado: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> ou <kbd>A</kbd> <kbd>D</kbd> trocam de faixa, <kbd>Shift</kbd> ou <kbd>&uarr;</kbd> nitro, <kbd>Espaço</kbd> pausa, <kbd>F</kbd> tela cheia.</p>
+          <p class="overlay__keys overlay__keys--touch">Toque: direção à esquerda, segure o nitro à direita ou deslize na pista.</p>
           <p class="overlay__record" id="inicio-recorde" hidden></p>
-          <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores, clarões e rastros de velocidade.</p>
+          <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores, clarões e rastros.</p>
           <button type="button" class="btn btn--main" id="btn-iniciar">Começar a corrida</button>
           <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
         </section>
@@ -111,14 +113,19 @@
           <a class="overlay__back" href="../index.html">&larr; Voltar à vitrine</a>
         </section>
 
-        <div class="opts" id="opts" role="group" aria-label="Opções">
-          <p class="opts__status" id="som-status" role="status"></p>
-          <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
-          <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
-          <button type="button" class="chip" id="opt-teste">Testar som</button>
-        <button type="button" class="chip" id="opt-instalar" hidden>Instalar app</button>
-          <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
-        </div>
+        <details class="opts" id="opts">
+          <summary class="opts__toggle">Opções</summary>
+          <div class="opts__body" role="group" aria-label="Opções">
+            <p class="opts__status" id="som-status" role="status"></p>
+            <button type="button" class="chip" id="opt-calmo" aria-pressed="false">Modo calmo: desligado</button>
+            <button type="button" class="chip" id="opt-treino" aria-pressed="false">Modo treino: desligado</button>
+            <button type="button" class="chip" id="opt-som" aria-pressed="true">Som: ligado</button>
+            <button type="button" class="chip" id="opt-teste">Testar som</button>
+            <button type="button" class="chip" id="opt-instalar" hidden>Instalar app</button>
+            <button type="button" class="chip" id="opt-fx" aria-pressed="false">Efeitos reduzidos: desligado</button>
+            <p class="overlay__install" id="dica-instalar" hidden></p>
+          </div>
+        </details>
       </div>
 
       <p class="sr" id="anuncio" role="status" aria-live="polite"></p>
@@ -126,30 +133,44 @@
 
     <section class="info" aria-labelledby="info-t">
       <h2 id="info-t">Como funciona</h2>
-      <ul class="info__list">
-        <li><strong>Batida:</strong> bateu em qualquer coisa, a corrida acaba e mostra seus pontos.</li>
-        <li><strong>Cinco faixas:</strong> toda fileira deixa pelo menos uma faixa livre, e ela fica a no máximo uma faixa da livre da fileira anterior. Trechos de "funil" (duas faixas abertas) e "zigue-zague" (a saída anda de lado) seguem a mesma regra.</li>
-        <li><strong>Barreira coral:</strong> bateu, acabou. Na Baía ela vira uma fila de boias; no Céu, um painel de energia.</li>
-        <li><strong>Outros veículos:</strong> carros, barcos e jatos andam um pouco mais devagar que você, também acabam a corrida se baterem e, de vez em quando, dão seta e trocam de faixa (até duas vezes). Enquanto a seta pisca, trate as duas faixas como ocupadas. O jogo só deixa o veículo trocar se sobrar tempo e se a fileira continuar com saída. Com efeitos reduzidos a seta fica acesa, sem piscar.</li>
-        <li><strong>Portais e veículos:</strong> a cada três níveis o portal violeta troca seu veículo e o mapa: carro na Cidade (níveis 1 a 3), barco na Baía (4 a 6), jato no Céu (7 a 9), e volta ao carro. O carro anda no asfalto, o barco anda na água (ondas, espuma e esteira) e o jato voa sobre as nuvens, com a cidade lá embaixo.</li>
-        <li><strong>O mapa:</strong> a pista tem curvas, subidas e descidas (só visuais: a lógica continua em faixas). Prédios em 3D leve dos dois lados, pontes sobre a água, arcos e anéis de luz, e túneis debaixo d'água.</li>
-        <li><strong>Rampa:</strong> de vez em quando uma rampa amarela aparece numa faixa livre, bem na frente de uma fileira de barreiras. Pegue a rampa e você salta por cima dessa fileira (+60 pontos e um pouco de nitro) e pousa com folga. Quem não pega a rampa continua com saída livre, como em qualquer fileira. Só a fileira da rampa pode ser pulada: as outras batidas continuam valendo no ar.</li>
-        <li><strong>Ultrapassagem:</strong> passou colado num veículo (a até uma faixa de distância) logo depois de trocar de faixa? Vale 30 pontos, encadeia até x4 em 5 segundos e enche 10% do nitro. Ficar parado ao lado do tráfego não paga.</li>
-        <li><strong>Losango âmbar:</strong> vale 50 pontos, multiplica em sequência (até x5) e enche 40% do nitro. Os avisos de pontos aparecem numa coluna pequena à esquerda, nunca no meio da pista.</li>
-        <li><strong>Raspão:</strong> escapar de uma barreira no último instante vale 25 pontos e um pouco de nitro.</li>
-        <li><strong>Nitro:</strong> acelera e dobra os pontos da distância enquanto durar. Barra cheia dura cerca de 3 segundos.</li>
-        <li><strong>Dia, noite e chuva:</strong> a cada nível a luz muda (dia, entardecer, noite, amanhecer). À noite os faróis acendem e o feixe acompanha a pista. Na chuva a pista fica molhada e o veículo derrapa mais; um aviso chega antes, e as fileiras ganham mais espaço.</li>
-        <li><strong>Checkpoint e nível:</strong> o portal de cada nível dá 20% de nitro. O nível sobe a cada 4.800 pontos (eram 2.100) e a velocidade cresce bem mais devagar: o teto de velocidade vem depois de uns 4 minutos (antes, 2), e o primeiro portal, que troca veículo e mapa, chega depois de uns 2 minutos e meio de corrida (antes, pouco mais de 1 minuto). Quem junta losangos e raspões sobe de nível um pouco antes. A pista fica mais rápida e as fileiras mais apertadas, sempre com uma faixa livre.</li>
-        <li><strong>Modo calmo:</strong> velocidade menor, no máximo três faixas bloqueadas por fileira, sem funil nem zigue-zague e subidas mais suaves. Já vem ligado se o seu aparelho pede menos movimento.</li>
-        <li><strong>Peso do veículo:</strong> a carroceria tem suspensão de verdade: inclina para fora ao trocar de faixa e nas curvas (mais forte quanto maior a velocidade), agacha com o nitro, afunda o nariz ao soltar o nitro ou bater, sobe e desce com cristas e vales e amortece o pouso das rampas. É só visual: a posição em faixas e a batida continuam as mesmas.</li>
-        <li><strong>Tela cheia e app:</strong> no Android e no computador o botão de tela cheia (ou a tecla F) ocupa a tela toda. No celular deitado o palco já preenche a janela. <strong>No iPhone o Safari não tem tela cheia para páginas:</strong> o jeito é instalar (Compartilhar, depois Adicionar à Tela de Início), e aí o ícone abre o jogo sem a barra de endereço. No Android, menu do navegador e Instalar app. Depois de instalado, o jogo também abre sem internet.</li>
-        <li><strong>Som:</strong> gerado por código. No celular, se não sair som, aperte "Testar som" e confira se o aparelho não está no modo silencioso (no iPhone, o interruptor lateral cala o jogo).</li>
-        <li><strong>Recorde:</strong> fica salvo só neste navegador (o mesmo do Corrida Neon). Nada é enviado a servidor.</li>
-      </ul>
+      <div class="info__groups">
+        <details class="info__group" open>
+          <summary>Regras e obstáculos</summary>
+          <ul class="info__list">
+            <li><strong>Cinco faixas:</strong> toda fileira deixa pelo menos uma saída livre, a no máximo uma faixa da saída anterior.</li>
+            <li><strong>Barreiras e tráfego:</strong> bater encerra a corrida no modo normal. Outros veículos dão seta antes de trocar de faixa (enquanto a seta pisca, trate as duas faixas como ocupadas).</li>
+            <li><strong>Suspensão e pista:</strong> curvas, subidas, descidas e a inclinação do veículo são visuais; a colisão segue sempre as cinco faixas.</li>
+          </ul>
+        </details>
+        <details class="info__group">
+          <summary>Pontos, rampas e nitro</summary>
+          <ul class="info__list">
+            <li><strong>Losango âmbar:</strong> vale 50 pontos, multiplica em sequência (até x5) e enche 40% do nitro.</li>
+            <li><strong>Ultrapassagem e raspão:</strong> passar colado após trocar de faixa vale 30 pontos (até x4) e +10% de nitro; escapar no último instante vale 25 pontos.</li>
+            <li><strong>Rampas e nitro:</strong> rampas amarelas saltam a fileira logo atrás (+60 pontos). O nitro acelera e dobra os pontos de distância por cerca de 3&nbsp;segundos.</li>
+          </ul>
+        </details>
+        <details class="info__group">
+          <summary>Portais, mundos e clima</summary>
+          <ul class="info__list">
+            <li><strong>Três mundos:</strong> a cada três níveis um portal troca veículo e cenário — carro na Cidade (níveis 1 a 3), barco na Baía (4 a 6) e jato no Céu (7 a 9).</li>
+            <li><strong>Dia, noite e chuva:</strong> a luz muda a cada nível, com faróis à noite e pista molhada na chuva (com mais espaço entre fileiras).</li>
+            <li><strong>Checkpoints:</strong> cada portal de nível recarrega 20% de nitro e sobe a velocidade gradualmente.</li>
+          </ul>
+        </details>
+        <details class="info__group">
+          <summary>Acessibilidade, som e app</summary>
+          <ul class="info__list">
+            <li><strong>Modo calmo e Modo treino:</strong> o Modo calmo reduz velocidade e elimina funis; o Modo treino evita o fim da corrida ao bater para praticar sem pressão (sem alterar o recorde).</li>
+            <li><strong>Efeitos reduzidos e som:</strong> desativa tremores, clarões e rastros. O áudio é gerado no navegador (Web Audio) e pode ser silenciado a qualquer momento.</li>
+            <li><strong>Tela cheia e recorde:</strong> use o botão de tela cheia (ou tecla F) no computador e Android, ou instale na tela inicial para jogar sem barra de endereço. O recorde fica salvo só neste navegador.</li>
+          </ul>
+        </details>
+      </div>
     </section>
 
     <footer>
-      <p>Mini game de portfólio (antes chamado Corrida Neon). Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. A ideia de corrida arcade, dia que escurece e chuva vem do gênero das corridas arcade, sem copiar arte nem música de nenhum jogo. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado.</p>
+      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens externas, sem biblioteca e sem direitos de terceiros. Só a fonte Chakra Petch vem do Google Fonts; sem internet, entra a fonte do sistema. O som é gerado por código (Web Audio) e pode ser desligado.</p>
     </footer>
   </div>
 
@@ -167,8 +188,9 @@
         <svg class="gate__arrow" viewBox="0 0 120 40" focusable="false"><path d="M16 30c20-26 68-26 88 0M96 18l10 12-14 4" fill="none" stroke="#ffc933" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <h2 id="gate-t">Vire o celular</h2>
-      <p>A Corrida Futurista se joga deitado: direção à esquerda, nitro à direita. A corrida está pausada.</p>
+      <p id="gate-msg">A Corrida Futurista se joga deitado: direção à esquerda, nitro à direita.</p>
       <button type="button" class="btn" id="btn-gate-retrato">Jogar em pé mesmo assim</button>
+      <a class="gate__back" href="../index.html">&larr; Voltar à vitrine</a>
       <p class="gate__tip">Se a tela não gira, desligue o bloqueio de rotação do aparelho.</p>
     </div>
   </div>
