@@ -1,7 +1,5 @@
 # Foto de Bolso
 
-[Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/foto-de-bolso/)
-
 ![Prévia do site Foto de Bolso](preview.png)
 
 > **Projeto fictício**, feito só para portfólio. O curso, a instrutora "Marina Alves", os depoimentos, os preços e o link de checkout não existem. Fotos do [Unsplash](https://unsplash.com): [celular na rua](https://unsplash.com/photos/LJzZMm7zUYE), [retrato](https://unsplash.com/photos/Imlqq97CvzQ), [Sibel Kusdemir](https://unsplash.com/photos/a-young-woman-with-blonde-hair-smiles-outdoors-nkRvJgdnc5c), [Jimmy Woo](https://unsplash.com/photos/a-charming-street-scene-with-colorful-buildings-and-people-iCrWdQLc0Dk) e [Simone Hutsch](https://unsplash.com/photos/a-very-tall-building-with-a-blue-sky-in-the-background-duxeKbu9FDE).
@@ -32,13 +30,14 @@ Página de venda de um curso online de fotografia com celular: 6 módulos, 2h56 
 
 ## Stack e como abrir
 
-HTML, CSS e JavaScript puros, sem build. Fontes Bricolage Grotesque e Inter via Google Fonts (precisa de internet para carregar).
+HTML, CSS e JavaScript puros, sem build. Fontes Bricolage Grotesque e Inter hospedadas na pasta `fonts/` (licença SIL OFL 1.1; sem requisição externa).
 
 ```
 foto-de-bolso/
 ├── index.html
 ├── style.css
 ├── script.js
+├── fonts/
 ├── img/
 └── preview.png
 ```
@@ -51,4 +50,6 @@ open index.html
 python3 -m http.server 8000
 ```
 
-O botão de compra aponta para `https://exemplo.com.br/checkout`, um endereço de exemplo.
+O botão de compra não sai da página: leva ao aviso "Página de demonstração" ao lado do preço (o curso e o checkout não existem).
+
+**Sem JavaScript:** o conteúdo continua visível (a classe que esconde os blocos para a animação de entrada só é ligada pelo `script.js`).

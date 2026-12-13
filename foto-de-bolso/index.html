@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Foto de Bolso: fotografia com celular do zero</title>
   <meta name="description" content="Curso online para quem quer tirar fotos melhores com o celular. 6 módulos, 2h56 de aulas, sem equipamento extra.">
-  <meta name="theme-color" content="#1F3BFF">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#F6F4EE">
+  <meta property="og:title" content="Foto de Bolso: fotografia com celular do zero">
+  <meta property="og:description" content="Página de venda fictícia de um curso de fotografia com celular. Projeto de portfólio.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F3BFF'/%3E%3Ccircle cx='16' cy='17' r='7' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Crect x='22' y='7' width='4' height='4' fill='%23D9FF3F'/%3E%3C/svg%3E">
+  <noscript><style>.ba__range{display:none}</style></noscript>
 </head>
 <body>
   <div class="progress" id="progress" aria-hidden="true"></div>
@@ -18,8 +22,13 @@
 
   <!-- ===== TOPO ===== -->
   <header class="top">
-    <a class="top__brand" href="#" aria-label="Foto de Bolso, início">Foto de Bolso</a>
-    <a class="top__link" href="#oferta">Quero entrar</a>
+    <a class="top__brand" href="#" translate="no" aria-label="Foto de Bolso, início">Foto de Bolso</a>
+    <nav class="top__nav" aria-label="Seções da página">
+      <a class="top__link top__link--sec" href="#modulos">Módulos</a>
+      <a class="top__link top__link--sec" href="#quiz">Por onde começar</a>
+      <a class="top__link top__link--sec" href="#duvidas">Dúvidas</a>
+      <a class="top__link" href="#oferta">Quero entrar</a>
+    </nav>
   </header>
 
   <section class="hero" aria-labelledby="titulo">
@@ -33,7 +42,7 @@
       <p class="hero__lead">Em menos de 3 horas de aula, você aprende a ver a luz, enquadrar e editar. Sem câmera cara, sem jargão e sem decorar regra.</p>
       <div class="hero__cta">
         <a class="btn" href="#oferta">Quero entrar no curso <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
-        <p class="hero__note">R$&nbsp;247 à vista ou 12x de R$&nbsp;24,90 &middot; 7 dias de garantia</p>
+        <p class="hero__note">R$&nbsp;247 à vista ou 12x de R$&nbsp;24,90 &middot; 7 dias de garantia &middot; preço de exemplo</p>
       </div>
     </div>
 
@@ -56,9 +65,9 @@
   <!-- ===== FAIXA COBALTO ===== -->
   <section class="facts on-blue" aria-label="Resumo do curso">
     <dl class="facts__grid">
-      <div><dt>Aulas</dt><dd>6 módulos</dd></div>
-      <div><dt>Duração</dt><dd>2h56 em vídeo</dd></div>
-      <div><dt>Equipamento</dt><dd>só o seu celular</dd></div>
+      <div><dt>Prática</dt><dd>5 desafios, um por semana</dd></div>
+      <div><dt>Acesso</dt><dd>12 meses, no seu ritmo</dd></div>
+      <div><dt>Garantia</dt><dd>7 dias para desistir</dd></div>
     </dl>
   </section>
 
@@ -103,7 +112,7 @@
     <section class="modules" id="modulos" aria-labelledby="modulos-titulo">
       <div class="wrap">
         <div class="modules__head" data-reveal>
-          <h2 id="modulos-titulo" class="h2">O que você<br>vai aprender</h2>
+          <h2 id="modulos-titulo" class="h2 h2--xl">O que você<br>vai aprender</h2>
           <p class="modules__note">Seis módulos curtos, na ordem em que as fotos melhoram.</p>
         </div>
 
@@ -187,7 +196,7 @@
     <section class="ba-section on-blue" aria-labelledby="ba-titulo">
       <div class="wrap ba-section__grid">
         <div class="ba-section__text" data-reveal>
-          <h2 id="ba-titulo" class="h2">Mesmo lugar,<br>outro olhar</h2>
+          <h2 id="ba-titulo" class="h2 h2--xl">Mesmo lugar,<br>outro olhar</h2>
           <p>Arraste o controle e compare. A cena é a mesma. Mudam a luz, o enquadramento e a edição, as três coisas que o curso ensina nos módulos 2, 3 e 5.</p>
           <ul class="ba-section__list">
             <li><strong>Luz</strong> Mais contraste e cor, sem estourar o céu.</li>
@@ -205,9 +214,9 @@
             <span class="ba__tag ba__tag--l" aria-hidden="true">Antes</span>
             <span class="ba__tag ba__tag--r" aria-hidden="true">Depois</span>
             <span class="ba__line" aria-hidden="true"><span class="ba__knob">&#8596;</span></span>
-            <input class="ba__range" id="ba-range" type="range" min="0" max="100" value="50" step="1" aria-label="Controle de comparação: arraste para revelar a foto antes ou depois">
+            <input class="ba__range" id="ba-range" name="comparacao" type="range" min="0" max="100" value="50" step="1" aria-label="Controle de comparação: arraste para revelar a foto antes ou depois">
           </div>
-          <p class="ba__cap">Exemplo ilustrativo: o “antes” simula uma foto sem cuidado com luz, corte e edição.</p>
+          <p class="ba__cap">Exemplo ilustrativo: a mesma foto, com o “antes” simulado sem cuidado com luz e edição.</p>
         </div>
       </div>
     </section>
@@ -264,7 +273,7 @@
     <section class="offer" id="oferta" aria-labelledby="oferta-titulo">
       <div class="wrap offer__grid">
         <div class="offer__text" data-reveal>
-          <h2 id="oferta-titulo" class="h2">Entre hoje.<br>Fotografe melhor<br>já no fim de semana.</h2>
+          <h2 id="oferta-titulo" class="h2 h2--xl">Entre hoje.<br>Fotografe melhor<br>já no fim de semana.</h2>
           <ul class="offer__list">
             <li><strong>6 módulos em vídeo, 2h56 no total</strong><span>Aulas curtas, de 24 a 35 minutos, na ordem em que as fotos melhoram.</span></li>
             <li><strong>Checklist de bolso em PDF</strong><span>Uma página para levar na rua: luz, corte e ajustes antes de clicar.</span></li>
@@ -278,14 +287,15 @@
           <p class="price__label">Investimento</p>
           <p class="price__big"><mark>R$&nbsp;247</mark></p>
           <p class="price__alt">à vista, ou 12x de R$&nbsp;24,90 no cartão (R$&nbsp;298,80 no total)</p>
-          <a class="btn btn--block" href="https://exemplo.com.br/checkout" target="_blank" rel="noopener">Quero entrar no curso <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
-          <p class="price__fine">Pagamento seguro. Garantia de 7 dias a partir da compra.</p>
+          <a class="btn btn--block" href="#demo" data-demo>Quero entrar no curso <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
+          <p class="price__fine">Garantia de 7 dias a partir da compra.</p>
+          <p class="price__demo" id="demo" tabindex="-1"><strong>Página de demonstração.</strong> O preço e o botão de compra são de exemplo: este curso é um projeto fictício de portfólio e não existe checkout.</p>
         </div>
       </div>
     </section>
 
     <!-- ===== FAQ ===== -->
-    <section class="faq" aria-labelledby="faq-titulo">
+    <section class="faq" id="duvidas" aria-labelledby="faq-titulo">
       <div class="wrap faq__grid">
         <h2 id="faq-titulo" class="h2" data-reveal>Dúvidas<br>comuns</h2>
         <div class="faq__list" data-reveal>

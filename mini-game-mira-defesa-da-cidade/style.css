@@ -1,5 +1,6 @@
 /* Mira: Defesa da Cidade — grafite quente de entardecer, âmbar para o jogador, brasa para ameaça, latão só para bônus */
 :root {
+  color-scheme: dark;
   --bg: #141116;
   --panel: #1f1a21;
   --panel-2: #2a232b;
@@ -55,7 +56,7 @@ h1 { font: 800 clamp(2.2rem, 8vw, 4.2rem)/1 var(--display); letter-spacing: .02e
 .lead { max-width: 38rem; color: var(--muted); font-size: clamp(1.02rem, 2vw, 1.2rem); }
 
 /* ---------- palco ---------- */
-.stage { --u: 16px; --sz: clamp(56px, 18vh, calc(var(--u) * 5)); --esz: calc(var(--u) * 5.2); font-size: var(--u); position: relative; border-radius: var(--r-lg); overflow: hidden; border: 2px solid rgba(255, 179, 71, .55); box-shadow: 0 18px 44px rgba(0, 0, 0, .38); background: #0e0c10; aspect-ratio: 16 / 9; max-height: 76vh; width: 100%; }
+.stage { --u: clamp(16px, 1.45vw, 19px); --sz: clamp(56px, 18vh, calc(var(--u) * 5)); --esz: calc(var(--u) * 5.2); font-size: var(--u); position: relative; border-radius: var(--r-lg); overflow: hidden; border: 2px solid rgba(255, 179, 71, .55); box-shadow: 0 18px 44px rgba(0, 0, 0, .38); background: #0e0c10; aspect-ratio: 16 / 9; max-height: 76vh; width: 100%; }
 .stage, .controls, .btn, .chip, .icon-btn, .gate { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; -webkit-tap-highlight-color: transparent; cursor: crosshair; }
 .stage.is-playing canvas { cursor: none; }
@@ -74,8 +75,9 @@ html.app .stage { --u: clamp(16px, 2.1vmin, 30px); }
 .hud__chip b { font: 800 1em var(--display); font-variant-numeric: tabular-nums; }
 .citybar { width: 100%; max-width: 13em; height: .55em; border-radius: 999px; background: rgba(246, 238, 226, .18); border: 1px solid var(--line); overflow: hidden; }
 .citybar i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 999px; transition: width .2s ease, background-color .2s ease; }
-.citybar.is-low i { background: var(--amber); }
-.citybar.is-crit i { background: var(--ember); }
+.citybar.is-low i { background: var(--ember); }
+.citybar.is-crit i { background: repeating-linear-gradient(135deg, #ff5a3c 0 6px, #7a1d10 6px 12px); }
+.citybar.is-crit { border-color: #ff5a3c; }
 
 /* ---------- botões pequenos no canto ---------- */
 .topbtns { position: absolute; right: max(.6em, var(--safe-r)); top: max(.6em, var(--safe-t)); z-index: 6; display: flex; gap: .4em; }
@@ -113,8 +115,11 @@ html.touch .ctl--reload { display: inline-flex; }
 .stage.has-overlay .controls { visibility: hidden; }
 
 /* ---------- telas sobre o jogo ---------- */
-.overlay { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .85em; padding: 1.25em 1.25em 5em; font-size: 1.0625em; text-align: center; background: rgba(20, 17, 22, .88); overflow-y: auto; }
+.overlay { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .65em; padding: 1.25em 1.25em 5em; font-size: 1.0625em; text-align: center; background: rgba(20, 17, 22, .88); overflow-y: auto; }
 .overlay[hidden] { display: none; }
+/* margens automáticas: centram quando cabe e deixam rolar (sem cortar o topo) quando não cabe */
+.overlay > :first-child { margin-top: auto; }
+.overlay > :last-child { margin-bottom: auto; }
 .stage.has-overlay .hud { visibility: hidden; }
 .overlay h2 { font: 800 clamp(1.4em, 4.6vw, 2.2em)/1.1 var(--display); }
 .overlay p { max-width: 36em; color: var(--muted); }
@@ -125,7 +130,7 @@ html.touch .overlay__keys--touch { display: block; }
 html.touch .overlay__keys--kb { display: none; }
 .overlay__calm { color: var(--brass); font-size: .98em; }
 .overlay__score { color: var(--ink); font-size: 1.25em; }
-.overlay__score strong { font: 800 clamp(2em, 7vw, 3.2em)/1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.overlay__score strong { font: 800 clamp(2em, 6vw, 2.6em)/1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
 .overlay__record { color: var(--ink); font-weight: 600; }
 .overlay__record.is-new { color: var(--brass); }
 #pausa-motivo { color: var(--brass); font-weight: 600; }
@@ -165,7 +170,7 @@ footer { margin-top: 2rem; padding: 1.5rem 0 3rem; border-top: 1px solid var(--l
 footer p { max-width: 46rem; }
 
 /* ---------- aviso "vire o celular" ---------- */
-.gate { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: max(1.5rem, var(--safe-t)) 1.5rem max(1.5rem, var(--safe-b)); text-align: center; background: radial-gradient(120% 80% at 50% 0%, #2a0f4a 0%, #07040f 62%); overflow-y: auto; }
+.gate { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: max(1.5rem, var(--safe-t)) 1.5rem max(1.5rem, var(--safe-b)); text-align: center; background: radial-gradient(120% 80% at 50% 0%, #3b2616 0%, #141116 62%); overflow-y: auto; }
 .gate[hidden] { display: none; }
 .gate:focus { outline: none; }
 .gate__card { display: flex; flex-direction: column; align-items: center; gap: .9rem; max-width: 22rem; }
@@ -177,6 +182,8 @@ footer p { max-width: 46rem; }
 .gate h2 { font: 800 clamp(1.8rem, 8vw, 2.5rem)/1.05 var(--display); text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
 .gate p { color: var(--muted); }
 .gate__tip { font-size: .9rem; }
+.gate__back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; font-weight: 600; color: var(--muted); text-underline-offset: 4px; }
+.gate__back:hover { color: var(--ink); }
 
 /* ---------- modo app: tela cheia de verdade, celular deitado, ou "jogar em pé" ---------- */
 html.app, html.app body { overflow: hidden; overscroll-behavior: none; }
@@ -196,7 +203,10 @@ html.gated, html.gated body { overflow: hidden; }
   .hud { padding: .5em; max-width: calc(100% - 10.2em); }
   .hud__main { padding: .2em .6em .3em; border-radius: var(--r-sm); }
   .hud__chip { font-size: .8em; padding: .05em .55em; }
-  .overlay { gap: .65em; padding: 1.2em 1em 6em; justify-content: flex-start; }
+  .overlay { gap: .65em; padding: max(4.6em, calc(var(--safe-t) + 4.2em)) 1em 10.5em; justify-content: flex-start; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4em; width: 100%; }
+  .stats > div { min-width: 0; padding: .3em .4em; }
+  .chip { font-size: .88em; padding: 0 .8em; }
   .overlay__keys { font-size: .9em; }
 }
 @media (max-height: 53rem) and (min-width: 40.01rem) {
@@ -222,6 +232,30 @@ html.gated, html.gated body { overflow: hidden; }
   .icon-btn { width: 44px; height: 44px; }
   .topbtns { gap: .3em; }
 }
+
+/* texto do placar nunca abaixo de 12px, em nenhum tamanho de tela */
+.hud__main .hud__label { font-size: max(12px, .78em); }
+.hud__chip { font-size: max(12px, .8em); }
+.hud__chip .hud__label { font-size: 1em; }
+.stats dt { font-size: max(12px, .8em); }
+
+.gate, .overlay { overscroll-behavior: contain; }
+main { scroll-margin-top: 1rem; }
+h1, h2, .lead { text-wrap: balance; }
+.info__list li { text-wrap: pretty; }
+
+.overlay__emp { font-size: .98em; }
+.overlay__emp strong, .overlay__tip { color: var(--ink); }
+.overlay__tip { font-size: .98em; max-width: 34em; }
+.overlay__tip:empty { display: none; }
+.info__sub { font: 800 1.15rem/1.2 var(--display); letter-spacing: .02em; margin: 1.5rem 0 .6rem; color: var(--accent); }
+.legend { display: grid; gap: .75rem; max-width: 44rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.legend li { display: flex; gap: .85rem; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: .75rem .9rem; }
+.legend__ico { flex: none; width: 2.6rem; height: 2.6rem; }
+.legend__ico svg { width: 100%; height: 100%; display: block; }
+.legend strong { display: block; color: var(--ink); }
+.legend span:not(.legend__ico) { color: var(--muted); font-size: .98rem; }
+@media (max-height: 30rem) { .overlay__emp, .overlay__tip { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

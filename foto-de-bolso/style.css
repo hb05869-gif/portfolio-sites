@@ -1,3 +1,7 @@
+/* Fontes hospedadas junto do site: nada de requisição ao Google e sem troca de fonte tardia */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-latin.woff2") format("woff2"); font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
 /* Foto de Bolso — página de vendas editorial.
    Quatro cores: off-white, azul-cobalto, preto suave e amarelo-limão (acento único). */
 
@@ -24,7 +28,6 @@ body {
   font-family: var(--sans);
   font-size: 1.0625rem;
   line-height: 1.6;
-  overflow-x: hidden;
 }
 
 img { display: block; max-width: 100%; height: auto; }
@@ -55,12 +58,13 @@ mark { background: none; color: inherit; }
   font-weight: 800;
   font-stretch: 75%;
   font-variation-settings: "wdth" 75;
-  font-size: clamp(2.9rem, 12vw, 7rem);
-  line-height: .9;
+  font-size: clamp(2.3rem, 9.5vw, 4.4rem);
+  line-height: .92;
   letter-spacing: -.008em;
   text-transform: uppercase;
   color: var(--cobalt);
 }
+.h2--xl { font-size: clamp(2.9rem, 12vw, 7rem); line-height: .9; }
 .on-blue .h2 { color: var(--paper); }
 
 /* ---------- Botões ---------- */
@@ -89,6 +93,7 @@ mark { background: none; color: inherit; }
 .top__brand {
   font-family: var(--display); font-weight: 800; font-stretch: 75%;
   text-transform: uppercase; text-decoration: none; font-size: 1.25rem; letter-spacing: -.01em;
+  display: inline-flex; align-items: center; min-height: 2.75rem;
 }
 .top__link {
   display: inline-flex; align-items: center; min-height: 3rem; padding-inline: .25rem;
@@ -149,7 +154,7 @@ mark { background: none; color: inherit; }
 .shot img { width: 100%; height: 100%; object-fit: cover; }
 .shot figcaption {
   position: absolute; left: .5rem; bottom: .3rem;
-  font-size: .625rem; font-weight: 600; letter-spacing: .12em; color: var(--ink);
+  font-size: .75rem; font-weight: 600; letter-spacing: .1em; color: var(--ink);
 }
 .shot--a { width: 60%; left: 1%; top: 4%; transform: rotate(-3deg); z-index: 2; }
 .shot--a img { aspect-ratio: 3 / 4; }
@@ -197,7 +202,7 @@ mark { background: none; color: inherit; }
 .mod-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
 .mod {
   display: grid;
-  grid-template-columns: 3.6rem 1fr auto;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto;
   grid-template-areas:
     "num title time"
     "num sum   sum";
@@ -217,13 +222,14 @@ mark { background: none; color: inherit; }
   font-family: var(--display); font-weight: 800; font-stretch: 85%;
   font-size: clamp(1.4rem, 5.6vw, 2rem); line-height: 1.05; letter-spacing: -.01em;
 }
+.mod__title, .mod__sum { min-width: 0; overflow-wrap: anywhere; }
 .mod__sum { grid-area: sum; color: var(--ink-soft); font-size: 1.0625rem; }
 .mod__time {
   grid-area: time; align-self: start;
   font-size: .875rem; font-weight: 600; white-space: nowrap;
   padding: .2rem .55rem; border: 1.5px solid var(--ink); border-radius: 999px;
 }
-.mod:hover { background: var(--lime); }
+
 
 /* ---------- Antes e depois ---------- */
 .ba-section { padding: 5rem 0 5.5rem; }
@@ -253,9 +259,8 @@ mark { background: none; color: inherit; }
   clip-path: inset(0 calc(100% - (var(--knob) / 2 + (100% - var(--knob)) * var(--p) / 100)) 0 0);
 }
 .ba__img--before {
-  filter: saturate(.45) contrast(.7) brightness(.72) blur(.7px);
-  transform: rotate(-5deg) scale(1.2);
-  object-position: 78% 85%;
+  /* mesma foto, mesmo corte: só a luz e a edição mudam */
+  filter: saturate(.4) contrast(.66) brightness(.7) sepia(.18) blur(.8px);
 }
 
 .ba__line {
@@ -367,7 +372,7 @@ mark { background: none; color: inherit; }
 }
 .review blockquote {
   margin: 0; font-family: var(--display); font-weight: 700; font-stretch: 90%;
-  font-size: clamp(1.4rem, 5.2vw, 1.9rem); line-height: 1.22;
+  font-size: clamp(1.4rem, 5.2vw, 1.9rem); line-height: 1.3;
 }
 .review figcaption { font-size: .9375rem; font-weight: 600; }
 
@@ -403,6 +408,7 @@ mark { background: none; color: inherit; }
 .price__alt { font-size: 1.0625rem; margin-bottom: .75rem; }
 .price .btn { border-color: var(--lime); }
 .price__fine { font-size: .875rem; }
+.price__demo { font-size: .875rem; font-weight: 600; margin-top: .5rem; padding-top: .5rem; border-top: 1px solid currentColor; }
 
 .offer .h2 { font-size: clamp(2.6rem, 9vw, 5.2rem); }
 
@@ -510,7 +516,7 @@ mark { background: none; color: inherit; }
     grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center;
     padding-block: 3.5rem 2.5rem;
   }
-  .hero__title { font-size: min(21.5vw, 21rem); }
+  .hero__title { font-size: min(21.5vw, 21rem, 25svh); margin-top: .75rem; }
   .hero__cta { grid-auto-flow: column; justify-content: start; align-items: center; gap: 1.75rem; }
   .hero__cta .btn { width: auto; }
   .contact { margin: 0; }
@@ -569,3 +575,17 @@ mark { background: none; color: inherit; }
   .js [data-reveal] { opacity: 1; transform: none; transition: none; }
   .btn, .btn__arrow, .mod, .sticky-cta, .q input::after { transition: none; }
 }
+
+/* ---------- ajustes da revisão (lote 3) ---------- */
+h1, h2, h3, .statement__text { text-wrap: balance; }
+.mod__sum, .statement__body, .hero__lead { text-wrap: pretty; }
+.btn, .q label, summary, .top__link, .top__brand { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+.top__nav { display: flex; align-items: center; gap: .25rem; }
+.top__link--sec { display: none; }
+.price__demo strong { text-transform: uppercase; letter-spacing: .04em; }
+.price__demo:focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+.price__demo.is-flash { background: var(--lime); color: var(--ink); padding: .6rem .75rem; }
+.quiz__result .btn { margin-top: .25rem; }
+@media (min-width: 48rem) { .top__link--sec { display: inline-flex; margin-right: 1.25rem; } }
+@media print { [data-reveal] { opacity: 1 !important; transform: none !important; } .sticky-cta, .progress { display: none !important; } }

@@ -39,6 +39,8 @@
   var startWave = waveMatch ? clamp(parseInt(waveMatch[1], 10), 1, 60) : 1;
   var godMode = /[?&]god=1/.test(qs);
   var manualClock = /[?&]manual=1/.test(qs);
+  // com qualquer gancho de teste ligado, o recorde não é gravado (não vira recorde falso)
+  var testHook = godMode || manualClock || startWave > 1;
 
   var K_BEST = 'mira-defesa:recorde';
   var K_CALM = 'mira-defesa:calmo';
@@ -49,7 +51,7 @@
   var canvas = $('tela');
   var ctx = canvas.getContext('2d');
   var stage = $('palco');
-  var elScore = $('pontos'), elBest = $('recorde'), elWave = $('onda'), elCity = $('cidade'), elCityBar = $('cidade-barra');
+  var elScore = $('pontos'), elBest = $('recorde'), elWave = $('onda'), elCity = $('cidade'), elCityBar = $('cidade-barra'), elAmmo = $('municao');
   var elCityWrap = document.querySelector('.citybar');
   var elCombo = $('combo'), elEmp = $('emp');
   var ovStart = $('ov-inicio'), ovPause = $('ov-pausa'), ovOver = $('ov-fim');
@@ -509,10 +511,19 @@
     state = 'over';
     var isNew = score > best && score > 0;
     var prev = best;
-    if (score > best) { best = score; store(K_BEST, String(best)); }
+    if (score > best) { best = score; if (!testHook) { store(K_BEST, String(best)); } }
     $('fim-pontos').textContent = fmt(score);
     var rec = $('fim-recorde');
-    rec.textContent = isNew ? 'Novo recorde! Antes: ' + fmt(prev) + '.' : 'Recorde: ' + fmt(best) + '.';
+    rec.textContent = isNew ? (prev > 0 ? 'Novo recorde! Antes: ' + fmt(prev) + '.' : 'Primeiro recorde guardado.') : (best > 0 ? 'Recorde: ' + fmt(best) + '.' : 'Ainda sem recorde: marque pontos para guardar o primeiro.');
+    var dica = $('fim-dica');
+    if (dica) {
+      var acc = shots ? hits / shots : 0;
+      dica.textContent = shots < 6 ? 'Poucos tiros nesta defesa. Mire no drone e toque ou clique: cada acerto enche o EMP.'
+        : acc < 0.5 ? 'Menos da metade dos tiros acertou, e cada erro zera o combo. Espere o drone entrar na mira antes de atirar.'
+        : bossesKilled === 0 && wave >= 5 ? 'O chefão pede tiro nos pontos fracos que brilham: eles levam 5 vezes mais dano. Guarde o EMP para ele.'
+        : bestCombo >= 8 ? 'Combo máximo atingido (x8). Para ir além, guarde o EMP para a onda em que a tela encher.'
+        : 'Seu melhor combo foi ' + bestCombo + '. A cada 4 acertos seguidos o multiplicador sobe, até x8.';
+    }
     rec.classList.toggle('is-new', isNew);
     $('fim-precisao').textContent = shots ? Math.round(hits / shots * 100) + '%' : '—';
     $('fim-onda').textContent = String(wave);
@@ -544,6 +555,7 @@
   function startReload(manual) {
     if (reloadT > 0 || ammo >= AMMO_MAX) return;
     reloadTotal = manual ? RELOAD_MANUAL : RELOAD_AUTO; reloadT = reloadTotal;
+    updateHud(false);
     sfx('reload');
   }
 
@@ -573,7 +585,7 @@
     if (tGame - lastShot < 0.07) return;
     lastShot = tGame;
     ammo--; shots++; waveShots++;
-    var tol = how === 'touch' ? 14 : (how === 'key' ? 6 : 5);
+    var tol = how === 'touch' ? 18 : (how === 'key' ? 6 : 5);
     var res = pickTarget(x, y, tol);
     sfx('shot');
     // linha de disparo saindo de baixo
@@ -696,7 +708,7 @@
     cityFlash = 1; shake(0.35); sfx('city');
     boom(x, LINE, COLORS.signal, 26, true);
     if (dmg > 0) { floatText(x, LINE - 30, '-' + dmg + '% cidade', COLORS.signal, 17); }
-    if (tGame - lastCityNote > 1.5) { lastCityNote = tGame; announce(label + ' passou. Cidade em ' + Math.round(cityHP) + ' por cento.'); }
+    if (tGame - lastCityNote > 6) { lastCityNote = tGame; announce(label + ' passou. Cidade em ' + Math.round(cityHP) + ' por cento.'); }
     if (cityHP <= 0 && state === 'running') { gameOver(); }
   }
 
@@ -731,6 +743,7 @@
     if (reloadT > 0) {
       reloadT -= dt;
       if (reloadT <= 0) { reloadT = 0; ammo = AMMO_MAX; sfx('empready'); }
+      updateHud(false);
     }
 
     // ondas
@@ -849,6 +862,7 @@
     setText(elScore, 's', fmt(score || 0));
     setText(elBest, 'b', fmt(Math.max(best, 0)));
     setText(elWave, 'w', String(wave || 1));
+    if (elAmmo) { setText(elAmmo, 'a', reloadT > 0 ? 'recarga' : String(ammo === undefined ? AMMO_MAX : ammo)); }
     var c = Math.round(cityHP === undefined ? CITY_MAX : cityHP);
     setText(elCity, 'c', String(c));
     if (hudCache.cbar !== c) {

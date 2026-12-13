@@ -52,3 +52,13 @@ HTML5, CSS3, JavaScript puro, Canvas 2D, Web Audio. **Nenhuma skill carregada** 
 ## Testado e não verificado
 
 Veja o `RELATORIO.md` (em `relatorio/`). Não verificados: aparelho real, Safari, Firefox, leitor de tela, tela cheia de verdade (o Chrome headless não entra em tela cheia) e o som real.
+
+
+## Ajustes do lote 3 (12/12/2026)
+
+- Aviso "Vire o celular" na paleta grafite/âmbar e com saída "Voltar à vitrine".
+- Topo das telas reservado para os botões de som e tela cheia (o título não fica mais coberto).
+- Legenda ilustrada dos 4 drones, EMP explicado na tela inicial e dica baseada no seu desempenho no fim do jogo.
+- Barra da cidade com estado crítico listrado (não depende só de cor); texto do placar a partir de 12 px.
+- Rótulo curto no canvas com os controles em descrição separada; anúncios de leitor de tela menos frequentes.
+- Ganchos de teste (`?wave=`, `?god=1`, `?manual=1`) não gravam mais recorde.

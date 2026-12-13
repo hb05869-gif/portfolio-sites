@@ -23,7 +23,7 @@
       <h2 class="sr">Jogo</h2>
 
       <div class="stage" id="palco">
-        <canvas id="tela" role="img" aria-label="Área do jogo Mira: Defesa da Cidade: a silhueta de uma cidade ao entardecer e drones de metal descendo do céu. Clique ou toque num drone para atirar. Com o teclado, as setas ou W A S D movem a mira, Z ou Enter atiram, Espaço dispara o EMP, R recarrega, P pausa e F liga a tela cheia."></canvas>
+        <canvas id="tela" role="img" aria-label="Área do jogo Mira: Defesa da Cidade. Jogo de mira visual: drones descem sobre a silhueta de uma cidade ao entardecer." aria-describedby="controles-ajuda"></canvas>
 
         <div class="hud" role="group" aria-label="Placar">
           <div class="hud__main">
@@ -34,6 +34,7 @@
           <div class="hud__chips">
             <span class="hud__chip"><span class="hud__label">Onda</span> <b id="onda">1</b></span>
             <span class="hud__chip"><span class="hud__label">Cidade</span> <b id="cidade">100</b>%</span>
+            <span class="hud__chip"><span class="hud__label">Munição</span> <b id="municao">12</b></span>
             <span class="hud__chip hud__chip--rec"><span class="hud__label">Recorde</span> <b id="recorde">0</b></span>
           </div>
           <div class="citybar" aria-hidden="true"><i id="cidade-barra"></i></div>
@@ -62,6 +63,7 @@
             </span>
           </button>
         </div>
+        <p class="sr" id="controles-ajuda">Controles: clique ou toque num drone para atirar. Com o teclado, as setas ou W A S D movem a mira, Z ou Enter atiram, Espaço dispara o EMP, R recarrega, P pausa e F liga a tela cheia.</p>
         <p class="sr" id="emp-ajuda">O EMP carrega a cada acerto e destrói todos os drones da tela quando chega a 100%. Pelo teclado: Espaço ou E.</p>
 
         <section class="overlay" id="ov-inicio" aria-labelledby="ov-inicio-t">
@@ -69,6 +71,7 @@
           <p class="overlay__lead">Drones de metal descem do céu. Mire e atire antes que cruzem a linha de defesa. Acerto seguido multiplica os pontos; errar quebra o combo.</p>
           <p class="overlay__keys overlay__keys--kb">Mouse: clique para atirar. Teclado: <kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> movem a mira, <kbd>Z</kbd> atira, <kbd>Espaço</kbd> EMP, <kbd>R</kbd> recarrega, <kbd>P</kbd> pausa, <kbd>F</kbd> tela cheia.</p>
           <p class="overlay__keys overlay__keys--touch">No toque: toque direto no drone para atirar. Botão de recarga à esquerda, EMP à direita quando a barra enche.</p>
+          <p class="overlay__emp"><strong>EMP:</strong> o círculo no canto enche a cada acerto. Cheio, toque nele (ou Espaço) para destruir todos os drones da tela.</p>
           <p class="overlay__record" id="inicio-recorde" hidden></p>
           <p class="overlay__calm" id="aviso-reduzir" hidden>Seu aparelho pede menos movimento. Ativei o Modo calmo e desliguei tremores e clarões.</p>
           <button type="button" class="btn btn--main" id="btn-iniciar">Começar defesa</button>
@@ -88,6 +91,7 @@
           <h2 id="ov-fim-t">A cidade caiu</h2>
           <p class="overlay__score">Você fez <strong id="fim-pontos">0</strong> pontos</p>
           <p class="overlay__record" id="fim-recorde"></p>
+          <p class="overlay__tip" id="fim-dica"></p>
           <dl class="stats" id="fim-stats">
             <div><dt>Precisão</dt><dd id="fim-precisao">0%</dd></div>
             <div><dt>Onda</dt><dd id="fim-onda">1</dd></div>
@@ -111,15 +115,25 @@
 
     <section class="info" aria-labelledby="info-t">
       <h2 id="info-t">Como funciona</h2>
+
+      <h3 class="info__sub">Os drones</h3>
+      <ul class="legend">
+        <li><span class="legend__ico"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="10" fill="#8a919b" stroke="#c9bcab" stroke-width="2"/><circle cx="20" cy="20" r="3.5" fill="#ff7a45"/><path d="M6 10l8 4M34 10l-8 4M6 30l8-4M34 30l-8-4" stroke="#c9bcab" stroke-width="2.5" stroke-linecap="round"/></svg></span><div><strong>Comum</strong><span>Desce em linha reta. Tira 10% da cidade se cruzar a linha de defesa.</span></div></li>
+        <li><span class="legend__ico"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 6l11 26-11-6-11 6z" fill="#8a919b" stroke="#c9bcab" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="22" r="2.6" fill="#ff7a45"/></svg></span><div><strong>Rápido</strong><span>Pequeno, em seta, zigue-zague. Vale mais pontos e tira 8%. Da onda 2 em diante.</span></div></li>
+        <li><span class="legend__ico"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 4l14 8v16l-14 8-14-8V12z" fill="#4a4f58" stroke="#c9bcab" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="20" r="4" fill="#ff7a45"/></svg></span><div><strong>Blindado</strong><span>Hexágono cinza-chumbo: aguenta 3 tiros e tira 20%. Da onda 3 em diante.</span></div></li>
+        <li><span class="legend__ico"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="10" fill="#e8b64a" stroke="#ffe9a8" stroke-width="2"/><circle cx="20" cy="20" r="3.5" fill="#2a2100"/><path d="M6 10l8 4M34 10l-8 4M6 30l8-4M34 30l-8-4" stroke="#e8b64a" stroke-width="2.5" stroke-linecap="round"/></svg></span><div><strong>Dourado</strong><span>Latão, cruza a tela sem atacar. Vale 500 pontos, enche 25% do EMP e conserta a cidade. Uma vez por onda, da 2 em diante.</span></div></li>
+      </ul>
+
+      <h3 class="info__sub">Seu arsenal</h3>
       <ul class="info__list">
-        <li><strong>Mirar e atirar:</strong> a mira segue o mouse ou o dedo. Clique ou toque no drone. O tiro é instantâneo, sem gatilho preso.</li>
-        <li><strong>Drone comum (cinza-aço, luz laranja):</strong> desce em linha reta e tira 10% da cidade se cruzar a linha de defesa.</li>
-        <li><strong>Drone rápido (pequeno, em forma de seta):</strong> zigue-zague veloz, vale mais pontos e tira 8%. A partir da onda 2.</li>
-        <li><strong>Drone blindado (hexágono cinza-chumbo):</strong> aguenta 3 tiros, o escudo racha a cada acerto e tira 20%. A partir da onda 3.</li>
-        <li><strong>Drone dourado (latão):</strong> cruza a tela sem atacar. Vale 500 pontos, enche o EMP em 25% e conserta um pouco da cidade. Aparece uma vez por onda, a partir da 2.</li>
-        <li><strong>Combo de precisão:</strong> a cada 4 acertos seguidos o multiplicador sobe (até x8). Errar um tiro zera o combo. No fim você vê sua precisão.</li>
-        <li><strong>Munição:</strong> 12 tiros. Quando acaba, a recarga é automática (cerca de 1 segundo). Dá para recarregar antes com R ou o botão. Durante a recarga o tiro não sai, mas também não conta como erro.</li>
+        <li><strong>Mirar e atirar:</strong> a mira segue o mouse ou o dedo. Clique ou toque no drone: o tiro é instantâneo.</li>
+        <li><strong>Munição:</strong> 12 tiros. Quando acaba, a recarga é automática (cerca de 1 segundo); dá para recarregar antes com R ou o botão. Durante a recarga o tiro não sai, mas também não conta como erro.</li>
         <li><strong>EMP:</strong> a barra enche com acertos. Cheia, um toque no botão (ou Espaço) destrói todos os drones comuns da tela e tira 25% da vida do chefão.</li>
+        <li><strong>Combo de precisão:</strong> a cada 4 acertos seguidos o multiplicador sobe (até x8). Errar um tiro zera o combo.</li>
+      </ul>
+
+      <h3 class="info__sub">Chefão e dificuldade</h3>
+      <ul class="info__list">
         <li><strong>Chefão a cada 5 ondas:</strong> uma nave grande com barra de vida. Os pontos fracos brilhantes levam 5 vezes mais dano que o casco. Ele solta drones e desce devagar; se chegar à linha, a cidade perde 40%. Ao derrotá-lo, a cidade se conserta um pouco.</li>
         <li><strong>Dificuldade:</strong> a cada onda os drones ficam um pouco mais rápidos e mais numerosos, com limite para não ficar impossível.</li>
         <li><strong>Modo calmo:</strong> drones 25% mais lentos e menos drones por onda. Já vem ligado se o seu aparelho pede menos movimento.</li>
@@ -128,7 +142,7 @@
     </section>
 
     <footer>
-      <p>Mini game de portfólio. Tudo é desenhado por código no canvas: sem imagens, sem biblioteca e sem direitos de terceiros. Sem fontes externas: o texto usa fontes que já vêm no aparelho. O som é gerado por código (Web Audio) e pode ser desligado. Sem violência contra pessoas: só máquinas que explodem em faíscas.</p>
+      <p>Mini game de portfólio, desenhado por código no canvas: sem imagens, sem biblioteca e sem fontes externas. O som é gerado por código e pode ser desligado. Só máquinas explodem: não há violência contra pessoas.</p>
     </footer>
   </div>
 
@@ -149,6 +163,7 @@
       <p>O Mira se joga deitado: mais céu para mirar, botões de recarga e EMP nos cantos. O jogo está pausado.</p>
       <button type="button" class="btn" id="btn-gate-retrato">Jogar em pé mesmo assim</button>
       <p class="gate__tip">Se a tela não gira, desligue o bloqueio de rotação do aparelho.</p>
+      <a class="gate__back" href="../index.html">&larr; Voltar à vitrine</a>
     </div>
   </div>
 
