@@ -43,9 +43,9 @@
         <!-- ---- o timer ---- -->
         <section class="timer" id="timer" aria-label="Timer Pomodoro">
           <div class="modes" role="group" aria-label="Modo do timer">
-            <button type="button" class="mode" data-mode="focus" aria-pressed="true"><span class="mode__name">Foco</span><span class="mode__min" id="min-focus">25 min</span></button>
-            <button type="button" class="mode" data-mode="short" aria-pressed="false"><span class="mode__name">Pausa curta</span><span class="mode__min" id="min-short">5 min</span></button>
-            <button type="button" class="mode" data-mode="long" aria-pressed="false"><span class="mode__name">Pausa longa</span><span class="mode__min" id="min-long">15 min</span></button>
+            <button type="button" class="mode" data-mode="focus" aria-pressed="true"><span class="mode__name">Foco</span><span class="mode__min" id="min-focus">25&nbsp;min</span></button>
+            <button type="button" class="mode" data-mode="short" aria-pressed="false"><span class="mode__name">Pausa curta</span><span class="mode__min" id="min-short">5&nbsp;min</span></button>
+            <button type="button" class="mode" data-mode="long" aria-pressed="false"><span class="mode__name">Pausa longa</span><span class="mode__min" id="min-long">15&nbsp;min</span></button>
           </div>
 
           <div class="dial">
@@ -58,7 +58,7 @@
               <p class="dial__mode" id="dial-mode">Foco</p>
               <div class="time" id="time" role="timer" aria-label="Tempo restante">
                 <span class="time__vis" id="time-vis" aria-hidden="true">25:00</span>
-                <span class="sr" id="time-sr" aria-live="polite">25 minutos</span>
+                <span class="sr" id="time-sr">25 minutos</span>
               </div>
               <p class="dial__next" id="dial-next">Depois, pausa curta</p>
             </div>
@@ -67,33 +67,35 @@
           <div class="controls">
             <button class="btn btn--main" id="btn-start" type="button">Iniciar</button>
             <button class="btn btn--ghost" id="btn-reset" type="button">Reiniciar</button>
+            <button class="btn btn--ghost" id="btn-skip" type="button">Pular</button>
             <button class="btn btn--ghost btn--sound" id="btn-sound" type="button" aria-pressed="true">Som ligado</button>
           </div>
+          <p class="shortcuts-hint">Atalhos: <kbd>Espaço</kbd> inicia ou pausa · <kbd>R</kbd> reinicia</p>
 
-          <div class="notice" id="notice" role="status" aria-live="polite" aria-atomic="false" hidden>
+          <div class="notice" id="notice" hidden>
             <p class="notice__text" id="notice-text"></p>
             <div class="notice__actions" id="notice-actions"></div>
           </div>
-          <p class="sr" id="live" role="status" aria-live="polite"></p>
+          <p class="sr" id="live" role="status" aria-live="polite" aria-atomic="true"></p>
 
           <details class="settings">
             <summary>Ajustar tempos</summary>
             <div class="settings__grid">
               <div class="set">
                 <label for="set-focus">Foco (min)</label>
-                <input id="set-focus" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
+                <input id="set-focus" name="focus" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
               </div>
               <div class="set">
                 <label for="set-short">Pausa curta (min)</label>
-                <input id="set-short" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
+                <input id="set-short" name="short" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
               </div>
               <div class="set">
                 <label for="set-long">Pausa longa (min)</label>
-                <input id="set-long" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
+                <input id="set-long" name="long" type="text" inputmode="numeric" autocomplete="off" aria-describedby="set-err">
               </div>
             </div>
             <p class="err" id="set-err" role="alert"></p>
-            <label class="check"><input type="checkbox" id="set-auto"> <span>Começar o próximo modo sozinho</span></label>
+            <label class="check"><input type="checkbox" id="set-auto" name="auto"> <span>Começar o próximo modo sozinho</span></label>
             <p class="settings__hint">As pausas e o foco só mudam de tempo quando o timer não está rodando. A pausa longa vem depois de cada 4 ciclos de foco do dia.</p>
           </details>
         </section>
@@ -113,10 +115,14 @@
             <h2 id="tarefas-titulo" class="h3">Tarefas</h2>
             <form class="tasks__form" id="task-form" novalidate>
               <label class="sr" for="task-input">Nova tarefa</label>
-              <input id="task-input" type="text" maxlength="80" autocomplete="off" placeholder="O que você vai focar?">
+              <input id="task-input" name="task" type="text" maxlength="80" autocomplete="off" placeholder="O que você vai focar?">
               <button class="btn btn--small" type="submit">Adicionar</button>
             </form>
             <p class="err" id="task-err" role="alert"></p>
+            <div class="task-undo" id="task-undo" hidden>
+              <span id="task-undo-text">Tarefa removida.</span>
+              <button class="btn btn--small btn--ghost" id="btn-task-undo" type="button">Desfazer</button>
+            </div>
             <ul class="tasks__list" id="task-list"></ul>
             <p class="tasks__empty" id="task-empty">Nenhuma tarefa ainda. Escreva o que vai focar e escolha “Focar nesta”: ao fim do ciclo, o timer pergunta se ela foi concluída.</p>
           </section>
@@ -221,8 +227,8 @@
     <p>Método Pomodoro criado por Francesco Cirillo. Fontes via Google Fonts: Newsreader e Hanken Grotesk.</p>
   </footer>
 
-  <!-- pílula do tempo: aparece no celular quando o timer sai da tela (só visual) -->
-  <div class="peek is-hidden" id="peek" aria-hidden="true"><span id="peek-mode">Foco</span><strong id="peek-time">25:00</strong></div>
+  <!-- pílula do tempo: aparece no celular quando o timer sai da tela -->
+  <button type="button" class="peek is-hidden" id="peek" hidden aria-label="Voltar ao timer"><span id="peek-mode">Foco</span><strong id="peek-time">25:00</strong></button>
 
   <script src="script.js" defer></script>
 </body>

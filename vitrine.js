@@ -41,17 +41,23 @@
     var it = items[sel], label = (sel + 1) + ' de ' + items.length + ': ' + it.name;
     range.value = String(sel + 1);
     range.setAttribute('aria-valuetext', 'Passo ' + label);
-    out.setAttribute('aria-live', quiet ? 'off' : 'polite');
     out.textContent = label; txt.textContent = it.text;
     openA.href = it.href; openA.textContent = 'Abrir ' + it.name;
     render();
   }
-  range.addEventListener('input', function () { select(Number(range.value) - 1); });
-  select(items.length - 1, true);
+  range.addEventListener('input', function () { select(Number(range.value) - 1); writeStep(); });
+  // o passo vai para o endereço (?passo=N#tempo), para poder ser compartilhado
+  function writeStep() {
+    if (!(window.history && history.replaceState)) { return; }
+    try { history.replaceState(null, '', '?passo=' + (sel + 1) + '#tempo'); } catch (e) { /* arquivo local: sem endereço */ }
+  }
+  var fromUrl = /[?&]passo=(\d+)/.exec(window.location.search), wanted = fromUrl ? Number(fromUrl[1]) : 0;
+  var hasWanted = wanted >= 1 && wanted <= items.length;
+  select(hasWanted ? wanted - 1 : items.length - 1, true);
 
   // quando a sala aparece, a linha do tempo "viaja" do primeiro ao último projeto uma vez
   var tl = doc.getElementById('tl');
-  if (tl && 'IntersectionObserver' in window && !reduced) {
+  if (tl && 'IntersectionObserver' in window && !reduced && !hasWanted) {
     var played = false, tIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting || played) { return; }

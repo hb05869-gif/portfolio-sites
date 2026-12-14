@@ -1,7 +1,5 @@
 # Pomo: timer Pomodoro de foco
 
-[Ver ao vivo](https://hb05869-gif.github.io/portfolio-sites/pomodoro-foco/)
-
 ![Prévia do site Pomo](preview.png)
 
 > **Sobre o `preview.png`:** mostra o app **depois de um uso simulado** (3 ciclos, tarefas e histórico criados por um script de teste, com relógio falso). Não são dados reais de ninguém. Ao abrir o site pela primeira vez, tudo começa zerado.

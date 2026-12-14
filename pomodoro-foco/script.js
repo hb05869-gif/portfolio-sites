@@ -19,11 +19,12 @@
   var els = {
     arc: $('arc'), ticks: $('ticks'), dial: document.querySelector('.dial'),
     vis: $('time-vis'), sr: $('time-sr'), live: $('live'), dialMode: $('dial-mode'), dialNext: $('dial-next'),
-    start: $('btn-start'), reset: $('btn-reset'), sound: $('btn-sound'),
+    start: $('btn-start'), reset: $('btn-reset'), skip: $('btn-skip'), sound: $('btn-sound'),
     notice: $('notice'), noticeText: $('notice-text'), noticeActions: $('notice-actions'),
     setFocus: $('set-focus'), setShort: $('set-short'), setLong: $('set-long'), setAuto: $('set-auto'), setErr: $('set-err'),
     stCycles: $('st-cycles'), stMinutes: $('st-minutes'), stHint: $('st-hint'),
     taskForm: $('task-form'), taskInput: $('task-input'), taskErr: $('task-err'), taskList: $('task-list'), taskEmpty: $('task-empty'),
+    taskUndo: $('task-undo'), taskUndoText: $('task-undo-text'), btnTaskUndo: $('btn-task-undo'),
     histList: $('hist-list'), histEmpty: $('hist-empty'), pastList: $('past-list'), pastEmpty: $('past-empty'), clearHist: $('btn-clear-history'),
     timerBox: $('timer'), peek: $('peek'), peekMode: $('peek-mode'), peekTime: $('peek-time')
   };
@@ -142,12 +143,15 @@
     Array.prototype.forEach.call(document.querySelectorAll('.mode'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === st.mode ? 'true' : 'false'); });
     els.start.textContent = st.running ? 'Pausar' : (rem < st.total && rem > 0 ? 'Continuar' : 'Iniciar');
     els.peekMode.textContent = NAMES[st.mode]; els.peekTime.textContent = text;
+    els.peek.setAttribute('aria-label', 'Voltar ao timer: ' + NAMES[st.mode] + ', ' + text);
     document.title = st.running ? text + ' ' + NAMES[st.mode] + ' | Pomo' : BASE_TITLE;
     if (st.running) announceMinutes(rem, false);
     peekToggle();
   }
 
   /* =============== aviso e tarefas =============== */
+  var removedTask = null;
+  function clearTaskUndo() { removedTask = null; els.taskUndo.hidden = true; }
   function notify(msg, actions) {
     els.noticeText.textContent = msg; els.noticeActions.textContent = '';
     (actions || []).forEach(function (a) {
@@ -161,11 +165,13 @@
 
   function renderTasks() {
     els.taskList.textContent = '';
-    data.tasks.forEach(function (t) {
+    data.tasks.forEach(function (t, idx) {
       var li = document.createElement('li'); li.className = 'task' + (t.done ? ' is-done' : '') + (data.active === t.id && !t.done ? ' is-active' : '');
-      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = t.done; cb.id = 'task-' + t.id; cb.setAttribute('aria-label', 'Tarefa feita: ' + t.text);
-      cb.addEventListener('change', function () { t.done = cb.checked; if (t.done && data.active === t.id) data.active = null; save(); renderTasks(); say(t.done ? 'Tarefa marcada como feita.' : 'Tarefa reaberta.'); });
+      var lab = document.createElement('label'); lab.className = 'task__label';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = t.done; cb.id = 'task-' + t.id; cb.name = 'task-done-' + t.id;
+      cb.addEventListener('change', function () { clearTaskUndo(); t.done = cb.checked; if (t.done && data.active === t.id) data.active = null; save(); renderTasks(); say(t.done ? 'Tarefa marcada como feita.' : 'Tarefa reaberta.'); });
       var tx = document.createElement('span'); tx.className = 'task__text'; tx.textContent = t.text;
+      lab.append(cb, tx);
       var meta = document.createElement('div'); meta.className = 'task__meta';
       var cyc = document.createElement('span'); cyc.textContent = t.cycles === 1 ? '1 ciclo' : t.cycles + ' ciclos'; meta.appendChild(cyc);
       if (!t.done) {
@@ -175,9 +181,19 @@
         meta.appendChild(fb);
       }
       var del = document.createElement('button'); del.type = 'button'; del.className = 'task__btn task__btn--del'; del.textContent = 'Remover'; del.setAttribute('aria-label', 'Remover tarefa: ' + t.text);
-      del.addEventListener('click', function () { data.tasks = data.tasks.filter(function (x) { return x.id !== t.id; }); if (data.active === t.id) data.active = null; save(); renderTasks(); say('Tarefa removida.'); });
+      del.addEventListener('click', function () {
+        var wasActive = data.active === t.id;
+        removedTask = { task: t, index: idx, wasActive: wasActive };
+        data.tasks = data.tasks.filter(function (x) { return x.id !== t.id; });
+        if (wasActive) data.active = null;
+        save(); renderTasks();
+        els.taskUndoText.textContent = 'Tarefa removida: “' + t.text + '”.';
+        els.taskUndo.hidden = false;
+        els.btnTaskUndo.focus();
+        say('Tarefa removida. Você pode desfazer.');
+      });
       meta.appendChild(del);
-      li.append(cb, tx, meta); els.taskList.appendChild(li);
+      li.append(lab, meta); els.taskList.appendChild(li);
     });
     els.taskEmpty.hidden = data.tasks.length > 0;
   }
@@ -226,13 +242,13 @@
     if (!keepNotice) clearNotice();
     render(); renderDay(); save();
   }
-  function start() {
+  function start(silent) {
     unlockAudio();
     if (st.running) return;
     if (st.remaining <= 0) st.remaining = st.total;
     st.endAt = clock.now() + st.remaining; st.running = true; els.dial.classList.remove('is-done');
-    startTicker(); lastAnnounceMin = Math.ceil(st.remaining / 60000); render(); save(); // o aviso de início já vem do say() abaixo
-    say(NAMES[st.mode] + ' iniciado. ' + Math.round(st.remaining / 60000 * 10) / 10 + ' minutos.');
+    startTicker(); lastAnnounceMin = Math.ceil(st.remaining / 60000); render(); save();
+    if (!silent) say(NAMES[st.mode] + ' iniciado. ' + Math.round(st.remaining / 60000 * 10) / 10 + ' minutos.');
   }
   function pause() {
     if (!st.running) return;
@@ -241,6 +257,14 @@
   }
   function resetTimer() {
     setMode(st.mode); say(NAMES[st.mode] + ' reiniciado em ' + fmt(st.total) + '.');
+  }
+  function skipMode() {
+    var from = st.mode;
+    var inProgressFocus = from === 'focus' && (st.running || st.remaining < st.total);
+    if (inProgressFocus && !window.confirm('Pular o foco atual sem contar o ciclo?')) return;
+    var next = from === 'focus' ? (today().cycles % CYCLES_PER_LONG === CYCLES_PER_LONG - 1 ? 'long' : 'short') : 'focus';
+    setMode(next);
+    say(NAMES[from] + ' pulado. Modo ' + NAMES[next].toLowerCase() + ', ' + settings[next] + ' minutos.');
   }
 
   function complete() {
@@ -275,7 +299,7 @@
       if (document.hidden) document.title = 'Pausa terminada | Pomo';
     }
     save();
-    if (settings.auto) start();
+    if (settings.auto) start(true);
   }
   function nextAfterCompleted(finished, cycles) {
     if (finished !== 'focus') return 'focus';
@@ -292,6 +316,30 @@
   /* =============== eventos =============== */
   els.start.addEventListener('click', function () { if (st.running) pause(); else start(); });
   els.reset.addEventListener('click', function () { resetTimer(); });
+  els.skip.addEventListener('click', function () { skipMode(); });
+  els.btnTaskUndo.addEventListener('click', function () {
+    if (!removedTask) return;
+    var pos = Math.min(removedTask.index, data.tasks.length);
+    data.tasks.splice(pos, 0, removedTask.task);
+    if (removedTask.wasActive) data.active = removedTask.task.id;
+    clearTaskUndo(); save(); renderTasks();
+    say('Tarefa restaurada.');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var target = e.target;
+    var tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+    var isEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable);
+    if (isEditable) return;
+    if (e.code === 'Space') {
+      if (tag === 'button' || tag === 'a' || tag === 'summary') return;
+      e.preventDefault();
+      if (st.running) pause(); else start();
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      resetTimer();
+    }
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.mode'), function (b) {
     b.addEventListener('click', function () {
       var m = b.getAttribute('data-mode'); if (m === st.mode) return;
@@ -309,7 +357,7 @@
   // ajustes de tempo
   var inputs = { focus: els.setFocus, short: els.setShort, long: els.setLong };
   function paintSettings() {
-    Object.keys(inputs).forEach(function (m) { inputs[m].value = String(settings[m]); inputs[m].removeAttribute('aria-invalid'); $('min-' + m).textContent = settings[m] + ' min'; });
+    Object.keys(inputs).forEach(function (m) { inputs[m].value = String(settings[m]); inputs[m].removeAttribute('aria-invalid'); $('min-' + m).textContent = settings[m] + '\u00A0min'; });
     els.setAuto.checked = settings.auto; els.setErr.textContent = '';
   }
   Object.keys(inputs).forEach(function (m) {
@@ -317,7 +365,7 @@
       var raw = inputs[m].value.trim(), v = Number(raw), ok = /^\d+$/.test(raw) && v >= LIMITS[m][0] && v <= LIMITS[m][1];
       if (!ok) { inputs[m].setAttribute('aria-invalid', 'true'); els.setErr.textContent = 'Use um número inteiro de ' + LIMITS[m][0] + ' a ' + LIMITS[m][1] + ' minutos para ' + NAMES[m].toLowerCase() + '.'; return; }
       inputs[m].removeAttribute('aria-invalid'); els.setErr.textContent = '';
-      settings[m] = v; $('min-' + m).textContent = v + ' min';
+      settings[m] = v; $('min-' + m).textContent = v + '\u00A0min';
       // só muda o tempo na tela se esse modo estiver parado, do começo
       if (st.mode === m && !st.running && st.remaining === st.total) { st.total = v * 60000; st.remaining = st.total; render(); }
       save();
@@ -333,6 +381,7 @@
     if (!text) { els.taskErr.textContent = 'Escreva o nome da tarefa antes de adicionar.'; els.taskInput.focus(); return; }
     if (data.tasks.length >= 100) { els.taskErr.textContent = 'Limite de 100 tarefas. Remova alguma para adicionar outra.'; return; }
     var t = { id: String(clock.now()) + Math.floor(Math.random() * 1000), text: text.slice(0, 80), done: false, cycles: 0 };
+    clearTaskUndo();
     data.tasks.push(t); if (!data.active) data.active = t.id;
     els.taskInput.value = ''; save(); renderTasks(); say('Tarefa adicionada e em foco: ' + t.text + '.'); els.taskInput.focus();
   });
@@ -345,9 +394,16 @@
 
   // pílula do tempo no celular
   var timerInView = true;
-  function peekToggle() { els.peek.classList.toggle('is-hidden', timerInView || !(st.running || st.remaining < st.total)); }
+  function peekToggle() {
+    var hide = timerInView || !(st.running || st.remaining < st.total);
+    els.peek.hidden = hide;
+    els.peek.classList.toggle('is-hidden', hide);
+  }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { timerInView = en[0].isIntersecting; peekToggle(); }, { threshold: 0.1 }).observe(els.timerBox);
-  els.peek.addEventListener('click', function () { els.timerBox.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); });
+  els.peek.addEventListener('click', function () {
+    els.timerBox.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    els.start.focus({ preventScroll: true });
+  });
 
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { tick(); render(); } });
 

@@ -18,7 +18,7 @@
 
   <header class="top">
     <div class="wrap top__bar">
-      <p class="brand" translate="no" aria-label="Precificação, a marca da ferramenta"><svg class="brand__tag" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 5h11l9 9-10 10-10-10z" fill="currentColor"/><circle cx="12.5" cy="10.5" r="2" fill="var(--indigo)"/></svg><span>Precificação</span></p>
+      <p class="brand" translate="no"><svg class="brand__tag" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 5h11l9 9-10 10-10-10z" fill="currentColor"/><circle cx="12.5" cy="10.5" r="2" fill="var(--indigo)"/></svg><span>Precificação</span></p>
       <a class="back" href="../index.html">Voltar ao portfólio</a>
     </div>
   </header>
@@ -48,13 +48,13 @@
           <div class="field">
             <label for="f-custo">Custo do produto ou serviço (R$)</label>
             <input id="f-custo" name="custo" type="text" placeholder="Ex.: 35,00…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-custo">
-            <p class="err" id="e-custo" hidden></p>
+            <p class="err" id="e-custo" role="alert" hidden></p>
           </div>
           <div class="field">
             <label for="f-fixo">Custo fixo por venda (R$)</label>
             <input id="f-fixo" name="custo_fixo" type="text" placeholder="Ex.: 3,00…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="h-fixo e-fixo">
             <p class="hint" id="h-fixo">Aluguel, embalagem, energia… rateados por venda.</p>
-            <p class="err" id="e-fixo" hidden></p>
+            <p class="err" id="e-fixo" role="alert" hidden></p>
           </div>
         </div>
 
@@ -63,12 +63,12 @@
             <label for="f-margem">Margem desejada (%)</label>
             <input id="f-margem" name="margem" type="text" placeholder="Ex.: 30…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="h-margem e-margem">
             <p class="hint" id="h-margem">Quanto do preço deve sobrar de lucro.</p>
-            <p class="err" id="e-margem" hidden></p>
+            <p class="err" id="e-margem" role="alert" hidden></p>
           </div>
           <div class="field">
             <label for="f-frete">Frete que você paga (R$)</label>
             <input id="f-frete" name="frete" type="text" placeholder="Ex.: 12,00…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-frete">
-            <p class="err" id="e-frete" hidden></p>
+            <p class="err" id="e-frete" role="alert" hidden></p>
           </div>
         </div>
 
@@ -95,30 +95,34 @@
           <label for="f-com">Comissão do marketplace (%)</label>
           <input id="f-com" name="comissao" type="text" placeholder="Ex.: 14…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="h-com e-com">
           <p class="hint" id="h-com">Conta só a comissão. Se o marketplace cobra uma taxa à parte, some na comissão.</p>
-          <p class="err" id="e-com" hidden></p>
+          <p class="err" id="e-com" role="alert" hidden></p>
         </div>
 
-        <fieldset class="rates">
-          <legend>Taxas por meio de pagamento (%)</legend>
-          <p class="hint">Valores de exemplo. Troque pelos da sua maquininha ou conta. No crédito parcelado vale uma taxa só, para qualquer número de parcelas: use a da faixa em que você vende.</p>
-          <div class="rates__grid">
-            <div class="field"><label for="r-pix">Pix</label><input id="r-pix" name="taxa_pix" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-pix"><p class="err" id="e-r-pix" hidden></p></div>
-            <div class="field"><label for="r-debito">Débito</label><input id="r-debito" name="taxa_debito" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-debito"><p class="err" id="e-r-debito" hidden></p></div>
-            <div class="field"><label for="r-credito">Crédito à vista</label><input id="r-credito" name="taxa_credito" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-credito"><p class="err" id="e-r-credito" hidden></p></div>
-            <div class="field"><label for="r-parcelado">Crédito parcelado</label><input id="r-parcelado" name="taxa_parcelado" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-parcelado"><p class="err" id="e-r-parcelado" hidden></p></div>
-          </div>
-        </fieldset>
+        <details class="rates-box" id="rates-box">
+          <summary><span>Taxas por meio de pagamento (%) <span class="opt">— valores de exemplo</span></span></summary>
+          <fieldset class="rates">
+            <legend class="sr">Taxas por meio de pagamento (%)</legend>
+            <p class="hint">Valores de exemplo. Troque pelos da sua maquininha ou conta. No crédito parcelado vale uma taxa só, para qualquer número de parcelas: use a da faixa em que você vende.</p>
+            <div class="rates__grid">
+              <div class="field"><label for="r-pix">Pix</label><input id="r-pix" name="taxa_pix" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-pix"><p class="err" id="e-r-pix" role="alert" hidden></p></div>
+              <div class="field"><label for="r-debito">Débito</label><input id="r-debito" name="taxa_debito" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-debito"><p class="err" id="e-r-debito" role="alert" hidden></p></div>
+              <div class="field"><label for="r-credito">Crédito à vista</label><input id="r-credito" name="taxa_credito" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-credito"><p class="err" id="e-r-credito" role="alert" hidden></p></div>
+              <div class="field"><label for="r-parcelado">Crédito parcelado</label><input id="r-parcelado" name="taxa_parcelado" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="e-r-parcelado"><p class="err" id="e-r-parcelado" role="alert" hidden></p></div>
+            </div>
+          </fieldset>
+        </details>
 
         <div class="field">
           <label for="f-pratico">Preço que você cobra hoje (R$) <span class="opt">(opcional)</span></label>
           <input id="f-pratico" name="preco_atual" type="text" placeholder="Ex.: 79,90…" inputmode="decimal" spellcheck="false" autocomplete="off" aria-describedby="h-pratico e-pratico">
           <p class="hint" id="h-pratico">Preencha para ver o lucro e a margem real nesse preço.</p>
-          <p class="err" id="e-pratico" hidden></p>
+          <p class="err" id="e-pratico" role="alert" hidden></p>
         </div>
 
         <div class="actions">
           <button class="btn btn--ghost" type="button" id="limpar">Limpar cálculo</button>
           <button class="btn btn--ghost" type="button" id="undo" hidden>Desfazer</button>
+          <button class="btn btn--ghost" type="button" id="exemplo" hidden>Carregar exemplo</button>
           <p class="status" id="status" role="status" aria-live="polite"></p>
         </div>
       </form>
@@ -141,6 +145,10 @@
           <div class="num-box"><p class="num-box__k" id="k-margem">Margem real</p><p class="num-box__v" id="r-margem">—</p></div>
         </div>
         <p class="basis" id="r-basis"></p>
+        <div class="result__actions">
+          <button class="btn btn--ghost" type="button" id="copiar" disabled>Copiar resultado</button>
+          <span class="status" id="copy-status" role="status" aria-live="polite"></span>
+        </div>
 
         <h3 class="sub">Para onde vai cada venda</h3>
         <div class="bar" id="r-bar" aria-hidden="true"></div>
@@ -149,6 +157,12 @@
           <thead><tr><th scope="col">Item</th><th scope="col" class="num">Valor</th><th scope="col" class="num">% do preço</th></tr></thead>
           <tbody id="r-split"></tbody>
         </table>
+
+        <details class="explain">
+          <summary>Diferença entre margem e markup</summary>
+          <p><strong>Margem</strong> (usada nesta calculadora) é a fatia do <em>preço de venda</em> que sobra de lucro. Para ter 30% de margem sobre um custo de R$&nbsp;50,00 sem taxas, o preço é R$&nbsp;71,43 (lucro de R$&nbsp;21,43, que é 30% de 71,43).</p>
+          <p><strong>Markup</strong> é somar um percentual em cima do <em>custo</em>: somar 30% a R$&nbsp;50,00 dá R$&nbsp;65,00 — o lucro de R$&nbsp;15,00 equivale a só 23,1% de margem real.</p>
+        </details>
       </section>
     </div>
 
