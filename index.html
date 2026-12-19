@@ -21,20 +21,15 @@
   <div class="fx fx--grain" aria-hidden="true"></div>
 
   <header class="hero" id="topo">
-    <nav class="bar wrap" aria-label="Principal">
+    <div class="bar wrap">
       <a class="mark" href="#topo" aria-label="Henrique Magalhães, início da página"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M9 8v16M23 8v16M9 16h14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></a>
-      <ul class="bar__list">
-        <li><a href="#projetos">Projetos</a></li>
-        <li><a href="#sobre">Sobre</a></li>
-        <li><a href="#contato">Contato</a></li>
-      </ul>
-    </nav>
+      <p class="bar__where">Cuiabá-MT</p>
+    </div>
 
     <div class="hero__body wrap">
       <h1 class="hero__name" translate="no"><span class="ln"><span>Henrique</span></span> <span class="ln"><span>Magalhães</span></span></h1>
       <div class="hero__foot">
         <p class="hero__role">Desenvolvedor de Software</p>
-        <p class="hero__lead">Onze projetos no ar em HTML, CSS e JavaScript puros: ferramentas, sites e jogos.</p>
         <div class="hero__cta">
           <a class="btn" href="#projetos">Ver projetos</a>
           <a class="btn-2" href="#contato">Falar comigo</a>
@@ -43,91 +38,140 @@
     </div>
   </header>
 
+  <!-- segunda página: sobe e cobre a capa, que fica parada atrás -->
+  <div class="sheet">
   <main>
     <div class="wrap">
 
       <!-- ============ PROJETOS ============ -->
-      <section class="page page--first" id="projetos" aria-labelledby="projetos-t">
+      <section class="page" id="projetos" aria-labelledby="projetos-t">
         <header class="page__head">
           <h2 class="sec" id="projetos-t">Projetos</h2>
-          <p>Todos abrem no navegador. Os três primeiros são ferramentas para ME e MEI: os dados ficam só no seu aparelho.</p>
+          <p>Onze projetos em HTML, CSS e JavaScript puros. Todos abrem no navegador, sem instalar nada.</p>
         </header>
 
         <!-- ferramentas ME e MEI: em destaque -->
-        <section class="group group--lead" id="ferramentas" aria-label="Ferramentas para ME e MEI">
+        <section class="group group--lead" id="ferramentas" aria-labelledby="g-memei">
+          <header class="group__head">
+            <h3 id="g-memei">Ferramentas para ME e MEI</h3>
+            <p>Para quem toca um negócio pequeno. Os dados ficam só no seu aparelho; nada é enviado a servidor.</p>
+          </header>
           <ul class="feature">
             <li class="work">
-              <div class="work__img"><img src="capas/controle-caixa.svg" alt="Capa do Controle de Caixa: colunas de entradas e saídas sobre uma linha de base, ao lado de um caderno de lançamentos" width="1600" height="1000" fetchpriority="high" decoding="async"></div>
-              <h3 translate="no"><a href="controle-caixa-me-mei/index.html">Controle de Caixa</a></h3>
+              <div class="work__img"><img src="capas/controle-caixa.svg" alt="Capa do Controle de Caixa: colunas de entradas e saídas sobre uma linha de base, ao lado de um caderno de lançamentos" width="1600" height="1000" loading="lazy" decoding="async"></div>
+              <h4 translate="no"><a href="controle-caixa-me-mei/index.html">Controle de Caixa</a></h4>
               <p>Entradas, saídas e sobra do mês, com a retirada do dono separada e exportação em CSV.</p>
             </li>
             <li class="work">
-              <div class="work__img"><img src="capas/precificacao.svg" alt="Capa da Precificação: uma etiqueta de preço ao lado de barras que dividem o preço entre custo, taxa e lucro" width="1600" height="1000" fetchpriority="high" decoding="async"></div>
-              <h3 translate="no"><a href="precificacao-me-mei/index.html">Precificação</a></h3>
+              <div class="work__img"><img src="capas/precificacao.svg" alt="Capa da Precificação: uma etiqueta de preço ao lado de barras que dividem o preço entre custo, taxa e lucro" width="1600" height="1000" loading="lazy" decoding="async"></div>
+              <h4 translate="no"><a href="precificacao-me-mei/index.html">Precificação</a></h4>
               <p>Preço de venda com taxa, comissão e frete, e o lucro que sobra em cada meio de pagamento.</p>
             </li>
             <li class="work">
-              <div class="work__img"><img src="capas/orcamento-pronto.svg" alt="Capa do Orçamento Pronto: uma folha de proposta com itens e total, ao lado de uma conversa com o texto resumido" width="1600" height="1000" fetchpriority="high" decoding="async"></div>
-              <h3 translate="no"><a href="gerador-orcamento-me-mei/index.html">Orçamento Pronto</a></h3>
+              <div class="work__img"><img src="capas/orcamento-pronto.svg" alt="Capa do Orçamento Pronto: uma folha de proposta com itens e total, ao lado de uma conversa com o texto resumido" width="1600" height="1000" loading="lazy" decoding="async"></div>
+              <h4 translate="no"><a href="gerador-orcamento-me-mei/index.html">Orçamento Pronto</a></h4>
               <p>Proposta com itens, desconto, prazo e validade, pronta para salvar em PDF ou copiar para o WhatsApp.</p>
             </li>
           </ul>
         </section>
 
-        <!-- os outros oito: uma grade só, o tipo vai em cada cartão -->
-        <section class="group" id="mais" aria-labelledby="g-mais">
-          <header class="group__head"><h3 id="g-mais">Mais projetos</h3></header>
-          <ul class="grid">
-            <li class="tile">
-              <div class="tile__img"><img src="capas/pomo.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
-              <h4 translate="no"><a href="pomodoro-foco/index.html">Pomo</a></h4>
-              <p class="tile__kind">Ferramenta</p>
-              <p>Timer Pomodoro com ciclos, tarefas e histórico do dia.</p>
+        <!-- outras ferramentas -->
+        <section class="group" id="outras" aria-labelledby="g-outras">
+          <header class="group__head"><h3 id="g-outras">Outras ferramentas</h3></header>
+          <ul class="rows">
+            <li class="row">
+              <img src="capas/pomo.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <div><h4 translate="no"><a href="pomodoro-foco/index.html">Pomo</a></h4><p>Timer Pomodoro com ciclos, pausas, tarefas e histórico do dia.</p></div>
+              <span class="row__go" aria-hidden="true">Abrir</span>
             </li>
-            <li class="tile">
-              <div class="tile__img"><img src="capas/quanto-sai.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
-              <h4 translate="no"><a href="calculadora-parcelamento/index.html">Quanto Sai</a></h4>
-              <p class="tile__kind">Ferramenta</p>
-              <p>Parcelamento com juros embutidos, Price e SAC.</p>
+            <li class="row">
+              <img src="capas/quanto-sai.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <div><h4 translate="no"><a href="calculadora-parcelamento/index.html">Quanto Sai</a></h4><p>Calculadora de parcelamento com juros embutidos, Price e SAC.</p></div>
+              <span class="row__go" aria-hidden="true">Abrir</span>
             </li>
-            <li class="tile">
-              <div class="tile__img"><img src="capas/mudou.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
-              <h4 translate="no"><a href="qr-code-dinamico/index.html">Mudou</a></h4>
-              <p class="tile__kind">Ferramenta</p>
-              <p>QR Code com destino editável depois de impresso.</p>
-            </li>
-            <li class="tile">
-              <div class="tile__img"><img src="capas/taproom-pedra-azul.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
-              <h4 translate="no"><a href="taproom-pedra-azul/index.html">Taproom Pedra Azul</a></h4>
-              <p class="tile__kind">Site</p>
-              <p>Cervejaria com cardápio filtrável e reserva por WhatsApp.</p>
-            </li>
-            <li class="tile">
-              <div class="tile__img"><img src="capas/foto-de-bolso.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
-              <h4 translate="no"><a href="foto-de-bolso/index.html">Foto de Bolso</a></h4>
-              <p class="tile__kind">Site</p>
-              <p>Curso de fotografia com celular, quiz e antes e depois.</p>
-            </li>
-            <li class="tile">
-              <div class="tile__img"><img src="capas/torre-alta.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
-              <h4 translate="no"><a href="mini-game-torre-alta/index.html">Torre Alta</a></h4>
-              <p class="tile__kind">Jogo</p>
-              <p>Empilhe andares num guindaste: o que sobra cai.</p>
-            </li>
-            <li class="tile">
-              <div class="tile__img"><img src="capas/mira-defesa-da-cidade.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
-              <h4 translate="no"><a href="mini-game-mira-defesa-da-cidade/index.html">Mira: Defesa da Cidade</a></h4>
-              <p class="tile__kind">Jogo</p>
-              <p>Mire em drones, com combo, EMP e chefão a cada 5 ondas.</p>
-            </li>
-            <li class="tile">
-              <div class="tile__img"><img src="capas/corrida-futurista.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div>
-              <h4 translate="no"><a href="mini-game-corrida-neon/index.html">Corrida Futurista</a></h4>
-              <p class="tile__kind">Jogo</p>
-              <p>Cinco faixas e portais que trocam o carro por barco e jato.</p>
+            <li class="row">
+              <img src="capas/mudou.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <div><h4 translate="no"><a href="qr-code-dinamico/index.html">Mudou</a></h4><p>Gerador de QR Code com destino editável depois de impresso e download em PNG.</p></div>
+              <span class="row__go" aria-hidden="true">Abrir</span>
             </li>
           </ul>
         </section>
+
+        <!-- sites -->
+        <section class="group" id="sites" aria-labelledby="g-sites">
+          <header class="group__head"><h3 id="g-sites">Sites</h3></header>
+          <ul class="rows">
+            <li class="row">
+              <img src="capas/taproom-pedra-azul.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <div><h4 translate="no"><a href="taproom-pedra-azul/index.html">Taproom Pedra Azul</a></h4><p>Cervejaria artesanal com cardápio filtrável e reserva por WhatsApp.</p></div>
+              <span class="row__go" aria-hidden="true">Visitar</span>
+            </li>
+            <li class="row">
+              <img src="capas/foto-de-bolso.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <div><h4 translate="no"><a href="foto-de-bolso/index.html">Foto de Bolso</a></h4><p>Curso online de fotografia com celular, com quiz e antes e depois.</p></div>
+              <span class="row__go" aria-hidden="true">Visitar</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- jogos, por último -->
+        <section class="group" id="jogos" aria-labelledby="g-jogos">
+          <header class="group__head"><h3 id="g-jogos">Jogos</h3></header>
+          <ul class="rows">
+            <li class="row">
+              <img src="capas/torre-alta.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <div><h4 translate="no"><a href="mini-game-torre-alta/index.html">Torre Alta</a></h4><p>Empilhe andares pendurados num guindaste: o que sobra cai e a torre afina.</p></div>
+              <span class="row__go" aria-hidden="true">Jogar</span>
+            </li>
+            <li class="row">
+              <img src="capas/mira-defesa-da-cidade.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <div><h4 translate="no"><a href="mini-game-mira-defesa-da-cidade/index.html">Mira: Defesa da Cidade</a></h4><p>Mire em drones que descem sobre a cidade, com combo, EMP e chefão a cada 5 ondas.</p></div>
+              <span class="row__go" aria-hidden="true">Jogar</span>
+            </li>
+            <li class="row">
+              <img src="capas/corrida-futurista.svg" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <div><h4 translate="no"><a href="mini-game-corrida-neon/index.html">Corrida Futurista</a></h4><p>Corra em cinco faixas e desvie de tudo. Um portal troca o carro por barco e jato.</p></div>
+              <span class="row__go" aria-hidden="true">Jogar</span>
+            </li>
+          </ul>
+        </section>
+      </section>
+
+      <!-- ============ TEMPO ============ -->
+      <section class="page" id="tempo" aria-labelledby="tempo-t">
+        <header class="page__head">
+          <h2 class="sec" id="tempo-t">Tempo</h2>
+          <p>Os projetos em ordem, com o que mudou de um para o outro.</p>
+        </header>
+        <ol class="tempo" role="list">
+          <li><strong translate="no"><a href="taproom-pedra-azul/index.html">Taproom Pedra Azul</a></strong><span>A base: uma landing com cardápio filtrável e reserva por WhatsApp.</span></li>
+          <li><strong translate="no"><a href="foto-de-bolso/index.html">Foto de Bolso</a></strong><span>Mais interação: quiz que indica o módulo e comparação antes e depois.</span></li>
+          <li><strong translate="no"><a href="qr-code-dinamico/index.html">Mudou</a></strong><span>Vira ferramenta: gerador, histórico salvo no navegador e download em PNG.</span></li>
+          <li><strong translate="no"><a href="calculadora-parcelamento/index.html">Quanto Sai</a></strong><span>Conta na hora, dois modos de cálculo e contas conferidas por teste automático.</span></li>
+          <li><strong translate="no"><a href="pomodoro-foco/index.html">Pomo</a></strong><span>Timer de foco com ciclos, pausas e tarefas, tudo salvo no navegador.</span></li>
+          <li><strong translate="no"><a href="mini-game-corrida-neon/index.html">Corrida Futurista</a></strong><span>Primeiro mini game, com veículos que trocam por portais e mapa que muda: cidade, baía e céu.</span></li>
+          <li><strong translate="no"><a href="mini-game-mira-defesa-da-cidade/index.html">Mira: Defesa da Cidade</a></strong><span>Tiro por clique ou toque, combo de precisão, EMP, chefão a cada 5 ondas e controles de celular dentro da tela.</span></li>
+          <li><strong translate="no"><a href="mini-game-torre-alta/index.html">Torre Alta</a></strong><span>Empilhar andares ao entardecer, com perfeito, janelas que acendem, modo calmo e o primeiro jogo pensado para o celular em pé.</span></li>
+          <li><strong translate="no"><a href="controle-caixa-me-mei/index.html">Controle de Caixa</a></strong><span>A primeira ferramenta para ME e MEI: lançamentos do mês, retirada do dono separada, gráfico por categoria e CSV, sem servidor.</span></li>
+          <li><strong translate="no"><a href="precificacao-me-mei/index.html">Precificação</a></strong><span>A segunda ferramenta para ME e MEI: preço sugerido a partir do custo, da taxa do meio de pagamento, da comissão e do frete, com o lucro por venda em cada meio.</span></li>
+          <li><strong translate="no"><a href="gerador-orcamento-me-mei/index.html">Orçamento Pronto</a></strong><span>A terceira ferramenta para ME e MEI: itens com quantidade fracionada, desconto em % ou R$, folha de proposta para imprimir ou salvar em PDF e texto pronto para o WhatsApp.</span></li>
+        </ol>
+      </section>
+
+      <!-- ============ SERVIÇOS ============ -->
+      <section class="page" id="servicos" aria-labelledby="svc-t">
+        <header class="page__head">
+          <h2 class="sec" id="svc-t">Serviços</h2>
+          <p>Uma pessoa só cuida do projeto inteiro, do pedido à entrega.</p>
+        </header>
+        <ul class="svc">
+          <li>Sites e landing pages</li>
+          <li>Portfólios</li>
+          <li>Ferramentas web</li>
+          <li>Automações</li>
+          <li>Mini games</li>
+          <li>Manutenção de sites</li>
+        </ul>
       </section>
 
       <!-- ============ SOBRE ============ -->
@@ -135,31 +179,21 @@
         <h2 class="sec" id="sobre-t">Sobre</h2>
         <p>Henrique Magalhães, de Cuiabá, estudante de Ciência da Computação. Escrevo em HTML, CSS e JavaScript puros e confiro cada entrega por teste e por print.</p>
         <p class="stack" translate="no">HTML · CSS · JavaScript · GitHub</p>
-        <p class="about__svc">Faço sites e landing pages, portfólios, ferramentas web, automações, mini games e manutenção de sites.</p>
-      </section>
 
-      <!-- ============ CONTATO ============ -->
-      <section class="page contact" id="contato" aria-labelledby="contato-t">
-        <h2 class="sec" id="contato-t">Falar comigo</h2>
-        <p class="contact__lead">Conte o que você precisa. Respondo pelo canal que você escolher.</p>
-        <ul class="contact__list">
-          <li class="contact__row">
-            <span class="contact__k">WhatsApp</span>
-            <a class="contact__v" href="https://wa.me/5565984310294?text=Ol%C3%A1%2C%20Henrique!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20conversar%20sobre%20um%20projeto." rel="noopener"><span class="sr">WhatsApp: </span><span translate="no">(65) 98431-0294</span><span class="contact__go">Chamar</span></a>
-          </li>
-          <li class="contact__row">
-            <span class="contact__k">E-mail</span>
-            <a class="contact__v" href="mailto:hb05869@gmail.com"><span class="sr">E-mail: </span><span translate="no">hb05869@gmail.com</span><span class="contact__go">Escrever</span></a>
-          </li>
-          <li class="contact__row">
-            <span class="contact__k">GitHub</span>
-            <a class="contact__v" href="https://github.com/hb05869-gif" rel="noopener"><span class="sr">GitHub: </span><span translate="no">hb05869-gif</span><span class="contact__go">Abrir</span></a>
-          </li>
-          <li class="contact__row">
-            <span class="contact__k">LinkedIn</span>
-            <a class="contact__v" href="https://www.linkedin.com/in/henrique-magalh%C3%A3es-017297319" rel="noopener"><span class="sr">LinkedIn: </span><span translate="no">Henrique Magalhães</span><span class="contact__go">Abrir</span></a>
-          </li>
-        </ul>
+        <div class="contact" id="contato" aria-labelledby="contato-t">
+          <h3 id="contato-t">Falar comigo</h3>
+          <p>Conte o que você precisa. Respondo pelo canal que você escolher.</p>
+          <ul class="contact__list">
+            <li class="contact__row">
+              <span class="contact__k">WhatsApp</span>
+              <a class="contact__v" href="https://wa.me/5565984310294?text=Ol%C3%A1%2C%20Henrique!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20conversar%20sobre%20um%20projeto." rel="noopener"><span translate="no">(65) 98431-0294</span> <span class="contact__go">Chamar</span></a>
+            </li>
+            <li class="contact__row">
+              <span class="contact__k">E-mail</span>
+              <a class="contact__v" href="mailto:hb05869@gmail.com"><span translate="no">hb05869@gmail.com</span> <span class="contact__go">Escrever</span></a>
+            </li>
+          </ul>
+        </div>
       </section>
     </div>
   </main>
@@ -182,6 +216,7 @@
       <p class="foot__note"><strong>Projetos fictícios.</strong> Marcas, preços, depoimentos e contatos dos sites de exemplo não existem. As capas foram desenhadas por código; as fotos são do <a href="https://unsplash.com">Unsplash</a>: Katja Rooke e Dan Gold (Taproom Pedra Azul); Sibel Kusdemir, Jimmy Woo, Simone Hutsch e outros autores (Foto de Bolso). Links completos nos <a href="https://github.com/hb05869-gif/portfolio-sites#readme" rel="noopener">READMEs</a> e no rodapé de cada site.</p>
     </div>
   </footer>
+  </div>
 
   <script src="vitrine.js"></script>
 </body>
