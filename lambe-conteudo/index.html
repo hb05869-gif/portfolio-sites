@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lambe · posts dos seus projetos, prontos pra colar</title>
+  <meta name="description" content="Escolha um projeto do portfólio, monte o post do LinkedIn e do Instagram com os fatos dele, veja onde o feed corta o texto e copie. Roda só no navegador, sem conta e sem servidor.">
+  <meta name="theme-color" content="#F2C12E">
+  <meta property="og:title" content="Lambe · posts dos seus projetos, prontos pra colar">
+  <meta property="og:description" content="Post de LinkedIn e Instagram montado com os fatos do projeto, com prévia do corte do feed e cópia em um clique.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="preview.png">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#editor">Pular para o texto do post</a>
+
+  <header class="topo">
+    <div class="topo__marca">
+      <svg class="topo__selo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">
+        <path d="M5 5h30v22l-8 8H5z" fill="#141210"/>
+        <path d="M27 35v-8h8" fill="#FFFFFF" stroke="#141210" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M11 13h18M11 19h18M11 25h10" stroke="#F2C12E" stroke-width="3" stroke-linecap="square"/>
+      </svg>
+      <div>
+        <h1 class="topo__nome" translate="no">Lambe</h1>
+        <p class="topo__frase">Posts dos seus projetos, prontos pra colar.</p>
+      </div>
+    </div>
+    <div class="topo__acoes">
+      <button type="button" class="btn btn--linha" id="btn-rascunhos" popovertarget="rascunhos" aria-haspopup="dialog">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 3h9l3 3v11H4z M13 3v3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Rascunhos <span class="contagem" id="rascunhos-n">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="rascunhos" id="rascunhos" popover aria-labelledby="rascunhos-titulo">
+    <div class="rascunhos__topo">
+      <h2 id="rascunhos-titulo">Rascunhos salvos</h2>
+      <button type="button" class="btn-icone" popovertarget="rascunhos" popovertargetaction="hide" aria-label="Fechar rascunhos">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="rascunhos__nota">Guardados só neste navegador.</p>
+    <ul class="rascunhos__lista" id="rascunhos-lista"></ul>
+    <p class="rascunhos__vazio" id="rascunhos-vazio">Nenhum rascunho ainda. Use “Salvar rascunho” embaixo da prévia.</p>
+  </div>
+
+  <main class="mesa">
+    <section class="folha folha--projetos" aria-labelledby="h-projeto">
+      <h2 class="folha__titulo" id="h-projeto"><span class="passo" aria-hidden="true">1</span> Projeto</h2>
+      <fieldset class="filtro">
+        <legend class="vh">Filtrar projetos</legend>
+        <label class="chip"><input type="radio" name="filtro" value="todos" checked> Todos <span class="chip__n" data-n="todos"></span></label>
+        <label class="chip"><input type="radio" name="filtro" value="ferramenta"> Ferramentas <span class="chip__n" data-n="ferramenta"></span></label>
+        <label class="chip"><input type="radio" name="filtro" value="jogo"> Jogos <span class="chip__n" data-n="jogo"></span></label>
+        <label class="chip"><input type="radio" name="filtro" value="site"> Sites <span class="chip__n" data-n="site"></span></label>
+      </fieldset>
+      <fieldset class="lista-projetos">
+        <legend class="vh">Escolha o projeto do post</legend>
+        <div id="lista-projetos"></div>
+      </fieldset>
+    </section>
+
+    <section class="folha folha--texto" aria-labelledby="h-texto">
+      <div class="folha__cabeca">
+        <h2 class="folha__titulo" id="h-texto"><span class="passo" aria-hidden="true">2</span> Texto</h2>
+        <div class="abas" role="tablist" aria-label="Rede do post">
+          <button type="button" role="tab" class="aba" id="aba-linkedin" aria-controls="painel-rede" aria-selected="true" data-rede="linkedin">LinkedIn</button>
+          <button type="button" role="tab" class="aba" id="aba-instagram" aria-controls="painel-rede" aria-selected="false" tabindex="-1" data-rede="instagram">Instagram</button>
+        </div>
+      </div>
+
+      <div id="painel-rede" role="tabpanel" aria-labelledby="aba-linkedin">
+        <div class="opcoes">
+          <fieldset class="segmento">
+            <legend>Objetivo</legend>
+            <label><input type="radio" name="objetivo" value="lancamento" checked><span>Lançamento</span></label>
+            <label><input type="radio" name="objetivo" value="bastidores"><span>Bastidores</span></label>
+            <label><input type="radio" name="objetivo" value="vaga"><span>Busco vaga</span></label>
+          </fieldset>
+          <fieldset class="segmento">
+            <legend>Tom</legend>
+            <label><input type="radio" name="tom" value="direto" checked><span>Direto</span></label>
+            <label><input type="radio" name="tom" value="conversa"><span>Conversa</span></label>
+            <label><input type="radio" name="tom" value="tecnico"><span>Técnico</span></label>
+          </fieldset>
+        </div>
+
+        <div class="extras">
+          <label class="campo">
+            <span class="campo__rotulo">Um detalhe seu <span class="campo__opc">(opcional)</span></span>
+            <input type="text" id="detalhe" name="detalhe" autocomplete="off" maxlength="280" placeholder="Ex.: a parte mais difícil foi deixar o PDF igual à tela…">
+          </label>
+          <label class="campo campo--curto">
+            <span class="campo__rotulo">Link</span>
+            <select id="link-modo" name="link-modo">
+              <option value="texto">No texto</option>
+              <option value="bio">“Link no perfil”</option>
+              <option value="nenhum">Sem link</option>
+            </select>
+          </label>
+          <label class="marcar"><input type="checkbox" id="com-stack" checked> Stack</label>
+          <label class="marcar"><input type="checkbox" id="com-hashtags" checked> Hashtags</label>
+        </div>
+
+        <div class="editor" id="editor" tabindex="-1">
+          <div class="editor__barra">
+            <label for="texto" class="editor__rotulo">Texto do post <span class="editor__rede" id="editor-rede">LinkedIn</span></label>
+            <div class="editor__botoes">
+              <button type="button" class="btn btn--linha btn--p" id="btn-versao">
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M15.5 7A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 3v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Outra abertura
+              </button>
+            </div>
+          </div>
+          <p class="aviso-edicao" id="aviso-edicao" hidden>
+            <span>Você editou este texto. Trocar as opções não apaga o que escreveu.</span>
+            <button type="button" class="link-btn" id="btn-aplicar">Refazer com as opções</button>
+          </p>
+          <textarea id="texto" name="texto" rows="14" spellcheck="true" autocomplete="off" aria-describedby="regua-resumo"></textarea>
+
+          <div class="regua" id="regua">
+            <div class="regua__numero" aria-hidden="true"><span id="regua-n">0</span><span class="regua__max">/ <span id="regua-max">3.000</span></span></div>
+            <div class="regua__trilho" aria-hidden="true">
+              <div class="regua__antes"><div class="regua__fill" id="fill-antes"></div></div>
+              <div class="regua__dobra"><span id="dobra-rotulo">ver mais · 210</span></div>
+              <div class="regua__depois"><div class="regua__fill" id="fill-depois"></div></div>
+            </div>
+            <p class="vh" id="regua-resumo" aria-live="polite"></p>
+          </div>
+
+          <div class="manchete" id="manchete">
+            <p class="manchete__rotulo">Antes do “ver mais”, o feed mostra:</p>
+            <p class="manchete__texto" id="manchete-texto"></p>
+            <ul class="checagens" id="checagens"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="folha folha--previa" aria-labelledby="h-previa">
+      <h2 class="folha__titulo" id="h-previa"><span class="passo" aria-hidden="true">3</span> Prévia <span class="folha__sub" id="previa-rede">no LinkedIn</span></h2>
+
+      <article class="post post--linkedin" id="post-linkedin" aria-label="Prévia do post no LinkedIn">
+        <div class="post__autor">
+          <span class="avatar" aria-hidden="true">HM</span>
+          <div>
+            <p class="post__nome">Henrique Magalhães</p>
+            <p class="post__meta">Desenvolvedor de Software · agora</p>
+          </div>
+        </div>
+        <div class="post__texto" id="li-texto"></div>
+        <button type="button" class="post__mais" id="li-mais" aria-expanded="false" aria-controls="li-texto" hidden>…ver mais</button>
+        <div class="post__reacoes" aria-hidden="true"><span>Gostei</span><span>Comentar</span><span>Compartilhar</span></div>
+      </article>
+
+      <article class="post post--instagram" id="post-instagram" aria-label="Prévia do post no Instagram" hidden>
+        <div class="post__autor">
+          <span class="avatar avatar--anel" aria-hidden="true">HM</span>
+          <p class="post__nome">Henrique Magalhães</p>
+        </div>
+        <div class="capa" id="capa" role="img" aria-label="">
+          <span class="capa__tipo" id="capa-tipo"></span>
+          <span class="capa__nome" id="capa-nome"></span>
+          <span class="capa__stack" id="capa-stack"></span>
+          <span class="capa__autor">Henrique Magalhães · portfólio</span>
+        </div>
+        <div class="post__icones" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M20 12a8 8 0 1 1-3.2-6.4L20 4.5l-.9 3.6A8 8 0 0 1 20 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M21 3L3 10.5l7 2.5 2.5 7z M10 13l11-10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="post__legenda"><strong>Henrique Magalhães</strong> <span id="ig-texto"></span></div>
+        <button type="button" class="post__mais" id="ig-mais" aria-expanded="false" aria-controls="ig-texto" hidden>mais</button>
+      </article>
+
+      <div class="acoes" id="acoes">
+        <button type="button" class="btn btn--principal" id="btn-copiar">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="10" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 6.5V4a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 4v9A1.5 1.5 0 0 0 5 14.5h1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span id="btn-copiar-rotulo">Copiar texto do LinkedIn</span>
+        </button>
+        <div class="acoes__linha">
+          <button type="button" class="btn btn--linha" id="btn-salvar">Salvar rascunho</button>
+          <button type="button" class="btn btn--linha" id="btn-capa" hidden>Baixar capa (PNG)</button>
+        </div>
+        <p class="acoes__nota">Nada é publicado daqui: o texto só vai para a sua área de transferência.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Roda só neste navegador, sem conta e sem servidor. Feito por Henrique Magalhães.</p>
+    <a href="https://hb05869-gif.github.io/portfolio-sites/">Ver o portfólio</a>
+  </footer>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite" hidden>
+    <span id="aviso-texto"></span>
+    <button type="button" class="aviso__desfazer" id="aviso-desfazer" hidden>Desfazer</button>
+  </div>
+
+  <noscript><p class="semjs">O Lambe precisa de JavaScript ligado para montar os textos.</p></noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>
