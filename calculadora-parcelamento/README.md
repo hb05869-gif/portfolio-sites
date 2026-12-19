@@ -25,7 +25,7 @@ O conceito visual é o **carnê**, aquele talão de parcelas destacáveis: o res
 
 **Landing**
 - Hero com a calculadora funcionando, Price x SAC, "A parcela cabe no bolso. O total, nem sempre." (3 cenários da mesma compra com taxas de exemplo), como funciona em 3 passos, FAQ com 8 dúvidas reais e CTA final
-- **Sem depoimentos:** nenhum foi inventado
+- **Sem depoimentos:** a instrução os trata como opcionais, e preferi não inventar nenhum
 
 **Qualidade**
 - Mobile primeiro. No celular, uma barra fixa no rodapé mostra a parcela e o total enquanto o cupom está fora da tela
@@ -63,14 +63,22 @@ python3 -m http.server 8000
 
 ### A matemática
 
-- **Price:** `P = PV × i ÷ (1 − (1 + i)^−n)`. Exemplo verificado: R$ 10.000 em 24x a 2% ao mês = **R$ 528,71** por parcela
+- **Price:** `P = PV × i ÷ (1 − (1 + i)^−n)`. Exemplo verificado da pesquisa: R$ 10.000 em 24x a 2% ao mês = **R$ 528,71** por parcela
 - **SAC:** amortização fixa `PV ÷ n`, juros = saldo devedor × i, parcela decrescente
-- **Juros embutidos:** acha `i` tal que a parcela Price de `PV` em `n` vezes seja igual à parcela informada. Exemplo: R$ 1.000 à vista ou 10 × R$ 110 = **1,77% ao mês**, R$ 100 de juros
+- **Juros embutidos:** acha `i` tal que a parcela Price de `PV` em `n` vezes seja igual à parcela informada. Exemplo da pesquisa: R$ 1.000 à vista ou 10 × R$ 110 = **1,77% ao mês**, R$ 100 de juros
 - As funções puras ficam expostas em `window.Parcelamento` (usadas pelo teste)
 
-## Revisão
+## Skills usadas de fato
 
-Revisão manual por print (desktop 1440 px e celular 390 px) e conferência de contraste, mais um roteiro de teste próprio em Chrome headless (abaixo).
+Combo do tipo "ferramenta" do manual (`frontend-design` → `web-design-guidelines` → `webapp-testing`):
+
+| Etapa | Skill do manual | O que aconteceu |
+|---|---|---|
+| Construir | `frontend-design` | **Usada.** Plano de design (paleta, tipografia, layout, princípios) revisado antes de construir |
+| Revisar | `web-design-guidelines` | **Não estava disponível**, então não foi usada. Fiz **revisão manual por print** (desktop 1440 px e celular 390 px) e conferência de contraste |
+| Testar | `webapp-testing` | **Não estava disponível**, então não foi usada. Fiz um **roteiro de teste próprio no Chrome headless** (abaixo) |
+
+`Impeccable` e as demais skills do catálogo não fazem parte do combo e não foram usadas.
 
 **O que a revisão manual encontrou e corrigiu**
 - Número da parcela capturado no meio da animação no primeiro carregamento (agora a primeira pintura não anima, e um timer garante o valor final mesmo em aba em segundo plano)
@@ -97,4 +105,5 @@ Roteiro automático em Chrome headless: **60 verificações, 60 passaram**. Os a
 - **Arredondamento:** valores ao centavo. No Price, o total é parcela arredondada × número de parcelas. Na prática, a última parcela costuma absorver os centavos, e a soma das colunas da tabela pode diferir em centavos do total (há aviso na página)
 - Taxa de 0% a 30% ao mês, valor de R$ 1 a R$ 1.000.000 e de 1 a 48 parcelas. Os controles deslizantes vão só até R$ 50.000 (o campo aceita mais)
 - A conta não inclui IOF, tarifas nem seguros, e **não substitui o custo efetivo total (CET)** do contrato. Datas, carência e outros encargos não são considerados
-- Não há persistência: recarregar a página volta ao exemplo inicial (R$ 10.000 em 24x a 2% ao mês, um exemplo verificado)
+- Não há persistência: recarregar a página volta ao exemplo inicial (R$ 10.000 em 24x a 2% ao mês, um exemplo verificado na pesquisa)
+- O trabalho foi feito numa pasta local e entregue pelo conector do Drive, porque este Mac não tem a pasta sincronizada do Drive (I-18)

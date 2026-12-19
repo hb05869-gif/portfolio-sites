@@ -18,9 +18,9 @@ O conceito visual é o **timer de cozinha em formato de tomate** que deu nome à
 3. **Troca automática de modo ao fim do tempo**, com **som suave** (três notas de seno, volume baixo), **aviso visual** e botão **Som ligado/desligado**. A pausa longa vem depois de cada 4 ciclos de foco do dia. Opcionalmente, o próximo modo começa sozinho (desligado por padrão)
 4. **Contador de ciclos completos do dia e lista de tarefas:** adicionar, marcar como feita, remover e escolher "Focar nesta". **Ao fim de um ciclo, se há uma tarefa em foco, o aviso pergunta se ela foi concluída**, com "Marcar como feita" ou "Ainda não". Cada tarefa conta quantos ciclos recebeu
 5. **Histórico salvo no navegador (localStorage):** minutos focados e ciclos de hoje, o log do dia (hora, tipo, minutos e tarefa), os últimos dias e um botão "Apagar histórico"
-6. **Landing:** como funciona em 3 passos, por que focar em ciclos funciona, FAQ com 7 dúvidas reais e CTA final. **Sem depoimentos** (nenhum foi inventado)
+6. **Landing:** como funciona em 3 passos, por que focar em ciclos funciona, FAQ com 7 dúvidas reais e CTA final. **Sem depoimentos** (a instrução manda não inventar)
 
-**Decisões de produto:**
+**Decisões que tomei onde a instrução não definia** (o Spider pode discordar):
 - **Só conta ciclo de foco que chegou ao fim.** O tempo parcial (reiniciar no meio) não entra nos "minutos focados", e a página diz isso
 - **Se o tempo acabar com a página fechada**, o ciclo **não é contado** (não há como saber se houve foco), e o timer avisa. Se ainda houver tempo, ele continua de onde estava
 - **O próximo modo não começa sozinho por padrão:** a troca é automática, mas você decide quando iniciar. Dá para mudar em "Ajustar tempos"
@@ -69,9 +69,17 @@ Para abrir, dê dois cliques em `index.html` ou rode `python3 -m http.server` na
 
 **Ponto de injeção para testes:** `script.js` aceita um relógio falso em `window.__pomodoroClock` e expõe `window.__pomodoroTick`. Sem eles, usa `Date.now()` normalmente. Existem só para os testes automáticos conseguirem avançar 25 minutos de forma determinística.
 
-## Revisão
+## Skills usadas de fato
 
-Revisão manual por print (desktop 1440 px e celular 390 px, claro e escuro) e conferência de contraste, mais um roteiro de teste próprio em Chrome headless (abaixo).
+Combo do tipo "ferramenta" do manual (`frontend-design` → `web-design-guidelines` → `webapp-testing`):
+
+| Etapa | Skill do manual | O que aconteceu |
+|---|---|---|
+| Construir | `frontend-design` | **Usada.** Plano de design (paleta, tipografia, layout e princípios) revisado antes de construir, para não cair no creme com terracota nem no preto com acento ácido |
+| Revisar | `web-design-guidelines` | **Não estava disponível**, então não foi usada. Fiz **revisão manual por print** (desktop 1440 px e celular 390 px, claro e escuro) e conferência de contraste |
+| Testar | `webapp-testing` | **Não estava disponível**, então não foi usada. Fiz um **roteiro de teste próprio no Chrome headless** (abaixo) |
+
+As referências novas de `06-referencias` (Ponytail, Claude Code Setup, config de modelos etc.) não estavam instaladas aqui e não foram usadas.
 
 **O que a revisão encontrou e eu corrigi**
 - Checkboxes saindo como quadrados escuros no tema claro: o `color-scheme` só estava na meta tag. Agora está no CSS, junto com as cores de cada tema
@@ -105,5 +113,6 @@ Roteiro automático em Chrome headless, com **relógio falso** para avançar o t
 - **Tarefas:** não dá para renomear nem reordenar; o limite é de 100
 - **O contraste entre os modos é sutil de propósito** (um tom de fundo, sem segunda cor). Quem quiser um sinal mais forte de "estou na pausa" encontra só o rótulo e o fundo
 - **Confirmações com `window.confirm`** (trocar de modo no meio e apagar histórico) são funcionais, mas não são o desenho mais bonito
-- A seção "Por que focar em ciclos funciona" explica o método com raciocínio simples e avisa que não é promessa de resultado nem recomendação de saúde. **Não cita estudos**
+- A seção "Por que focar em ciclos funciona" explica o método com raciocínio simples e avisa que não é promessa de resultado nem recomendação de saúde. **Não cita estudos**, porque a pesquisa em `05-pesquisas` só traz a técnica e o autor
 - O histórico guarda no máximo 30 dias e 200 registros por dia; limpar os dados do site apaga tudo
+- O trabalho foi feito numa pasta local e entregue pelo conector do Drive, porque este Mac não tem a pasta sincronizada do Drive (I-18)

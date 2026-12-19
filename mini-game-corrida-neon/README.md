@@ -2,7 +2,7 @@
 
 Mini game de navegador em HTML, CSS e JavaScript puros, desenhado todo em canvas (sem imagens, sem biblioteca). Rodada 8: progressão bem mais lenta, física de verdade no carro, cenário sem "ver por dentro" dos prédios, tela cheia sem erro silencioso e app instalável (sobre a rodada 7: veículos 3D, três mapas e rampas). A identidade (menta, coral, âmbar, azul-noite e neon) é a mesma.
 
-**A pasta continua `mini-game-corrida-neon/`** para não quebrar o link da vitrine. O recorde salvo também usa as mesmas chaves de antes (`corrida-neon:*`), então quem já tinha recorde não o perde.
+**A pasta continua `mini-game-corrida-neon/`** para não quebrar o link da vitrine (regra I-15). O recorde salvo também usa as mesmas chaves de antes (`corrida-neon:*`), então quem já tinha recorde não o perde.
 
 ## O que mudou na rodada 8
 Feedback do Henrique jogando no celular: "o mapa troca rápido demais, a dificuldade sobe rápido demais, o carro não dá sensação de movimento e os prédios ficam vazados em subida, descida e curva".
@@ -15,7 +15,7 @@ Feedback do Henrique jogando no celular: "o mapa troca rápido demais, a dificul
 - Ganchos de teste novos: `render_game_to_text().car` (rolagem, arfagem, balanço, giro, velocidade lateral). Nada aparece na interface.
 
 ## O que mudou na rodada 7
-- **Veículos em 3D:** carros (jogador e tráfego), barcos e jatos agora são malhas 3D de verdade (polígonos com normais, montados em código), com volume, luz de cima e da esquerda, brilho, vidro com reflexo, pneus, lanternas e sombra. A câmera fica atrás e um pouco acima, então aparecem a tampa do porta-malas, o teto e as asas. Cada veículo continua sendo **um sprite desenhado uma vez** (um `drawImage` por quadro); o jogador tem 5 ângulos de giro e vira para o lado da troca de faixa. Barreiras (concreto, boias, painel de energia) e rampas também são 3D.
+- **Veículos em 3D:** carros (jogador e tráfego), barcos e jatos agora são malhas 3D de verdade (polígonos com normais, montados em código), com volume, luz de cima e da esquerda, brilho, vidro com reflexo, pneus, lanternas e sombra. A câmera fica atrás e um pouco acima, então aparecem a tampa do porta-malas, o teto e as asas. Cada veículo continua sendo **um sprite desenhado uma vez** (um `drawImage` por quadro); o jogador tem 5 ângulos de giro e vira para o lado da troca de faixa. Barreiras (concreto, boias, painel de energia) e rampas também são 3D. Custo por quadro antes e depois: veja `relatorio/RELATORIO.md`.
 - **Cenário coerente:** o carro anda no **asfalto** (como antes); o barco anda na **água** (canal de água mais clara, ondas e reflexos que correm, espuma nas bordas e nas divisórias, ondas em volta do casco, esteira e balanço); o jato **voa no céu** (corredor de vidro com trilhos de luz sobre uma camada de nuvens, com a cidade lá embaixo, sem postes no ar). Nos portais as três camadas se misturam em ~1,7 s, junto com o veículo.
 - **Rampas com sentido:** de vez em quando (cerca de uma vez a cada 20 a 55 s (medido com robô), no mínimo 6 fileiras entre uma e outra; nunca em funil, zigue-zague ou túnel) uma rampa aparece numa faixa livre e a fileira seguinte, 0,45 s depois, tem barreira nessa faixa. Quem pega a rampa salta por cima das barreiras daquela fileira ("Por cima! +60") e pousa com folga de pelo menos 0,8 s até a fileira seguinte. Quem não pega a rampa tem saída livre como em qualquer fileira (a regra de justiça vale igual). Só a fileira da rampa pode ser pulada; as outras batidas continuam valendo no ar. Fileira de rampa só tem barreiras (sem carros).
 - Ganchos novos de teste (não aparecem na interface): `?ramp=1` (rampa sempre que pode), `?ramp=0` (sem rampa), `window.__spriteSheet()` (devolve os sprites como imagem).
@@ -42,8 +42,8 @@ Teclado: setas ou A e D trocam de faixa; Shift, seta para cima ou W seguram o ni
 ## Ganchos de teste (não aparecem na interface)
 `?seed=N` (sorteio fixo), `?level=N`, `?freeze=1`, `?nohit=1`, `?lite=1`, `?curve=X`, `?beam=straight|off`, `?npc=0`, e novos: `?zone=open|hills|bridge|tunnel`, `?hill=X` (-1,5 a 1,5) e `?probe=1` (medidor de som). `window.render_game_to_text()` e `window.advanceTime(ms)` seguem como antes.
 
-## Stack e testes
-HTML, CSS e JavaScript puros; canvas 2D; Web Audio; service worker e manifesto (PWA); fonte Chakra Petch (Google Fonts). Testes com Playwright (Python) no Chrome, e a instalabilidade conferida pelo protocolo DevTools do Chrome (`Page.getInstallabilityErrors`).
+## Stack e skills
+HTML, CSS e JavaScript puros; canvas 2D; Web Audio; service worker e manifesto (PWA); fonte Chakra Petch (Google Fonts). Skills desta rodada (I-49): `webapp-testing` rodou (Playwright em Python no Chrome já instalado, com o `with_server.py` da skill). O **Chrome DevTools MCP** está instalado e conectado, mas **suas ferramentas não carregaram nesta sessão** (o servidor foi registrado depois que ela começou), então não rodou; o que ele daria (console, instalabilidade, inspeção) foi coberto por Playwright e pelo protocolo DevTools do próprio Chrome (`Page.getInstallabilityErrors`). Detalhes e o que não foi verificado: `RELATORIO.md` da entrega.
 
 ## Limites conhecidos
 Nada foi visto em aparelho real, Safari ou Firefox; o som nunca foi ouvido por uma pessoa; **a tela cheia real nunca entrou** (o Chrome sem janela recusa: só a recusa e o caminho de sucesso simulado foram testados); a instalação de verdade em Android e iPhone e o ícone na Tela de Início não foram vistos; a física do carro foi medida em números e em prints, mas ninguém "sentiu" no dedo; o tráfego e as batidas usam faixas, então curva, morro, ponte e túnel não mudam a dificuldade (são só imagem). Créditos: nenhuma imagem, música ou arte de terceiros.

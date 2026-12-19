@@ -39,7 +39,7 @@ Skip link; um `h1`, hierarquia sem saltos; `fieldset`/`legend` por item; todo ca
 
 ## Testado
 
-Playwright (Chrome headless). 136 verificações de fluxo, 17 de totais (contas à mão + 200 casos aleatórios contra um oráculo `Decimal` independente, com controle que precisa divergir), 5 do PDF gerado (1 e 3 páginas A4).
+Playwright (Chrome headless). 136 verificações de fluxo, 17 de totais (contas à mão + 200 casos aleatórios contra um oráculo `Decimal` independente, com controle que precisa divergir), 5 do PDF gerado (1 e 3 páginas A4). Detalhes, controles e o que **não** foi verificado: ver `RELATORIO.md` da entrega.
 
 ## Limites conhecidos
 
