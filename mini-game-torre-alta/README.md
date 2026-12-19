@@ -37,11 +37,11 @@ Largura do térreo e teto de largura recuperada: 170 unidades; o canteiro tem 36
 
 ## Arquivos
 
-`index.html`, `style.css`, `script.js`, `README.md`, `preview.png` (1440×810) e `vitrine-raiz/` (cópia da vitrine da raiz com o Torre Alta como terceiro jogo; veja o README dela). `prints/` e `relatorio/` **não vão para o repositório**.
+`index.html`, `style.css`, `script.js`, `README.md`, `preview.png` (1440×810).
 
-## Stack e skills
+## Stack e testes
 
-HTML5, CSS3, JavaScript puro, Canvas 2D, Web Audio. Fontes do sistema (serifa de livro para os títulos, sem fonte externa). **Nenhuma skill carregada** (`Impeccable`, `web-design-guidelines` e `webapp-testing` não existem neste ambiente): revisão por print em desktop, celular em pé, celular deitado e 320 px, e testes próprios com Playwright no Chrome do Mac.
+HTML5, CSS3, JavaScript puro, Canvas 2D, Web Audio. Fontes do sistema (serifa de livro para os títulos, sem fonte externa). Revisão por print em desktop, celular em pé, celular deitado e 320 px, e testes próprios com Playwright no Chrome.
 
 ## Ganchos de teste (não aparecem na interface)
 
@@ -49,4 +49,4 @@ HTML5, CSS3, JavaScript puro, Canvas 2D, Web Audio. Fontes do sistema (serifa de
 
 ## Testado e não verificado
 
-Veja o `RELATORIO.md` (em `relatorio/`). Resumo: 57 verificações automáticas passaram (regras, entradas por teclado, mouse e toque, recorde, pausa, calmo, movimento reduzido, torre de 45 andares, layout em 4 tamanhos, zero erro de console e zero 404). **Não foram verificados:** aparelho real, Safari, Firefox, leitor de tela, o som real (só a síntese), a tela cheia em aparelho real (o Chrome headless entrou em tela cheia, mas só conferi que entrou), e o jogo nas mãos de uma pessoa (o "fácil e viciante" é objetivo do pedido, não medido).
+Resumo: 57 verificações automáticas passaram (regras, entradas por teclado, mouse e toque, recorde, pausa, calmo, movimento reduzido, torre de 45 andares, layout em 4 tamanhos, zero erro de console e zero 404). **Não foram verificados:** aparelho real, Safari, Firefox, leitor de tela, o som real (só a síntese), a tela cheia em aparelho real (o Chrome headless entrou em tela cheia, mas só conferi que entrou), e o jogo nas mãos de uma pessoa (o "fácil e viciante" é objetivo do pedido, não medido).

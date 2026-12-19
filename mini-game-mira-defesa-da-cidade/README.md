@@ -39,11 +39,11 @@ Mini game de tiro para navegador: ao entardecer, drones de metal invadem a cidad
 
 ## Arquivos
 
-`index.html`, `style.css`, `script.js`, `README.md`, `preview.png` (1440×810) e `vitrine-raiz/` (cópia da vitrine da raiz com o card atualizado; veja o README dela). `prints/` e `relatorio/` **não vão para o repositório**.
+`index.html`, `style.css`, `script.js`, `README.md`, `preview.png` (1440×810).
 
-## Stack e skills
+## Stack e testes
 
-HTML5, CSS3, JavaScript puro, Canvas 2D, Web Audio. **Nenhuma skill carregada** nesta rodada (`Impeccable`, `web-design-guidelines` e `webapp-testing` não existem neste ambiente); revisão por print e testes próprios com Playwright no Chrome do Mac.
+HTML5, CSS3, JavaScript puro, Canvas 2D, Web Audio. Revisão por print e testes próprios com Playwright no Chrome.
 
 ## Ganchos de teste (não aparecem na interface)
 
@@ -51,10 +51,10 @@ HTML5, CSS3, JavaScript puro, Canvas 2D, Web Audio. **Nenhuma skill carregada** 
 
 ## Testado e não verificado
 
-Veja o `RELATORIO.md` (em `relatorio/`). Não verificados: aparelho real, Safari, Firefox, leitor de tela, tela cheia de verdade (o Chrome headless não entra em tela cheia) e o som real.
+Não verificados: aparelho real, Safari, Firefox, leitor de tela, tela cheia de verdade (o Chrome headless não entra em tela cheia) e o som real.
 
 
-## Ajustes do lote 3 (12/12/2026)
+## Ajustes de 12/12/2026
 
 - Aviso "Vire o celular" na paleta grafite/âmbar e com saída "Voltar à vitrine".
 - Topo das telas reservado para os botões de som e tela cheia (o título não fica mais coberto).
