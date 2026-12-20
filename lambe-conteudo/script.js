@@ -12,6 +12,12 @@
     instagram: { nome: "Instagram", sub: "no Instagram", dobra: 125, max: 2200, ctaBtn: "Copiar legenda do Instagram" }
   };
 
+  const RITMOS_CARROSSEL = {
+    lambe: ["gema", "claro", "escuro", "papel", "gema", "azul"],
+    editorial: ["claro", "papel", "gema", "claro", "escuro", "azul"],
+    tinta: ["escuro", "gema", "escuro", "claro", "gema", "escuro"]
+  };
+
   const TIPO_ROTULO = { ferramenta: "Ferramenta", jogo: "Mini game", site: "Site" };
 
   const FORMULAS = {
@@ -325,6 +331,7 @@
     expandido: { linkedin: false, instagram: false },
     slides: [],
     slideIdx: 0,
+    ritmoCarrossel: "lambe",
     duracao: "30",
     cenas: [],
     cenaIdx: 0,
@@ -371,8 +378,12 @@
     slideEtiqueta: document.getElementById("slide-etiqueta"),
     slideTitulo: document.getElementById("slide-titulo"),
     slideCorpo: document.getElementById("slide-corpo"),
+    slideNota: document.getElementById("slide-nota"),
     slideChecagens: document.getElementById("slide-checagens"),
     btnResetCarrossel: document.getElementById("btn-reset-carrossel"),
+    gradePopover: document.getElementById("grade-carrossel"),
+    gradeSlides: document.getElementById("grade-slides"),
+    btnGradeBaixar: document.getElementById("btn-grade-baixar"),
     // Vídeo
     cenasLista: document.getElementById("cenas-lista"),
     videoTempo: document.getElementById("video-tempo"),
@@ -399,11 +410,6 @@
     capaNome: document.getElementById("capa-nome"),
     capaStack: document.getElementById("capa-stack"),
     slidePalco: document.getElementById("slide-palco"),
-    palcoEtiqueta: document.getElementById("palco-etiqueta"),
-    palcoNum: document.getElementById("palco-num"),
-    palcoTitulo: document.getElementById("palco-titulo"),
-    palcoCorpo: document.getElementById("palco-corpo"),
-    palcoProjeto: document.getElementById("palco-projeto"),
     palcoPos: document.getElementById("palco-pos"),
     btnSlideAnt: document.getElementById("btn-slide-ant"),
     btnSlideProx: document.getElementById("btn-slide-prox"),
@@ -572,49 +578,85 @@
     return blocos.join("\n\n");
   }
 
-  /* ---------- 2. Gerador de Carrossel (6 slides 4:5) ---------- */
+  /* ---------- 2. Gerador de Carrossel Prime (6 slides 4:5 com desenho próprio) ---------- */
+  function temasDoRitmo() {
+    return RITMOS_CARROSSEL[estado.ritmoCarrossel] || RITMOS_CARROSSEL.lambe;
+  }
+
+  function aplicarRitmoNosSlides() {
+    const temas = temasDoRitmo();
+    estado.slides.forEach((s, i) => {
+      s.tema = temas[i] || "gema";
+    });
+  }
+
   function gerarSlides(p) {
     const detalhe = estado.detalhe.trim();
+    const temas = temasDoRitmo();
     const ctaCurto = estado.ctaModo === "comentario"
-      ? `Comenta “${p.palavraChave}” que eu te mando o link e conversamos sobre o seu negócio.`
-      : `Me chama no direct com “${p.palavraChave}” para montarmos o seu site ou ferramenta.`;
+      ? `COMENTA “${p.palavraChave}”`
+      : estado.ctaModo === "link"
+        ? "TESTA NO PORTFÓLIO"
+        : `DIRECT: “${p.palavraChave}”`;
+
+    const tituloCapa = estado.formula === "erros"
+      ? `3 ERROS EM ${p.nome.toUpperCase()}`
+      : estado.formula === "antes-depois"
+        ? `${p.nome.toUpperCase()}: ANTES E DEPOIS`
+        : p.nome.toUpperCase();
+
+    const corpoErro = estado.formula === "erros"
+      ? p.errosLista.map((item, i) => `${i + 1}. ${item}`).join("\n")
+      : `1. ${p.erroComum}\n2. ${p.errosLista[1] || p.consequencia}\n3. ${p.errosLista[2] || "Perder tempo com improviso no dia a dia."}`;
 
     return [
       {
+        papel: "capa",
         etiqueta: TIPO_ROTULO[p.tipo].toUpperCase(),
-        titulo: estado.formula === "erros" ? `3 ERROS QUE TRAVAM ${p.nome.toUpperCase()}` : p.nome.toUpperCase(),
+        titulo: tituloCapa,
         corpo: p.dor,
-        tema: "gema"
+        nota: "100% no navegador · pronto para uso",
+        tema: temas[0]
       },
       {
+        papel: "dor",
         etiqueta: "A DOR REAL",
-        titulo: "POR QUE ISSO CUSTA CARO",
-        corpo: `${p.consequencia}\n\nPúblico: ${p.publico}.`,
-        tema: "claro"
+        titulo: "POR QUE ISSO TRAVA A ROTINA",
+        corpo: p.consequencia,
+        nota: `Para: ${p.publico}`,
+        tema: temas[1]
       },
       {
-        etiqueta: "O ERRO COMUM",
+        papel: "erro",
+        etiqueta: "ERRO COMUM",
         titulo: "ONDE A MAIORIA TROPEÇA",
-        corpo: p.erroComum,
-        tema: "escuro"
+        corpo: corpoErro,
+        nota: "Evite esses 3 pontos antes de fechar cliente",
+        tema: temas[2]
       },
       {
+        papel: "solucao",
         etiqueta: "NA PRÁTICA",
         titulo: `COMO O ${p.nome.toUpperCase()} RESOLVE`,
         corpo: detalhe || p.resumo,
-        tema: "claro"
+        nota: p.stack.join(" · "),
+        tema: temas[3]
       },
       {
+        papel: "antes-depois",
         etiqueta: "ANTES × DEPOIS",
-        titulo: "O QUE MUDA NA ROTINA",
-        corpo: `Antes: ${p.antes}\n\nDepois: ${p.depois}`,
-        tema: "gema"
+        titulo: "O QUE MUDA NA HORA DE ATENDER",
+        corpo: `Antes: ${p.antes}\nDepois: ${p.depois}`,
+        nota: "Menos improviso, mais clareza no celular",
+        tema: temas[4]
       },
       {
+        papel: "cta",
         etiqueta: "PRÓXIMO PASSO",
         titulo: "QUER ISSO NO SEU NEGÓCIO?",
-        corpo: `${fraseOferta(p)}\n\n${ctaCurto}`,
-        tema: "escuro"
+        corpo: fraseOferta(p),
+        nota: ctaCurto,
+        tema: temas[5]
       }
     ];
   }
@@ -623,7 +665,8 @@
     const p = projetoAtual();
     const linhas = [`CARROSSEL — ${p.nome.toUpperCase()} (${estado.slides.length} slides · 1080×1350)`];
     estado.slides.forEach((s, i) => {
-      linhas.push(`\n--- Slide ${i + 1} (${s.etiqueta}) ---\n${s.titulo}\n${s.corpo}`);
+      const notaTxt = s.nota ? `\nDestaque: ${s.nota}` : "";
+      linhas.push(`\n--- Slide ${i + 1} (${s.etiqueta}) ---\n${s.titulo}\n${s.corpo}${notaTxt}`);
     });
     return linhas.join("\n");
   }
@@ -1051,7 +1094,292 @@
     }
   }
 
-  /* ---------- Renderização: Carrossel ---------- */
+  /* ---------- Renderização: Carrossel Prime ---------- */
+  function parseAntesDepois(texto) {
+    const m = String(texto).match(/Antes:\s*([\s\S]*?)(?:\n+\s*Depois:\s*([\s\S]*))?$/i);
+    if (!m) return null;
+    const antes = (m[1] || "").trim();
+    const depois = (m[2] || "").trim();
+    if (!antes && !depois) return null;
+    return { antes, depois };
+  }
+
+  function parseItensNumerados(texto) {
+    const linhas = String(texto)
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (linhas.length >= 2 && linhas.every((l) => /^\d+[\.\)]\s+/.test(l))) {
+      return linhas.map((l) => l.replace(/^\d+[\.\)]\s+/, "").trim());
+    }
+    return null;
+  }
+
+  function montarPalcoSlide(alvo, s, idx, total, p) {
+    const papel = s.papel || ["capa", "dor", "erro", "solucao", "antes-depois", "cta"][idx] || "capa";
+    const numStr = `${String(idx + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
+    const temaCls = `slide-palco--${s.tema || "gema"}`;
+    const faixaCls = papel === "dor"
+      ? (s.tema === "gema" ? " slide-palco--faixa-azul" : " slide-palco--faixa-gema")
+      : "";
+
+    alvo.className = `slide-palco ${temaCls}${faixaCls}`;
+    alvo.textContent = "";
+    alvo.setAttribute("aria-label", `Slide ${idx + 1} de ${total}: ${s.titulo}. ${s.corpo}`);
+
+    // Numeral gigante de impressão
+    const marcaNum = document.createElement("span");
+    marcaNum.className = "slide-palco__marca-num";
+    marcaNum.setAttribute("aria-hidden", "true");
+    marcaNum.textContent = String(idx + 1).padStart(2, "0");
+    alvo.appendChild(marcaNum);
+
+    // Topo
+    const topo = document.createElement("div");
+    topo.className = "slide-palco__topo";
+
+    const etiq = document.createElement("span");
+    etiq.className = `slide-palco__etiqueta${papel === "erro" ? " slide-palco__etiqueta--erro" : ""}`;
+    etiq.textContent = papel === "erro" ? `✕ ${s.etiqueta}` : s.etiqueta;
+
+    const num = document.createElement("span");
+    num.className = "slide-palco__num";
+    num.textContent = numStr;
+
+    topo.append(etiq, num);
+    alvo.appendChild(topo);
+
+    // Miolo por papel
+    const miolo = document.createElement("div");
+    miolo.className = "slide-palco__miolo";
+
+    const tit = document.createElement("p");
+    tit.className = `slide-palco__titulo${papel === "capa" ? " slide-palco__titulo--capa" : ""}`;
+    tit.textContent = s.titulo;
+
+    if (papel === "capa") {
+      miolo.appendChild(tit);
+      const caixa = document.createElement("div");
+      caixa.className = `slide-palco__caixa${s.tema === "escuro" ? " slide-palco__caixa--escura" : ""}`;
+      const corpo = document.createElement("p");
+      corpo.className = "slide-palco__corpo";
+      corpo.textContent = s.corpo;
+      caixa.appendChild(corpo);
+      miolo.appendChild(caixa);
+      if (s.nota) {
+        const nota = document.createElement("p");
+        nota.className = "slide-palco__nota";
+        nota.textContent = s.nota;
+        miolo.appendChild(nota);
+      }
+    } else if (papel === "dor") {
+      miolo.appendChild(tit);
+      const caixa = document.createElement("div");
+      caixa.className = `slide-palco__caixa${s.tema === "claro" ? " slide-palco__caixa--papel" : s.tema === "escuro" ? " slide-palco__caixa--escura" : ""}`;
+      const corpo = document.createElement("p");
+      corpo.className = "slide-palco__corpo";
+      corpo.textContent = s.corpo;
+      caixa.appendChild(corpo);
+      miolo.appendChild(caixa);
+      if (s.nota) {
+        const nota = document.createElement("p");
+        nota.className = "slide-palco__nota";
+        nota.textContent = s.nota;
+        miolo.appendChild(nota);
+      }
+    } else if (papel === "erro") {
+      miolo.appendChild(tit);
+      const itens = parseItensNumerados(s.corpo);
+      if (itens) {
+        const ul = document.createElement("ul");
+        ul.className = "slide-palco__lista";
+        itens.slice(0, 3).forEach((txt, i) => {
+          const li = document.createElement("li");
+          const badge = document.createElement("span");
+          badge.className = "slide-palco__idx";
+          badge.textContent = `0${i + 1}`;
+          const spanTxt = document.createElement("span");
+          spanTxt.textContent = txt;
+          li.append(badge, spanTxt);
+          ul.appendChild(li);
+        });
+        miolo.appendChild(ul);
+      } else {
+        const caixa = document.createElement("div");
+        caixa.className = `slide-palco__caixa${s.tema === "escuro" ? " slide-palco__caixa--escura" : ""}`;
+        const corpo = document.createElement("p");
+        corpo.className = "slide-palco__corpo";
+        corpo.textContent = s.corpo;
+        caixa.appendChild(corpo);
+        miolo.appendChild(caixa);
+      }
+      if (s.nota) {
+        const nota = document.createElement("p");
+        nota.className = "slide-palco__nota";
+        nota.textContent = s.nota;
+        miolo.appendChild(nota);
+      }
+    } else if (papel === "solucao") {
+      const janela = document.createElement("div");
+      janela.className = "slide-palco__janela";
+
+      const barra = document.createElement("div");
+      barra.className = "slide-palco__janela-barra";
+      const barraNome = document.createElement("span");
+      barraNome.textContent = p.nome;
+      const barraTag = document.createElement("span");
+      barraTag.textContent = "100% NO NAVEGADOR";
+      barra.append(barraNome, barraTag);
+
+      const jCorpo = document.createElement("div");
+      jCorpo.className = "slide-palco__janela-corpo";
+      jCorpo.appendChild(tit);
+
+      const corpo = document.createElement("p");
+      corpo.className = "slide-palco__corpo";
+      corpo.textContent = s.corpo;
+      jCorpo.appendChild(corpo);
+
+      const stackTxt = s.nota || p.stack.join(" · ");
+      const chipsWrap = document.createElement("div");
+      chipsWrap.className = "slide-palco__chips";
+      stackTxt.split(/\s*[·,]\s*/).filter(Boolean).slice(0, 5).forEach((item) => {
+        const chip = document.createElement("span");
+        chip.textContent = item;
+        chipsWrap.appendChild(chip);
+      });
+      jCorpo.appendChild(chipsWrap);
+
+      janela.append(barra, jCorpo);
+      miolo.appendChild(janela);
+    } else if (papel === "antes-depois") {
+      miolo.appendChild(tit);
+      const split = parseAntesDepois(s.corpo);
+      if (split) {
+        const wrap = document.createElement("div");
+        wrap.className = "slide-palco__split";
+
+        const bAntes = document.createElement("div");
+        bAntes.className = "slide-palco__bloco slide-palco__bloco--antes";
+        const sAntes = document.createElement("span");
+        sAntes.className = "slide-palco__selo-split";
+        sAntes.textContent = "ANTES";
+        const tAntes = document.createElement("p");
+        tAntes.className = "slide-palco__corpo";
+        tAntes.textContent = split.antes;
+        bAntes.append(sAntes, tAntes);
+
+        const seta = document.createElement("span");
+        seta.className = "slide-palco__seta-meio";
+        seta.setAttribute("aria-hidden", "true");
+        seta.textContent = "↓";
+
+        const bDepois = document.createElement("div");
+        bDepois.className = "slide-palco__bloco slide-palco__bloco--depois";
+        const sDepois = document.createElement("span");
+        sDepois.className = "slide-palco__selo-split";
+        sDepois.textContent = "DEPOIS";
+        const tDepois = document.createElement("p");
+        tDepois.className = "slide-palco__corpo";
+        tDepois.textContent = split.depois || s.nota || "";
+        bDepois.append(sDepois, tDepois);
+
+        wrap.append(bAntes, seta, bDepois);
+        miolo.appendChild(wrap);
+      } else {
+        const caixa = document.createElement("div");
+        caixa.className = "slide-palco__caixa";
+        const corpo = document.createElement("p");
+        corpo.className = "slide-palco__corpo";
+        corpo.textContent = s.corpo;
+        caixa.appendChild(corpo);
+        miolo.appendChild(caixa);
+      }
+    } else {
+      // cta
+      miolo.appendChild(tit);
+      const corpo = document.createElement("p");
+      corpo.className = "slide-palco__corpo";
+      corpo.textContent = s.corpo;
+      miolo.appendChild(corpo);
+
+      const ctaCard = document.createElement("div");
+      ctaCard.className = "slide-palco__cta-card";
+      const ctaRot = document.createElement("span");
+      ctaRot.className = "slide-palco__cta-rotulo";
+      ctaRot.textContent = "Faça agora";
+      const ctaChave = document.createElement("span");
+      ctaChave.className = "slide-palco__cta-chave";
+      ctaChave.textContent = s.nota || `DIRECT: “${p.palavraChave}”`;
+      ctaCard.append(ctaRot, ctaChave);
+      miolo.appendChild(ctaCard);
+    }
+
+    alvo.appendChild(miolo);
+
+    // Rodapé com barra de progresso de 6 traços
+    const rodWrap = document.createElement("div");
+    rodWrap.className = "slide-palco__rodape-wrap";
+
+    const prog = document.createElement("div");
+    prog.className = "slide-palco__progresso";
+    prog.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < total; i += 1) {
+      const traco = document.createElement("span");
+      if (i <= idx) traco.className = "ativo";
+      prog.appendChild(traco);
+    }
+
+    const rod = document.createElement("div");
+    rod.className = "slide-palco__rodape";
+    const autor = document.createElement("span");
+    autor.textContent = `${p.nome} · Henrique Magalhães`;
+    const acao = document.createElement("span");
+    acao.className = "slide-palco__arrasta";
+    acao.textContent = idx < total - 1 ? "ARRASTA →" : "SALVA ESSE POST";
+
+    rod.append(autor, acao);
+    rodWrap.append(prog, rod);
+    alvo.appendChild(rodWrap);
+  }
+
+  function renderizarGradeSlides() {
+    const p = projetoAtual();
+    el.gradeSlides.textContent = "";
+    estado.slides.forEach((sl, i) => {
+      const item = document.createElement("div");
+      item.className = "grade-item";
+
+      const btnEditar = document.createElement("button");
+      btnEditar.type = "button";
+      btnEditar.className = "grade-item__btn";
+      const palcoMini = document.createElement("div");
+      montarPalcoSlide(palcoMini, sl, i, estado.slides.length, p);
+      btnEditar.appendChild(palcoMini);
+      btnEditar.addEventListener("click", () => {
+        estado.slideIdx = i;
+        renderizarCarrossel();
+        if (el.gradePopover.matches(":popover-open")) el.gradePopover.hidePopover();
+        el.slideTitulo.focus();
+      });
+
+      const rod = document.createElement("div");
+      rod.className = "grade-item__rodape";
+      const lbl = document.createElement("span");
+      lbl.className = "slide-editor__cont";
+      lbl.textContent = `Slide ${i + 1} · ${sl.etiqueta}`;
+      const btnBaixar = document.createElement("button");
+      btnBaixar.type = "button";
+      btnBaixar.className = "btn btn--linha btn--p";
+      btnBaixar.textContent = "Baixar PNG";
+      btnBaixar.addEventListener("click", () => baixarSlidePNG(i));
+
+      rod.append(lbl, btnBaixar);
+      item.append(btnEditar, rod);
+      el.gradeSlides.appendChild(item);
+    });
+  }
+
   function renderizarCarrossel() {
     const p = projetoAtual();
     const idx = estado.slideIdx;
@@ -1064,7 +1392,21 @@
       btn.type = "button";
       btn.className = "slide-pill";
       btn.setAttribute("aria-pressed", String(i === idx));
-      btn.textContent = `${i + 1}. ${sl.etiqueta.slice(0, 14)}`;
+
+      const topo = document.createElement("span");
+      topo.className = "slide-pill__topo";
+      const num = document.createElement("span");
+      num.textContent = `0${i + 1}`;
+      const cor = document.createElement("span");
+      cor.className = `slide-pill__cor slide-pill__cor--${sl.tema || "gema"}`;
+      cor.setAttribute("aria-hidden", "true");
+      topo.append(num, cor);
+
+      const nome = document.createElement("span");
+      nome.className = "slide-pill__nome";
+      nome.textContent = sl.etiqueta;
+
+      btn.append(topo, nome);
       btn.addEventListener("click", () => {
         estado.slideIdx = i;
         renderizarCarrossel();
@@ -1076,18 +1418,19 @@
     if (el.slideEtiqueta.value !== s.etiqueta) el.slideEtiqueta.value = s.etiqueta;
     if (el.slideTitulo.value !== s.titulo) el.slideTitulo.value = s.titulo;
     if (el.slideCorpo.value !== s.corpo) el.slideCorpo.value = s.corpo;
+    if (el.slideNota.value !== (s.nota || "")) el.slideNota.value = s.nota || "";
 
     const totalChars = s.titulo.length + s.corpo.length;
     el.slideCont.textContent = `${fmtNum.format(totalChars)} caracteres`;
 
     el.slideChecagens.textContent = "";
     const checks = [
-      s.titulo.length <= 48
-        ? { tipo: "ok", texto: `Título ok (${s.titulo.length}/48)` }
-        : { tipo: "aviso", texto: `Título longo (${s.titulo.length}/48)` },
-      s.corpo.length <= 165
-        ? { tipo: "ok", texto: `Texto legível no celular (${s.corpo.length}/165)` }
-        : { tipo: "aviso", texto: `Texto denso pro slide (${s.corpo.length}/165)` }
+      s.titulo.length <= 44
+        ? { tipo: "ok", texto: `Título ok (${s.titulo.length}/44)` }
+        : { tipo: "aviso", texto: `Título longo (${s.titulo.length}/44)` },
+      s.corpo.length <= 160
+        ? { tipo: "ok", texto: `Leitura limpa no celular (${s.corpo.length}/160)` }
+        : { tipo: "aviso", texto: `Texto denso pro slide (${s.corpo.length}/160)` }
     ];
     checks.forEach((c) => {
       const li = document.createElement("li");
@@ -1096,15 +1439,9 @@
       el.slideChecagens.appendChild(li);
     });
 
-    // Palco 4:5
-    el.slidePalco.className = `slide-palco${s.tema === "escuro" ? " slide-palco--escuro" : s.tema === "claro" ? " slide-palco--claro" : ""}`;
-    el.palcoEtiqueta.textContent = s.etiqueta;
-    el.palcoNum.textContent = `${String(idx + 1).padStart(2, "0")}/${String(estado.slides.length).padStart(2, "0")}`;
-    el.palcoTitulo.textContent = s.titulo;
-    el.palcoCorpo.textContent = s.corpo;
-    el.palcoProjeto.textContent = p.nome;
+    montarPalcoSlide(el.slidePalco, s, idx, estado.slides.length, p);
     el.palcoPos.textContent = `${idx + 1} / ${estado.slides.length}`;
-    el.slidePalco.setAttribute("aria-label", `Slide ${idx + 1} de ${estado.slides.length}: ${s.titulo}. ${s.corpo}`);
+    renderizarGradeSlides();
   }
 
   /* ---------- Renderização: Vídeo ---------- */
@@ -1419,72 +1756,373 @@
     mostrarAviso(`Capa de ${p.nome} baixada em PNG (1080×1080).`);
   }
 
-  function desenharSlideCanvas(slide, idx, total, projetoNome) {
+  function roundRectFill(ctx, x, y, w, h, r, fill, stroke, lineW) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineW || 4;
+      ctx.stroke();
+    }
+  }
+
+  function desenharSlideCanvas(slide, idx, total, projeto) {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
     const ctx = canvas.getContext("2d");
 
-    const bg = slide.tema === "escuro" ? "#141210" : slide.tema === "claro" ? "#FFFFFF" : "#F2C12E";
-    const fg = slide.tema === "escuro" ? "#FFFFFF" : "#141210";
-    const badgeBg = slide.tema === "escuro" ? "#F2C12E" : "#141210";
-    const badgeFg = slide.tema === "escuro" ? "#141210" : "#F2C12E";
+    const tema = slide.tema || "gema";
+    const papel = slide.papel || ["capa", "dor", "erro", "solucao", "antes-depois", "cta"][idx] || "capa";
 
-    ctx.fillStyle = bg;
+    const PAL = {
+      gema: { bg: "#F2C12E", fg: "#141210", badgeBg: "#141210", badgeFg: "#F2C12E", boxBg: "#FFFFFF", boxFg: "#141210", boxBorder: "#141210" },
+      claro: { bg: "#FFFFFF", fg: "#141210", badgeBg: "#141210", badgeFg: "#F2C12E", boxBg: "#EEF1F6", boxFg: "#141210", boxBorder: "#141210" },
+      papel: { bg: "#EEF1F6", fg: "#141210", badgeBg: "#141210", badgeFg: "#F2C12E", boxBg: "#FFFFFF", boxFg: "#141210", boxBorder: "#141210" },
+      escuro: { bg: "#141210", fg: "#FFFFFF", badgeBg: "#F2C12E", badgeFg: "#141210", boxBg: "rgba(255,255,255,0.08)", boxFg: "#FFFFFF", boxBorder: "#F2C12E" },
+      azul: { bg: "#1842B8", fg: "#FFFFFF", badgeBg: "#F2C12E", badgeFg: "#141210", boxBg: "#FFFFFF", boxFg: "#141210", boxBorder: "#141210" }
+    }[tema] || { bg: "#F2C12E", fg: "#141210", badgeBg: "#141210", badgeFg: "#F2C12E", boxBg: "#FFFFFF", boxFg: "#141210", boxBorder: "#141210" };
+
+    // Fundo
+    ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, 1080, 1350);
-    ctx.strokeStyle = slide.tema === "escuro" ? "#F2C12E" : "#141210";
-    ctx.lineWidth = 18;
-    ctx.strokeRect(36, 36, 1008, 1278);
 
-    // Topo
-    ctx.font = '700 32px "Atkinson Hyperlegible Next", sans-serif';
-    const ew = ctx.measureText(slide.etiqueta).width;
-    ctx.fillStyle = badgeBg;
-    ctx.fillRect(96, 104, ew + 48, 60);
-    ctx.fillStyle = badgeFg;
-    ctx.textBaseline = "middle";
-    ctx.fillText(slide.etiqueta, 120, 134);
+    // Faixa lateral (lâmina 2)
+    const ox = papel === "dor" ? 104 : 76;
+    const larguraMiolo = 1080 - ox - 76;
+    if (papel === "dor") {
+      ctx.fillStyle = tema === "gema" ? "#1842B8" : "#F2C12E";
+      ctx.fillRect(0, 0, 34, 1350);
+      ctx.fillStyle = "#141210";
+      ctx.fillRect(34, 0, 4, 1350);
+    }
 
-    ctx.fillStyle = fg;
-    ctx.font = '800 48px "Big Shoulders Display", "Arial Narrow", sans-serif';
+    // Cantoneiras tipográficas de gráfica
+    ctx.save();
+    ctx.globalAlpha = 0.42;
+    ctx.strokeStyle = PAL.fg;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(28, 72); ctx.lineTo(28, 28); ctx.lineTo(72, 28);
+    ctx.moveTo(1008, 1322); ctx.lineTo(1052, 1322); ctx.lineTo(1052, 1278);
+    ctx.stroke();
+    ctx.restore();
+
+    // Numeral gigante marca d'água (abaixo do badge 01/06 para respirar limpo)
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+    ctx.fillStyle = PAL.fg;
+    ctx.font = '900 250px "Big Shoulders Display", "Arial Narrow", sans-serif';
     ctx.textAlign = "right";
-    ctx.fillText(`${String(idx + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`, 984, 134);
+    ctx.textBaseline = "top";
+    ctx.fillText(String(idx + 1).padStart(2, "0"), 1004, 138);
+    ctx.restore();
+
+    // Topo: etiqueta + 01/06
+    const etiqTxt = papel === "erro" ? `✕ ${slide.etiqueta}` : slide.etiqueta;
+    ctx.font = '700 30px "Atkinson Hyperlegible Next", sans-serif';
+    const ew = ctx.measureText(etiqTxt).width;
+    const eBg = papel === "erro" ? "#FFFFFF" : PAL.badgeBg;
+    const eFg = papel === "erro" ? "#B91C1C" : PAL.badgeFg;
+    roundRectFill(ctx, ox, 76, ew + 44, 58, 4, eBg, papel === "erro" ? "#B91C1C" : null, 4);
+    ctx.fillStyle = eFg;
+    ctx.textBaseline = "middle";
+    ctx.fillText(etiqTxt, ox + 22, 105);
+
+    const numTxt = `${String(idx + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
+    ctx.font = '800 40px "Big Shoulders Display", "Arial Narrow", sans-serif';
+    const nw = ctx.measureText(numTxt).width;
+    roundRectFill(ctx, 1080 - 76 - nw - 32, 78, nw + 32, 54, 4, null, PAL.fg, 3);
+    ctx.fillStyle = PAL.fg;
+    ctx.textAlign = "right";
+    ctx.fillText(numTxt, 1080 - 76 - 16, 105);
     ctx.textAlign = "left";
 
-    // Título
-    ctx.fillStyle = fg;
-    ctx.font = '900 112px "Big Shoulders Display", "Arial Narrow", sans-serif';
+    // Miolo por papel
+    let y = 210;
     ctx.textBaseline = "top";
-    let y = 270;
-    quebrarLinhas(ctx, slide.titulo.toUpperCase(), 888).slice(0, 4).forEach((l) => {
-      ctx.fillText(l, 96, y);
-      y += 112;
-    });
 
-    // Corpo
-    ctx.font = '400 42px "Atkinson Hyperlegible Next", sans-serif';
-    let yc = Math.max(y + 48, 680);
-    quebrarLinhas(ctx, slide.corpo, 888).slice(0, 7).forEach((l) => {
-      if (l) ctx.fillText(l, 96, yc);
-      yc += 58;
-    });
+    if (papel === "capa") {
+      ctx.fillStyle = PAL.fg;
+      ctx.font = '900 120px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      const lTit = quebrarLinhas(ctx, slide.titulo.toUpperCase(), larguraMiolo).slice(0, 4);
+      lTit.forEach((l) => {
+        ctx.fillText(l, ox, y);
+        y += 118;
+      });
+      y += 14;
+      ctx.fillRect(ox, y, larguraMiolo, 8);
+      y += 38;
 
-    // Rodapé
-    ctx.fillStyle = fg;
-    ctx.fillRect(96, 1188, 888, 4);
-    ctx.font = '700 32px "Atkinson Hyperlegible Next", sans-serif';
-    ctx.fillText(projetoNome, 96, 1220);
+      ctx.font = '400 38px "Atkinson Hyperlegible Next", sans-serif';
+      const lCorpo = quebrarLinhas(ctx, slide.corpo, larguraMiolo - 64).slice(0, 5);
+      const boxH = Math.max(160, lCorpo.length * 52 + 64);
+      roundRectFill(ctx, ox, y, larguraMiolo, boxH, 8, PAL.boxBg, PAL.boxBorder, 4);
+      ctx.fillStyle = PAL.boxFg;
+      let yc = y + 32;
+      lCorpo.forEach((l) => {
+        if (l) ctx.fillText(l, ox + 32, yc);
+        yc += 52;
+      });
+      y += boxH + 34;
+
+      if (slide.nota && y < 1100) {
+        ctx.fillStyle = PAL.fg;
+        ctx.fillRect(ox, y, 8, 46);
+        ctx.font = '700 32px "Atkinson Hyperlegible Next", sans-serif';
+        ctx.fillText(slide.nota, ox + 26, y + 6);
+      }
+    } else if (papel === "dor") {
+      ctx.fillStyle = PAL.fg;
+      ctx.font = '900 104px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      quebrarLinhas(ctx, slide.titulo.toUpperCase(), larguraMiolo).slice(0, 3).forEach((l) => {
+        ctx.fillText(l, ox, y);
+        y += 102;
+      });
+      y += 28;
+
+      ctx.font = '400 38px "Atkinson Hyperlegible Next", sans-serif';
+      const lCorpo = quebrarLinhas(ctx, slide.corpo, larguraMiolo - 64).slice(0, 6);
+      const boxH = Math.max(160, lCorpo.length * 54 + 64);
+      roundRectFill(ctx, ox, y, larguraMiolo, boxH, 8, PAL.boxBg, PAL.boxBorder, 4);
+      ctx.fillStyle = PAL.boxFg;
+      let yc = y + 32;
+      lCorpo.forEach((l) => {
+        if (l) ctx.fillText(l, ox + 32, yc);
+        yc += 54;
+      });
+      y += boxH + 34;
+
+      if (slide.nota && y < 1120) {
+        ctx.fillStyle = PAL.fg;
+        ctx.fillRect(ox, y, 8, 76);
+        ctx.font = '700 30px "Atkinson Hyperlegible Next", sans-serif';
+        quebrarLinhas(ctx, slide.nota, larguraMiolo - 32).slice(0, 2).forEach((l, li) => {
+          ctx.fillText(l, ox + 26, y + li * 40);
+        });
+      }
+    } else if (papel === "erro") {
+      ctx.fillStyle = PAL.fg;
+      ctx.font = '900 100px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      quebrarLinhas(ctx, slide.titulo.toUpperCase(), larguraMiolo).slice(0, 3).forEach((l) => {
+        ctx.fillText(l, ox, y);
+        y += 98;
+      });
+      y += 28;
+
+      const itens = parseItensNumerados(slide.corpo);
+      if (itens) {
+        itens.slice(0, 3).forEach((txt, i) => {
+          ctx.font = '400 32px "Atkinson Hyperlegible Next", sans-serif';
+          const linhasIt = quebrarLinhas(ctx, txt, larguraMiolo - 130).slice(0, 3);
+          const itemH = Math.max(106, linhasIt.length * 44 + 42);
+          roundRectFill(ctx, ox, y, larguraMiolo, itemH, 6, PAL.boxBg, PAL.boxBorder, 3);
+          roundRectFill(ctx, ox + 22, y + 22, 54, 54, 4, "#F2C12E", null, 0);
+          ctx.fillStyle = "#141210";
+          ctx.font = '800 34px "Big Shoulders Display", "Arial Narrow", sans-serif';
+          ctx.textAlign = "center";
+          ctx.fillText(`0${i + 1}`, ox + 49, y + 32);
+          ctx.textAlign = "left";
+
+          ctx.fillStyle = PAL.fg;
+          ctx.font = '400 32px "Atkinson Hyperlegible Next", sans-serif';
+          linhasIt.forEach((l, li) => {
+            ctx.fillText(l, ox + 96, y + 24 + li * 44);
+          });
+          y += itemH + 20;
+        });
+      } else {
+        ctx.font = '400 38px "Atkinson Hyperlegible Next", sans-serif';
+        const lCorpo = quebrarLinhas(ctx, slide.corpo, larguraMiolo - 64).slice(0, 6);
+        const boxH = Math.max(180, lCorpo.length * 54 + 64);
+        roundRectFill(ctx, ox, y, larguraMiolo, boxH, 8, PAL.boxBg, PAL.boxBorder, 4);
+        ctx.fillStyle = PAL.boxFg;
+        lCorpo.forEach((l, li) => {
+          if (l) ctx.fillText(l, ox + 32, y + 32 + li * 54);
+        });
+        y += boxH + 28;
+      }
+
+      if (slide.nota && y < 1140) {
+        ctx.fillStyle = PAL.fg;
+        ctx.fillRect(ox, y + 4, 8, 42);
+        ctx.font = '700 28px "Atkinson Hyperlegible Next", sans-serif';
+        ctx.fillText(slide.nota, ox + 26, y + 8);
+      }
+    } else if (papel === "solucao") {
+      const janY = 210;
+      const janH = 880;
+      roundRectFill(ctx, ox, janY, larguraMiolo, janH, 10, "#FFFFFF", "#141210", 5);
+      // Barra azul da janela
+      roundRectFill(ctx, ox, janY, larguraMiolo, 82, 10, "#1842B8", "#141210", 5);
+      ctx.fillStyle = "#1842B8";
+      ctx.fillRect(ox + 3, janY + 50, larguraMiolo - 6, 32);
+      ctx.fillStyle = "#141210";
+      ctx.fillRect(ox, janY + 80, larguraMiolo, 4);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = '700 30px "Atkinson Hyperlegible Next", sans-serif';
+      ctx.textBaseline = "middle";
+      ctx.fillText(projeto.nome, ox + 32, janY + 41);
+      ctx.textAlign = "right";
+      ctx.fillText("100% NO NAVEGADOR", ox + larguraMiolo - 32, janY + 41);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+
+      let jy = janY + 132;
+      ctx.fillStyle = "#141210";
+      ctx.font = '900 96px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      quebrarLinhas(ctx, slide.titulo.toUpperCase(), larguraMiolo - 72).slice(0, 3).forEach((l) => {
+        ctx.fillText(l, ox + 36, jy);
+        jy += 94;
+      });
+      jy += 26;
+
+      ctx.font = '400 37px "Atkinson Hyperlegible Next", sans-serif';
+      quebrarLinhas(ctx, slide.corpo, larguraMiolo - 72).slice(0, 6).forEach((l) => {
+        if (l) ctx.fillText(l, ox + 36, jy);
+        jy += 52;
+      });
+
+      // Chips da stack na base da janela
+      const stackTxt = slide.nota || projeto.stack.join(" · ");
+      const chips = stackTxt.split(/\s*[·,]\s*/).filter(Boolean).slice(0, 5);
+      let cx = ox + 36;
+      const cy = janY + janH - 94;
+      ctx.font = '700 28px "Atkinson Hyperlegible Next", sans-serif';
+      chips.forEach((chip) => {
+        const cw = ctx.measureText(chip).width + 36;
+        if (cx + cw < ox + larguraMiolo - 30) {
+          roundRectFill(ctx, cx, cy, cw, 52, 4, "#141210", null, 0);
+          ctx.fillStyle = "#F2C12E";
+          ctx.textBaseline = "middle";
+          ctx.fillText(chip, cx + 18, cy + 26);
+          cx += cw + 14;
+        }
+      });
+      ctx.textBaseline = "top";
+    } else if (papel === "antes-depois") {
+      ctx.fillStyle = PAL.fg;
+      ctx.font = '900 96px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      quebrarLinhas(ctx, slide.titulo.toUpperCase(), larguraMiolo).slice(0, 3).forEach((l) => {
+        ctx.fillText(l, ox, y);
+        y += 94;
+      });
+      y += 28;
+
+      const split = parseAntesDepois(slide.corpo);
+      if (split) {
+        const drawSplitBox = (rotulo, textoBox, bgBox, seloBg, seloFg, boxY) => {
+          ctx.font = '400 34px "Atkinson Hyperlegible Next", sans-serif';
+          const linhasB = quebrarLinhas(ctx, textoBox, larguraMiolo - 64).slice(0, 4);
+          const hB = Math.max(190, linhasB.length * 48 + 108);
+          roundRectFill(ctx, ox, boxY, larguraMiolo, hB, 8, bgBox, "#141210", 4);
+          ctx.font = '700 26px "Atkinson Hyperlegible Next", sans-serif';
+          const sw = ctx.measureText(rotulo).width + 34;
+          roundRectFill(ctx, ox + 28, boxY + 24, sw, 46, 4, seloBg, null, 0);
+          ctx.fillStyle = seloFg;
+          ctx.textBaseline = "middle";
+          ctx.fillText(rotulo, ox + 45, boxY + 47);
+          ctx.textBaseline = "top";
+          ctx.fillStyle = "#141210";
+          ctx.font = '400 34px "Atkinson Hyperlegible Next", sans-serif';
+          linhasB.forEach((l, li) => {
+            ctx.fillText(l, ox + 28, boxY + 90 + li * 48);
+          });
+          return boxY + hB;
+        };
+
+        const fimAntes = drawSplitBox("ANTES", split.antes, "#EEF1F6", "#141210", "#FFFFFF", y);
+        // Seta circular no centro
+        ctx.beginPath();
+        ctx.arc(540, fimAntes + 34, 30, 0, Math.PI * 2);
+        ctx.fillStyle = "#141210";
+        ctx.fill();
+        ctx.fillStyle = "#F2C12E";
+        ctx.font = '700 34px "Atkinson Hyperlegible Next", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("↓", 540, fimAntes + 34);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+
+        drawSplitBox("DEPOIS", split.depois || slide.nota || "", "#F2C12E", "#1842B8", "#FFFFFF", fimAntes + 68);
+      } else {
+        ctx.font = '400 38px "Atkinson Hyperlegible Next", sans-serif';
+        const lCorpo = quebrarLinhas(ctx, slide.corpo, larguraMiolo - 64).slice(0, 6);
+        const boxH = Math.max(180, lCorpo.length * 54 + 64);
+        roundRectFill(ctx, ox, y, larguraMiolo, boxH, 8, PAL.boxBg, PAL.boxBorder, 4);
+        ctx.fillStyle = PAL.boxFg;
+        lCorpo.forEach((l, li) => {
+          if (l) ctx.fillText(l, ox + 32, y + 32 + li * 54);
+        });
+      }
+    } else {
+      // cta
+      ctx.fillStyle = PAL.fg;
+      ctx.font = '900 110px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      quebrarLinhas(ctx, slide.titulo.toUpperCase(), larguraMiolo).slice(0, 3).forEach((l) => {
+        ctx.fillText(l, ox, y);
+        y += 108;
+      });
+      y += 28;
+
+      ctx.font = '400 38px "Atkinson Hyperlegible Next", sans-serif';
+      quebrarLinhas(ctx, slide.corpo, larguraMiolo).slice(0, 5).forEach((l) => {
+        if (l) ctx.fillText(l, ox, y);
+        y += 54;
+      });
+
+      const ctaY = Math.max(y + 40, 820);
+      roundRectFill(ctx, ox, ctaY, larguraMiolo, 210, 8, "#F2C12E", "#141210", 5);
+      ctx.fillStyle = "#141210";
+      ctx.font = '700 28px "Atkinson Hyperlegible Next", sans-serif';
+      ctx.fillText("FAÇA AGORA", ox + 36, ctaY + 32);
+      ctx.font = '900 72px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      const ctaTxt = slide.nota || `DIRECT: “${projeto.palavraChave}”`;
+      quebrarLinhas(ctx, ctaTxt.toUpperCase(), larguraMiolo - 72).slice(0, 2).forEach((l, li) => {
+        ctx.fillText(l, ox + 36, ctaY + 78 + li * 66);
+      });
+    }
+
+    // Rodapé com barra de progresso de 6 segmentos
+    const progW = (larguraMiolo - 5 * 14) / 6;
+    for (let i = 0; i < total; i += 1) {
+      ctx.save();
+      ctx.globalAlpha = i <= idx ? 1 : 0.24;
+      ctx.fillStyle = PAL.fg;
+      ctx.fillRect(ox + i * (progW + 14), 1192, progW, 10);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = PAL.fg;
+    ctx.font = '700 30px "Atkinson Hyperlegible Next", sans-serif';
+    ctx.textBaseline = "middle";
+    ctx.fillText(`${projeto.nome} · Henrique Magalhães`, ox, 1252);
+
+    const arrastaTxt = idx < total - 1 ? "ARRASTA →" : "SALVA ESSE POST";
+    ctx.font = '700 28px "Atkinson Hyperlegible Next", sans-serif';
+    const aw = ctx.measureText(arrastaTxt).width + 36;
+    roundRectFill(ctx, 1080 - 76 - aw, 1226, aw, 52, 4, PAL.badgeBg, null, 0);
+    ctx.fillStyle = PAL.badgeFg;
     ctx.textAlign = "right";
-    ctx.fillText("Henrique Magalhães", 984, 1220);
+    ctx.fillText(arrastaTxt, 1080 - 76 - 18, 1252);
 
     return canvas;
   }
 
-  function baixarSlidePNG(idx) {
+  async function baixarSlidePNG(idx) {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
     const p = projetoAtual();
     const s = estado.slides[idx];
     if (!s) return;
-    const canvas = desenharSlideCanvas(s, idx, estado.slides.length, p.nome);
+    const canvas = desenharSlideCanvas(s, idx, estado.slides.length, p);
     const a = document.createElement("a");
     a.download = `carrossel-${p.id}-slide-${idx + 1}.png`;
     a.href = canvas.toDataURL("image/png");
@@ -1492,11 +2130,14 @@
     mostrarAviso(`Slide ${idx + 1} baixado em PNG (1080×1350).`);
   }
 
-  function baixarTodosSlides() {
+  async function baixarTodosSlides() {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
     const p = projetoAtual();
     estado.slides.forEach((s, idx) => {
       setTimeout(() => {
-        const canvas = desenharSlideCanvas(s, idx, estado.slides.length, p.nome);
+        const canvas = desenharSlideCanvas(s, idx, estado.slides.length, p);
         const a = document.createElement("a");
         a.download = `carrossel-${p.id}-slide-${idx + 1}.png`;
         a.href = canvas.toDataURL("image/png");
@@ -1857,6 +2498,14 @@
   });
 
   // Eventos Carrossel
+  document.querySelectorAll('input[name="ritmo-carrossel"]').forEach((r) => {
+    r.addEventListener("change", () => {
+      estado.ritmoCarrossel = r.value;
+      aplicarRitmoNosSlides();
+      renderizarCarrossel();
+    });
+  });
+
   el.slideEtiqueta.addEventListener("input", () => {
     const s = estado.slides[estado.slideIdx];
     if (!s) return;
@@ -1881,6 +2530,14 @@
     renderizarCarrossel();
   });
 
+  el.slideNota.addEventListener("input", () => {
+    const s = estado.slides[estado.slideIdx];
+    if (!s) return;
+    s.nota = el.slideNota.value;
+    estado.editado.carrossel = true;
+    renderizarCarrossel();
+  });
+
   el.btnSlideAnt.addEventListener("click", () => {
     estado.slideIdx = (estado.slideIdx - 1 + estado.slides.length) % estado.slides.length;
     renderizarCarrossel();
@@ -1898,6 +2555,8 @@
     renderizarCarrossel();
     mostrarAviso("Slides refeitos com as opções atuais.");
   });
+
+  el.btnGradeBaixar.addEventListener("click", baixarTodosSlides);
 
   // Eventos Vídeo
   document.querySelectorAll('input[name="duracao"]').forEach((r) => {

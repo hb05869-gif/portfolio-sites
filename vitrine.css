@@ -1,6 +1,6 @@
 /* Vitrine do Henrique Magalhães — "palco escuro, trabalho aceso".
-   Fundo obsidiana, texto osso, um único acento verde-azulado. O palco tem grão, vinheta e uma luz que segue o cursor;
-   o trabalho (as capas) é o que fica aceso. Uma fonte só (Bricolage Grotesque, variável, hospedada aqui).
+   Fundo obsidiana, texto osso, um único acento verde-azulado. O palco é parado: só grão e vinheta, sem efeito de mouse;
+   a única reação ao cursor é a lista de projetos, que apaga as linhas vizinhas da que você está olhando. Uma fonte só (Bricolage Grotesque, variável, hospedada aqui).
    Neon só existe dentro da Corrida Futurista. */
 
 @font-face {
@@ -36,9 +36,6 @@
   --r: 10px;
   --ease: cubic-bezier(.16, 1, .3, 1);
 
-  /* posição da luz: JavaScript troca; sem ele, a luz fica parada neste ponto */
-  --lx: 70%;
-  --ly: 24%;
   color-scheme: dark;
 }
 
@@ -66,14 +63,8 @@ p, li { text-wrap: pretty; }
 .skip:focus { top: 1rem; }
 .wrap { width: 100%; max-width: 82rem; margin: 0 auto; padding: 0 max(var(--pad), env(safe-area-inset-left)) 0 max(var(--pad), env(safe-area-inset-right)); position: relative; z-index: 2; }
 
-/* ---------- atmosfera: luz, vinheta e grão (nenhuma pega clique) ---------- */
+/* ---------- atmosfera: vinheta e grão, parados (nenhum pega clique) ---------- */
 .fx { position: fixed; inset: 0; pointer-events: none; }
-.fx--light {
-  z-index: 0;
-  background:
-    radial-gradient(min(34rem, 85vw) circle at var(--lx) var(--ly), rgba(160, 226, 220, .15), rgba(47, 179, 172, .05) 45%, transparent 72%);
-  animation: lights-on 1.6s var(--ease) both;
-}
 .fx--vignette {
   z-index: 1;
   background: radial-gradient(ellipse 120% 95% at 50% 42%, transparent 52%, rgba(0, 0, 0, .55) 100%);
@@ -85,8 +76,8 @@ p, li { text-wrap: pretty; }
 }
 
 /* ---------- capa: só o essencial, uma tela inteira ---------- */
-/* A capa fica presa no topo; a segunda página (.sheet) sobe e a cobre, como uma página virando. */
-.hero { position: sticky; top: 0; z-index: 2; display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 30rem; }
+/* A capa ocupa a primeira tela; a segunda página (.sheet) começa logo abaixo, sem efeito de transição. */
+.hero { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 30rem; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-top: 1rem; padding-bottom: .5rem; }
 .mark { display: inline-grid; place-items: center; width: 46px; height: 46px; margin-left: -.5rem; color: var(--bone); border-radius: 8px; }
 .mark svg { width: 26px; height: 26px; }
@@ -128,11 +119,8 @@ p, li { text-wrap: pretty; }
 }
 .btn-2:hover { border-color: var(--teal); color: var(--teal); }
 
-/* ---------- segunda página: sobe sobre a capa ---------- */
-.sheet {
-  position: relative; z-index: 3; background: #0E1013; border-radius: 28px 28px 0 0; border-top: 1px solid var(--line);
-  box-shadow: 0 -30px 60px -20px rgba(0, 0, 0, .8);
-}
+/* ---------- segunda página: começa onde a capa termina ---------- */
+.sheet { position: relative; z-index: 2; border-top: 1px solid var(--line); }
 
 /* ---------- página de projetos ---------- */
 main { position: relative; z-index: 2; }
@@ -150,14 +138,14 @@ h2.sec { font-weight: 800; font-size: clamp(2.2rem, 6.4vw, 4.2rem); line-height:
 /* destaque: as ferramentas para ME e MEI, com a capa acesa */
 .feature { margin-top: clamp(1.5rem, 3.5vw, 2.2rem); display: grid; gap: clamp(1.9rem, 4vw, 2.6rem) clamp(1.1rem, 2.4vw, 1.8rem); grid-template-columns: minmax(0, 1fr); }
 .work { position: relative; }
-.work__img { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #15171B; transition: box-shadow .5s var(--ease), border-color .3s, transform .5s var(--ease); }
+.work__img { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #15171B; transition: border-color .3s; }
 .work__img img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .work h4 { margin-top: 1rem; font-weight: 700; font-size: 1.5rem; line-height: 1.1; letter-spacing: -.02em; }
 .work p { margin-top: .4rem; max-width: 30rem; color: var(--bone-2); font-size: 1rem; }
 .work a { text-decoration: none; }
 /* o link cobre o cartão inteiro: um alvo grande, sem depender de hover */
 .work a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
-.work:hover .work__img { border-color: rgba(47, 179, 172, .6); box-shadow: 0 26px 50px -22px rgba(0, 0, 0, .9); transform: translateY(-4px); }
+.work:hover .work__img { border-color: rgba(47, 179, 172, .6); }
 .work:hover h4 a { text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 @supports selector(:has(a)) {
   .work a:focus-visible { outline: 0; }
@@ -188,6 +176,22 @@ h2.sec { font-weight: 800; font-size: clamp(2.2rem, 6.4vw, 4.2rem); line-height:
   .row { grid-template-columns: 4.4rem minmax(0, 1fr); }
   .row__go { display: none; }
 }
+
+/* ---------- interação: ao apontar ou focar um item, os vizinhos esmaecem ----------
+   Só opacidade, sem movimento. O item em foco segue com contraste pleno; os outros ficam em .45
+   enquanto o ponteiro ou o foco do teclado estiver na lista. Em toque (sem hover) não há esmaecimento. */
+.work, .row, .tempo li { transition: opacity .28s ease, background-color .2s; }
+@supports selector(:has(a)) {
+  .feature:has(.work:focus-within) .work:not(:focus-within),
+  .rows:has(.row:focus-within) .row:not(:focus-within),
+  .tempo:has(li:focus-within) li:not(:focus-within) { opacity: .45; }
+  @media (hover: hover) {
+    .feature:has(.work:hover) .work:not(:hover),
+    .rows:has(.row:hover) .row:not(:hover),
+    .tempo:has(li:hover) li:not(:hover) { opacity: .45; }
+  }
+}
+.tempo li:hover strong a { text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
 /* ---------- tempo: a evolução, em ordem ---------- */
 .tempo { margin-top: clamp(1.4rem, 3.5vw, 2.2rem); border-top: 1px solid var(--line); counter-reset: passo; }
@@ -250,14 +254,12 @@ h2.sec { font-weight: 800; font-size: clamp(2.2rem, 6.4vw, 4.2rem); line-height:
 @keyframes rise { from { transform: translateY(108%); } to { transform: none; } }
 @keyframes fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes ink { from { font-weight: 300; } to { font-weight: 800; } }
-@keyframes lights-on { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .fx--light, .hero__name .ln > span, .hero__foot { animation: none; }
-  .hero { position: relative; }
-  .btn, .btn-2, .work__img, .row, .contact__v, .bar__list a { transition: none; }
-  .work:hover .work__img, .btn:hover { transform: none; }
+  .hero__name .ln > span, .hero__foot { animation: none; }
+  .btn, .btn-2, .work__img, .row, .work, .tempo li, .contact__v { transition: none; }
+  .btn:hover { transform: none; }
 }
 @media (forced-colors: active) {
   .fx { display: none; }

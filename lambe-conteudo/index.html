@@ -13,7 +13,7 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261220">
+  <link rel="stylesheet" href="style.css?v=20261220b">
 </head>
 <body>
   <a class="skip" href="#oficina">Pular para a oficina de conteúdo</a>
@@ -53,6 +53,21 @@
     </div>
     <p class="modal__nota">Estruturas usadas em posts que geram conversa e pedidos de orçamento, sem promessa exagerada nem número inventado. Clique em qualquer uma para aplicar no projeto atual.</p>
     <ul class="guia-lista" id="guia-lista"></ul>
+  </div>
+
+  <!-- Popover: Visão panorâmica dos 6 slides do carrossel -->
+  <div class="modal modal--largo" id="grade-carrossel" popover aria-labelledby="grade-titulo">
+    <div class="modal__topo">
+      <h2 id="grade-titulo">Sequência completa dos 6 slides (4:5)</h2>
+      <button type="button" class="btn-icone" popovertarget="grade-carrossel" popovertargetaction="hide" aria-label="Fechar sequência dos 6 slides">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="modal__nota">Clique em qualquer slide para editar na oficina ou baixe a sequência inteira em PNG (1080×1350).</p>
+    <div class="grade-slides" id="grade-slides"></div>
+    <div class="modal__rodape">
+      <button type="button" class="btn btn--principal" id="btn-grade-baixar">Baixar os 6 slides em PNG (1080×1350)</button>
+    </div>
   </div>
 
   <!-- Popover: Rascunhos -->
@@ -195,9 +210,22 @@
       <!-- PAINEL 3: CARROSSEL -->
       <div id="painel-carrossel" role="tabpanel" aria-labelledby="aba-carrossel" hidden>
         <div class="subbarra">
-          <p class="subbarra__titulo">Estrutura de 6 slides (4:5 · 1080×1350)</p>
-          <button type="button" class="btn btn--linha btn--p" id="btn-reset-carrossel">Refazer slides</button>
+          <div>
+            <p class="subbarra__titulo">Carrossel de 6 slides (4:5 · 1080×1350)</p>
+            <p class="subbarra__sub">Cada slide tem desenho próprio para ritmo e leitura no celular.</p>
+          </div>
+          <div class="subbarra__dir">
+            <button type="button" class="btn btn--linha btn--p" id="btn-ver-grade" popovertarget="grade-carrossel" aria-haspopup="dialog">Ver os 6 juntos</button>
+            <button type="button" class="btn btn--linha btn--p" id="btn-reset-carrossel">Refazer slides</button>
+          </div>
         </div>
+
+        <fieldset class="ritmo-bar">
+          <legend class="vh">Estilo visual do carrossel</legend>
+          <label class="chip"><input type="radio" name="ritmo-carrossel" value="lambe" checked> Ritmo Lambe</label>
+          <label class="chip"><input type="radio" name="ritmo-carrossel" value="editorial"> Papel Editorial</label>
+          <label class="chip"><input type="radio" name="ritmo-carrossel" value="tinta"> Tinta &amp; Gema</label>
+        </fieldset>
 
         <div class="slides-nav" id="slides-nav" role="group" aria-label="Escolher slide para editar"></div>
 
@@ -211,12 +239,16 @@
             <input type="text" id="slide-etiqueta" name="slide-etiqueta" autocomplete="off" maxlength="36">
           </label>
           <label class="campo">
-            <span class="campo__rotulo">Título do slide <span class="campo__opc">(ideal até 48 caracteres)</span></span>
+            <span class="campo__rotulo">Título do slide <span class="campo__opc">(ideal até 44 caracteres)</span></span>
             <input type="text" id="slide-titulo" name="slide-titulo" autocomplete="off" maxlength="90">
           </label>
           <label class="campo">
-            <span class="campo__rotulo">Texto de apoio <span class="campo__opc">(ideal até 165 caracteres)</span></span>
+            <span class="campo__rotulo">Texto de apoio <span class="campo__opc">(ideal até 160 caracteres)</span></span>
             <textarea id="slide-corpo" name="slide-corpo" rows="4" spellcheck="true" autocomplete="off"></textarea>
+          </label>
+          <label class="campo">
+            <span class="campo__rotulo">Destaque do rodapé / bloco extra <span class="campo__opc">(opcional)</span></span>
+            <input type="text" id="slide-nota" name="slide-nota" autocomplete="off" maxlength="110">
           </label>
           <ul class="checagens" id="slide-checagens"></ul>
         </div>
@@ -307,20 +339,7 @@
 
       <!-- Prévia Carrossel (4:5) -->
       <div class="previa-carrossel" id="previa-carrossel" hidden>
-        <div class="slide-palco" id="slide-palco" role="img" aria-label="">
-          <div class="slide-palco__topo">
-            <span class="slide-palco__etiqueta" id="palco-etiqueta"></span>
-            <span class="slide-palco__num" id="palco-num">01/06</span>
-          </div>
-          <div class="slide-palco__centro">
-            <p class="slide-palco__titulo" id="palco-titulo"></p>
-            <p class="slide-palco__corpo" id="palco-corpo"></p>
-          </div>
-          <div class="slide-palco__rodape">
-            <span id="palco-projeto"></span>
-            <span>Henrique Magalhães</span>
-          </div>
-        </div>
+        <div class="slide-palco" id="slide-palco" role="img" aria-label=""></div>
         <div class="palco-controles">
           <button type="button" class="btn btn--linha btn--p" id="btn-slide-ant">← Anterior</button>
           <span class="palco-controles__pos" id="palco-pos">1 / 6</span>
@@ -389,6 +408,6 @@
 
   <noscript><p class="semjs">O Lambe precisa de JavaScript ligado para montar os posts, carrossel, roteiro e estratégia.</p></noscript>
 
-  <script src="script.js?v=20261220"></script>
+  <script src="script.js?v=20261220b"></script>
 </body>
 </html>
